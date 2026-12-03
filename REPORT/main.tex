@@ -1,0 +1,25 @@
+% Build with the configured latexmk / XeLaTeX recipe.
+\documentclass[12pt,a4paper,oneside]{report}
+\input{config/preamble}
+
+\begin{document}
+    \pagenumbering{roman}
+    \InputIfFileExists{frontmatter/thong-tin.local.tex}{}{\input{frontmatter/thong-tin}}
+    \input{frontmatter/tom-tat}
+    \clearpage
+    \tableofcontents
+    \clearpage
+    \input{frontmatter/tu-viet-tat}
+    \listoffigures
+    \addcontentsline{toc}{chapter}{Danh mục hình}
+    \listoftables
+    \addcontentsline{toc}{chapter}{Danh mục bảng}
+    \clearpage
+    \pagenumbering{arabic}
+    \include{chapters/chuong-01-gioi-thieu}
+    \include{chapters/chuong-02-kien-thuc-nen-tang}
+    \clearpage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+    \input{references/tai-lieu-tham-khao}
+\end{document}

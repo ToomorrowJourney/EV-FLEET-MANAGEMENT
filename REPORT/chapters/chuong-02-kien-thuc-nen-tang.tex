@@ -1,0 +1,682 @@
+% !TeX root = ../main.tex
+\chapter{Kiến thức và công nghệ nền tảng}\label{kiux1ebfn-thux1ee9c-vuxe0-cuxf4ng-nghux1ec7-nux1ec1n-tux1ea3ng}
+
+Chương này trình bày các cơ sở lý thuyết và nguyên lý công nghệ làm nền tảng cho việc phân tích, thiết kế và hiện thực Hệ thống quản lý đội xe điện thời gian thực hỗ trợ bởi trí tuệ nhân tạo. Nội dung chương được tổ chức theo trình tự từ kiến thức miền nghiệp vụ vận hành đội ô tô điện, cơ sở vật lý và phương pháp biểu diễn tình trạng pin lithium-ion, cơ sở ước lượng năng lượng hành trình cho đến nền tảng các thuật toán học máy, điều phối và các công nghệ xử lý luồng dữ liệu thời gian thực.
+
+\section{Cơ sở nghiệp vụ quản lý và điều phối đội ô tô điện}\label{cux1a1-sux1edf-nghiux1ec7p-vux1ee5-quux1ea3n-luxfd-vuxe0-ux111iux1ec1u-phux1ed1i-ux111ux1ed9i-uxf4-tuxf4-ux111iux1ec7n}
+
+\subsection{Các thực thể và khái niệm vận hành cốt lõi}\label{cuxe1c-thux1ef1c-thux1ec3-vuxe0-khuxe1i-niux1ec7m-vux1eadn-huxe0nh-cux1ed1t-luxf5i}
+
+Quản lý đội xe thương mại là quá trình tổ chức, điều phối và giám sát đồng bộ giữa phương tiện, pin, hạ tầng sạc, nhân sự vận hành và kế hoạch công việc theo thời gian và không gian. Trong ngữ cảnh đội ô tô thuần điện sử dụng pin, các thực thể và khái niệm nghiệp vụ cốt lõi được định nghĩa và phân biệt như sau:
+
+\textbf{1) \emph{Phương tiện (Vehicle) và Bộ pin (Battery Pack):}} Phương tiện là đơn vị tài sản vận tải chính được định danh duy nhất trong đội xe. Trên ô tô điện thương mại, bộ pin là khối tích trữ năng lượng có giá trị lớn và quyết định trực tiếp đến khả năng khai thác an toàn của xe. Trong mô hình đội xe được xét của đề tài, bộ pin không được đổi thường xuyên trong hoạt động vận tải; việc tháo, lắp hoặc thay thế được thực hiện trong quy trình kỹ thuật tại xưởng. Do một phương tiện có thể được thay thế bộ pin khác qua các đợt bảo trì trong vòng đời khai thác, mối quan hệ giữa phương tiện và bộ pin được mô hình hóa là liên kết phụ thuộc thời gian. Cụ thể hơn, tại một thời điểm xác định, một phương tiện đang hoạt động gắn với một bộ pin cụ thể và mọi dữ liệu viễn trắc cũng như lịch sử sức khỏe cần được truy vết đồng thời theo cả mã phương tiện và mã bộ pin.
+
+\textbf{2) \emph{Điểm sạc giả lập:}} Là vị trí bổ sung năng lượng được cấu hình cố định trong kịch bản vận hành. Mỗi điểm được giả định cung cấp công suất sạc hiệu dụng cố định phù hợp với phương tiện và luôn có chỗ phục vụ khi xe đến. Trong phạm vi đề tài, điểm sạc được sử dụng như một điểm dừng trong kế hoạch di chuyển. Hệ thống chỉ xét năng lượng cần bổ sung và thời gian dừng sạc của xe, không xét đặt chỗ, hàng đợi hoặc phân bổ tài nguyên sạc giữa các phương tiện.
+
+\textbf{3) \emph{Nhân sự vận hành và bảo trì:}} Trong mô hình tổ chức đội xe có xưởng kỹ thuật nội bộ, nhân sự trực tiếp tham gia vào vòng đời vận hành của phương tiện gồm ba nhóm chính: Người quản lý đội xe, Tài xế và Kỹ thuật viên.
+
+\textbf{4) \emph{Ca làm việc (Shift):}} Là khoảng thời gian một tài xế được bố trí sử dụng một phương tiện để thực hiện công việc. Một ca có thể bao gồm nhiều chuyến đi liên tiếp, với điều kiện không phát sinh xung đột sử dụng tài nguyên.
+
+\textbf{5) \emph{Nhiệm vụ vận tải (Transport Task):}} Mô tả một yêu cầu vận chuyển cụ thể cần thực hiện, bao gồm điểm nhận, điểm giao, khung thời gian yêu cầu và các thuộc tính hàng hóa hoặc hành khách đi kèm.
+
+\textbf{6) \emph{Tuyến đường (Route):}} Biểu diễn lộ trình di chuyển trên mạng lưới đường bộ, được xác định bởi trình tự các điểm nút (điểm xuất phát, các điểm dừng trung gian, điểm đích) và tập hợp các đoạn đường nối tiếp nhau cùng các thuộc tính giao thông như chiều dài quãng đường và đặc điểm địa hình.
+
+\textbf{7) \emph{Chuyến đi (Trip) và Lịch trình (Schedule):}} Chuyến đi là quá trình một phương tiện được phân công thực thi một hoặc nhiều nhiệm vụ vận tải dọc theo một tuyến đường xác định. Lịch trình là kế hoạch gắn kết các chuyến đi, phiên sạc và hoạt động bàn giao với các mốc thời gian cụ thể (thời điểm dự kiến xuất phát, thời điểm đến, thời gian sạc và thời điểm rời từng điểm).
+
+\textbf{8) \emph{Phiếu bảo trì (Maintenance Ticket) và Bàn giao (Handover):}} Khi phương tiện xuất hiện cảnh báo kỹ thuật hoặc phản ánh sự cố cần kiểm tra, hoạt động khai thác vận tải được chuyển giao sang quy trình bảo trì thông qua phiếu bảo trì. Bàn giao ghi nhận sự chuyển giao phương tiện và trách nhiệm giữa những người tham gia, phục vụ truy vết quá trình xử lý.
+
+\subsection{Bài toán phân công, lập lịch và các ràng buộc đặc thù}\label{buxe0i-touxe1n-phuxe2n-cuxf4ng-lux1eadp-lux1ecbch-vuxe0-cuxe1c-ruxe0ng-buux1ed9c-ux111ux1eb7c-thuxf9}
+
+So với đội xe sử dụng động cơ đốt trong, bài toán điều phối đội ô tô điện phức tạp hơn do giới hạn về dung lượng năng lượng tích trữ, thời gian nạp điện kéo dài hơn nhiều so với tiếp nhiên liệu truyền thống và sự phụ thuộc của khả năng vận hành vào trạng thái sức khỏe cũng như mức độ an toàn của bộ pin.
+
+Về mặt lý thuyết điều phối, cần phân biệt rõ ba bài toán có liên hệ mật thiết nhưng đảm nhận vai trò khác nhau trong hệ thống:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  Tìm đường trên mạng đường bộ (Path finding): Xác định lộ trình di chuyển giữa các điểm tọa độ trên bản đồ giao thông. Đối với ô tô điện, một lộ trình có quãng đường hình học ngắn nhất chưa hẳn là lộ trình tiêu tốn ít năng lượng nhất nếu gặp điều kiện giao thông ùn tắc, tốc độ biến thiên liên tục.
+\item
+  Sắp xếp điểm phục vụ và lập lịch: Xác định thứ tự thực hiện các điểm dừng phục vụ khách hàng, thời điểm xuất phát và thời điểm cần đưa phương tiện đến điểm sạc sao cho phù hợp các ràng buộc.
+\item
+  Phân công phương tiện và tài xế: Lựa chọn phương tiện và nhân sự thực hiện nhiệm vụ hoặc chuyến đi dựa trên khả năng sẵn sàng, điều kiện khai thác và mục tiêu vận hành.
+\end{enumerate}
+
+Các quyết định này có quan hệ phụ thuộc và có thể được giải quyết kết hợp. Trong hệ thống hỗ trợ quyết định, kết quả phân tích pin và dự báo năng lượng cung cấp thông tin cho việc kiểm tra hoặc lựa chọn phương án chứ không tự thay thế phương pháp phân công và lập lịch.
+
+Những nhóm ràng buộc liên quan đến phạm vi đề tài gồm:
+
+\begin{itemize}
+\item
+  \needspace{5\baselineskip}
+
+  \textbf{\emph{Ràng buộc thời gian và tính sẵn sàng:}}
+
+  Chuyến đi cần được bố trí trong khoảng thời gian tài xế và phương tiện có thể tham gia. Cùng một tài nguyên không được giao cho các hoạt động không thể thực hiện đồng thời. Việc kiểm tra cần xét thời gian di chuyển, phục vụ và dừng sạc nếu có. Thời gian di chuyển đến điểm sạc và thời gian bổ sung năng lượng được tính vào lịch trình của xe; không xét thời gian chờ hoặc xung đột sử dụng điểm sạc giữa các xe.
+
+  Khả năng phân công còn phụ thuộc trạng thái khai thác của phương tiện và những hạn chế kỹ thuật đang có hiệu lực. Các điều kiện chặn hoặc cho phép phân công cụ thể được xác định trong phần quy tắc nghiệp vụ.
+\item
+  \needspace{5\baselineskip}
+
+  \textbf{\emph{Ràng buộc tình trạng pin và chất lượng dữ liệu:}}
+
+  Tình trạng sức khỏe pin, dấu hiệu bất thường và chất lượng dữ liệu giám sát là những đầu vào cần được xem xét trước khi sử dụng kết quả đánh giá để điều phối. Dữ liệu cũ, thiếu hoặc không hợp lệ có thể làm giảm độ tin cậy của thông tin hỗ trợ quyết định.
+
+  Cách xử lý từng mức cảnh báo và điều kiện yêu cầu kiểm tra kỹ thuật được cụ thể hóa trong các quy tắc nghiệp vụ của hệ thống.
+\item
+  \needspace{5\baselineskip}
+
+  \textbf{\emph{Ràng buộc khả thi về năng lượng:}}
+
+  Đối với chuyến đi không bố trí sạc giữa hành trình, một phép kiểm tra tổng hợp là năng lượng khả dụng tại thời điểm xuất phát phải đáp ứng nhu cầu năng lượng dự báo và mức dự trữ yêu cầu:
+
+  \[{E}_{\text{khả dụng}}(v,b,{t}_{0})-{\widehat{E}}_{\text{tuyến}}(r)\geq {E}_{\text{dự trữ}}\]
+
+  Trong đó, \(v\) là phương tiện, \(b\) là bộ pin đang được lắp trên xe, \(r\) là tuyến đường và \({t}_{0\ }\) là thời điểm bắt đầu chuyến. \({E}_{\text{khả dụng}}\) biểu thị năng lượng khả dụng được ước lượng tại thời điểm đó, trước khi trừ mức dự trữ trong phép kiểm tra; \({\widehat{E}}_{\text{tuyến}}(r)\) là dự báo nhu cầu năng lượng theo phương tiện, tuyến đường và điều kiện dự kiến; \({E}_{\text{dự trữ}}\) là mức năng lượng dự phòng được lựa chọn theo chính sách vận hành. Các đại lượng trong bất đẳng thức trên được biểu diễn trong cùng một đơn vị năng lượng (chẳng hạn kWh).
+
+  Đây là phép kiểm tra ở mức tổng hợp, chưa thay thế việc đánh giá năng lượng theo từng chặng hoặc tính khả thi của toàn bộ lịch trình. Cơ sở xác định các đại lượng và giới hạn của phép ước lượng được trình bày tại mục 2.3.
+\end{itemize}
+
+\section{Cơ sở kỹ thuật pin lithium-ion và biểu diễn tình trạng pin}\label{cux1a1-sux1edf-kux1ef9-thuux1eadt-pin-lithium-ion-vuxe0-biux1ec3u-diux1ec5n-tuxecnh-trux1ea1ng-pin}
+
+\subsection{Cấu trúc phân cấp bộ pin, vai trò của BMS và các đại lượng cơ bản}\label{cux1ea5u-truxfac-phuxe2n-cux1ea5p-bux1ed9-pin-vai-truxf2-cux1ee7a-bms-vuxe0-cuxe1c-ux111ux1ea1i-lux1b0ux1ee3ng-cux1a1-bux1ea3n}
+
+Trong cấu trúc bộ pin lithium-ion truyền thống, các thành phần thường được tổ chức theo cấu trúc phân cấp gồm ba mức: tế bào pin (cell), mô-đun (module) và bộ pin hoàn chỉnh (pack) \cite{ref6}.
+
+Cell là đơn vị điện hóa cơ bản nhất thực hiện quá trình chuyển hóa giữa năng lượng hóa học và điện năng. Nhiều cell được ghép nối tiếp (nâng cao điện áp) và/hoặc ghép song song (tăng dung lượng) để tạo thành một module có khung bảo vệ cơ khí và các điểm đo nhiệt độ cục bộ. Nhiều module tiếp tục được tích hợp cùng hệ thống đóng cắt bảo vệ, hệ thống kiểm soát nhiệt và bộ điều khiển tạo thành pack lắp đặt trên phương tiện \cite{ref6}.
+
+Sự phân cấp này có ý nghĩa trực tiếp đối với việc thiết kế cơ sở dữ liệu và kiểm định dữ liệu viễn trắc trong hệ thống giám sát đội xe. Điện áp của một cell đơn lẻ (thường dao động trong khoảng vài vôn tùy thuộc hệ hóa học) và điện áp tổng của cả bộ pin trên xe điện (thường ở mức vài trăm vôn) có miền giá trị hoàn toàn khác nhau và không thể sử dụng thay thế cho nhau. Tương tự, các tập dữ liệu nghiên cứu công khai có thể được thu thập ở cấp độ cell trong phòng thí nghiệm \cite{ref5} hoặc được trích xuất ở cấp độ pack từ phương tiện thực tế \cite{ref3}. Do đó, hồ sơ cấu hình pin và hợp đồng dữ liệu tại ranh giới tiếp nhận của hệ thống bắt buộc phải xác định rõ cấp độ đo, đơn vị đo và các thông số danh định tương ứng.
+
+Gắn liền với bộ pin trên phương tiện là Hệ thống quản lý pin (Battery Management System -- BMS). BMS là hệ thống điện tử giám sát và quản lý pin trên xe, thực hiện các chức năng như thu thập phép đo, ước lượng trạng thái, cân bằng cell và phối hợp kích hoạt cơ chế bảo vệ theo thiết kế của nhà sản xuất \cite{ref1,ref6}. Trong kiến trúc hệ thống quản lý đội xe, cần phân biệt rõ vai trò của BMS trên xe với Phân hệ Quản lý và giám sát pin thời gian thực của đề tài. Hệ thống của đề tài hoạt động ở tầng giám sát và phân tích trung tâm: hệ thống không can thiệp điều khiển phần cứng BMS trên xe, cũng không tự giả định rằng một thiết bị định vị GPS đơn thuần có thể sinh ra dữ liệu pin. Thay vào đó, thông qua cổng tiếp nhận dữ liệu (được thực nghiệm bằng bộ phát lại kịch bản), hệ thống tiếp nhận các luồng thông số do BMS/xe xuất ra để lưu trữ lịch sử dài hạn, phân tích xu hướng suy giảm, phát hiện các mẫu bất thường bằng học máy và liên kết trực tiếp kết quả đánh giá với nghiệp vụ điều phối, bảo trì đội xe.
+
+Để phục vụ đồng thời bài toán giám sát tình trạng pin và bài toán đánh giá khả năng đáp ứng năng lượng của phương tiện, các đại lượng kỹ thuật cơ bản được định nghĩa và phân biệt thống nhất trong Bảng 2.1 bên dưới đây.
+
+\Needspace{20\baselineskip}
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2000}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6000}}@{}}
+\caption{Các đại lượng vật lý và trạng thái pin cơ bản được sử dụng trong hệ thống}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Đại lượng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Ký hiệu / Đơn vị thường dùng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bản chất và ý nghĩa sử dụng trong đề tài
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Đại lượng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Ký hiệu / Đơn vị thường dùng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bản chất và ý nghĩa sử dụng trong đề tài
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Điện áp và dòng điện} & V (V), I (A) & Tín hiệu đo cơ bản theo thời gian ở cấp cell hoặc pack; dùng để phân tích hành vi điện học, phát hiện bất thường ngắn hạn và tính công suất tức thời. \\
+\textbf{Nhiệt độ pin} & T (°C) & Nhiệt độ đo tại vị trí xác định trên cell, module hoặc pack; phục vụ đánh giá trạng thái nhiệt và phát hiện dấu hiệu bất thường. Nhiệt độ môi trường nếu được sử dụng sẽ được ghi nhận thành đại lượng riêng. \\
+\textbf{Dung lượng điện tích} & Q (Ah) & Điện lượng pin có thể cung cấp trong điều kiện đánh giá xác định; dùng để mô tả khả năng tích trữ điện tích và đánh giá suy giảm dung lượng. Cần phân biệt với tổng điện lượng sạc/xả tích lũy trong quá trình sử dụng. \\
+\textbf{Công suất tức thời} & P (W hoặc kW) & Tốc độ tiêu thụ năng lượng (khi xả) hoặc nạp năng lượng (khi sạc) tại một thời điểm xác định. \\
+\textbf{Năng lượng} & E (Wh hoặc kWh) & Tổng năng lượng tiêu hao hoặc nạp vào trong một khoảng thời gian (chuyến đi hoặc phiên sạc); là đại lượng được sử dụng để đối chiếu nhu cầu năng lượng của tuyến đường với năng lượng khả dụng của xe. \\
+\textbf{Trạng thái điện tích} & SoC (\%) & Tỷ lệ phần trăm mức điện tích còn lại của pin tại thời điểm xét so với dung lượng tham chiếu đang áp dụng; biến thiên liên tục trong từng chuyến đi và phiên sạc. \\
+\textbf{Trạng thái sức khỏe} & SoH (\%) & Chỉ số phản ánh mức độ suy giảm dài hạn của pin so với trạng thái chuẩn ban đầu; biến thiên chậm theo tuổi pin, số chu kỳ và điều kiện khai thác tích lũy. \\
+\end{longtable}
+
+Trong bảng trên, hai cặp khái niệm cần được phân biệt chặt chẽ để tránh sai lệch khi mô hình hóa là cặp dung lượng điện tích (Ah) - năng lượng (kWh) và cặp trạng thái điện tích (SoC) - trạng thái sức khỏe (SoH):
+
+\begin{itemize}
+\item
+  \textbf{Phân biệt dung lượng điện tích (Ah) và năng lượng (kWh):} Dung lượng tính bằng Ah chỉ phản ánh lượng điện tích dịch chuyển, trong khi năng lượng tính bằng kWh phụ thuộc đồng thời vào điện áp làm việc và dòng điện theo thời gian. Trong bài toán điều phối, nhu cầu tiêu thụ của chuyến đi và lượng điện nạp tại điểm sạc được đo bằng năng lượng (kWh). Việc quy đổi từ mức thay đổi phần trăm pin sang năng lượng khả dụng đòi hỏi phải xét năng lượng khả dụng toàn dải của bộ pin ở cấp độ pack thay vì chỉ nhìn vào chỉ số Ah của từng cell.\\
+\item
+  \textbf{Phân biệt SoC và SoH, cùng phạm vi sử dụng SoH trong đề tài:} SoC biểu thị mức đầy - vơi ngắn hạn của pin trong một chu kỳ làm việc, còn SoH phản ánh mức độ suy giảm dài hạn của bản thân bộ pin qua nhiều chu kỳ. Trong các nghiên cứu về pin, SoH có thể được định nghĩa dựa trên sự suy giảm dung lượng, sự gia tăng nội trở hoặc khả năng đáp ứng công suất cực đại \cite{ref1}. Trong phạm vi đề tài này, nhóm sử dụng định nghĩa SoH theo dung lượng, được xác định bằng tỷ lệ giữa dung lượng khả dụng hiện tại của pin (\({Q}_{\text{hiện tại}}\)) và dung lượng tham chiếu ban đầu (\({Q}_{\text{tham chiếu}}\)) khi được đo hoặc ước lượng trong các điều kiện tương thích:
+
+  \[\mathrm{SoH} = \frac{Q_{\text{hiện tại}}}{Q_{\text{tham chiếu}}}\times 100\%\]
+
+  Trong công thức trên, \({Q}_{\text{hiện tại}}\) là dung lượng điện tích mà pin có thể phóng ra trong điều kiện đánh giá xác định tại giai đoạn hiện tại, cần được phân biệt rõ với lượng điện tích đang còn lại trong pin ngay tại thời điểm quan sát cũng như với tổng điện lượng sạc/xả tích lũy qua nhiều chu kỳ. Đại lượng \({Q}_{\text{tham chiếu}}\) là dung lượng chuẩn ban đầu của pin, bắt buộc phải được xác định trên cùng đơn vị đo, cùng cấp độ cấu trúc (cell, module hoặc pack) và trong điều kiện đánh giá tương thích với \({Q}_{\text{hiện tại}}\).
+\end{itemize}
+
+Chỉ số SoH theo dung lượng tạo cơ sở liên kết giám sát sức khỏe pin với đánh giá khả năng khai thác phương tiện. Trong giám sát, diễn biến dung lượng và SoH được sử dụng để theo dõi sự suy giảm dài hạn. Trong điều phối, thông tin này là một đầu vào để ước lượng năng lượng khả dụng của bộ pin, kết hợp với SoC, đặc tính điện áp và các giới hạn vận hành. SoH theo dung lượng không tự xác định trực tiếp năng lượng khả dụng tính bằng kWh; phương pháp quy đổi và các giả định liên quan được trình bày tại mục 2.3.
+
+\subsection{Cơ sở biểu diễn tình trạng pin theo hai trục}\label{cux1a1-sux1edf-biux1ec3u-diux1ec5n-tuxecnh-trux1ea1ng-pin-theo-hai-trux1ee5c}
+
+Các đại lượng vật lý và chỉ số trạng thái trình bày tại mục 2.2.1 cung cấp các phép đo cơ sở, nhưng tự thân từng giá trị đơn lẻ chưa đủ để phản ánh toàn diện mức độ an toàn và khả năng khai thác của bộ pin trong vận hành đội xe. Trên thực tế, bộ pin lithium-ion chịu tác động đồng thời của các quá trình suy giảm tích lũy dài hạn và các biến động điện - nhiệt ngắn hạn \cite{ref1}. Để phục vụ giám sát và hỗ trợ ra quyết định điều phối mà không đánh đồng các hiện tượng có bản chất thời gian khác nhau, đề tài biểu diễn tình trạng pin theo hai trục bổ sung gồm trục sức khỏe dài hạn và trục bất thường ngắn hạn, kết hợp với trạng thái chưa đủ dữ liệu.
+
+\needspace{5\baselineskip}
+
+\textbf{1) \emph{Sức khỏe dài hạn, suy giảm kỳ vọng và suy giảm bất thường:}}
+
+Trong suốt vòng đời khai thác, dung lượng khả dụng (\({Q}_{\text{hiện tại}}\)) và SoH của pin có xu hướng suy giảm trong dài hạn dưới tác động của hai nhóm cơ chế chính: lão hóa theo thời gian và lão hóa theo chu kỳ làm việc gắn với số chu kỳ sạc/xả cùng tổng điện lượng tích lũy \cite{ref1,ref6}. Tuy nhiên, tốc độ suy giảm dung lượng không chỉ phụ thuộc vào tuổi pin mà còn chịu ảnh hưởng lớn bởi chế độ vận hành như cường độ dòng điện sạc/xả, độ sâu xả và dải nhiệt độ làm việc \cite{ref1,ref4}.
+
+Vì vậy, khi đánh giá diễn biến sức khỏe dài hạn, việc phân biệt giữa suy giảm kỳ vọng và suy giảm bất thường phải được đặt trên cơ sở so sánh có điều kiện tương thích \cite{ref4}:
+
+\begin{itemize}
+\item
+  Suy giảm trong mức kỳ vọng: Là quá trình suy giảm dung lượng và SoH diễn ra phù hợp với tuổi sử dụng, mức điện lượng khai thác tích lũy và điều kiện vận hành tương ứng của bộ pin. Một bộ pin đã qua thời gian dài sử dụng có thể có SoH thấp hơn so với pin mới, nhưng điều đó không tự đồng nghĩa với việc pin đang gặp lỗi cấp tính nếu xu hướng suy giảm vẫn nằm trong dải kỳ vọng và các tín hiệu vận hành tức thời vẫn ổn định.
+\item
+  Suy giảm bất thường: Là hiện tượng dung lượng khả dụng hoặc SoH sụt giảm với tốc độ nhanh hơn đáng kể so với mức kỳ vọng được xác lập từ đường cơ sở tham chiếu hoặc từ nhóm các bộ pin cùng loại trong điều kiện khai thác có thể so sánh \cite{ref4}. Suy giảm bất thường phản ánh sự xuống cấp sớm về mặt sức khỏe dài hạn. Kết quả này sẽ là căn cứ để xem xét khả năng khai thác, tăng cường theo dõi và kiểm tra kỹ thuật. Quyết định hạn chế sử dụng hoặc thay thế pin cần dựa trên kết quả xác minh và tiêu chí vận hành phù hợp.
+\end{itemize}
+
+\needspace{5\baselineskip}
+
+\textbf{2) \emph{Bất thường ngắn hạn và ảnh hưởng của bối cảnh vận hành:}}
+
+Khác với sự suy giảm dung lượng diễn ra chậm qua nhiều chu kỳ, bất thường ngắn hạn (bao gồm các dấu hiệu lỗi cấp tính) xuất hiện trong khoảng thời gian ngắn và biểu hiện qua sự sai lệch của các tín hiệu viễn trắc như điện áp, dòng điện, nhiệt độ hoặc các biến dẫn xuất trong một cửa sổ quan sát \cite{ref2,ref3}. Các biểu hiện này có thể bao gồm hiện tượng sụt áp bất thường dưới tải, tốc độ tăng nhiệt nhanh, nhiệt độ vượt ngưỡng an toàn hoặc sự mất cân bằng điện áp đột ngột so với hành vi thông thường của pin \cite{ref1,ref3}.
+
+Trong vận hành thực tế của ô tô điện, điện áp và nhiệt độ của bộ pin biến thiên liên tục theo chế độ tải (như khi xe tăng tốc, leo dốc, phanh tái sinh hoặc sạc) và theo nhiệt độ môi trường. Do đó, một dấu hiệu bất thường ngắn hạn không chỉ được xác định bởi việc một đại lượng vượt qua ngưỡng cố định tuyệt đối, mà còn bao gồm những sai lệch giữa phản ứng thực tế của pin với hành vi kỳ vọng tương ứng với bối cảnh vận hành và trạng thái sức khỏe hiện tại của pin \cite{ref3,ref4}.
+
+Khi áp dụng các mô hình học máy để phát hiện bất thường trên dữ liệu viễn trắc, cần xác lập rõ ba giới hạn khi diễn giải kết quả để đảm bảo tính chặt chẽ:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Phát hiện bất thường không đồng nhất với chẩn đoán nguyên nhân hư hỏng:} Mô hình phân tích dữ liệu chỉ nhận diện sự xuất hiện của mẫu tín hiệu sai lệch bất thường. Trong phạm vi đề tài, kết quả phát hiện bất thường không tự xác nhận nguyên nhân vật lý. Việc xác minh nguyên nhân và quyết định xử lý được thực hiện theo quy trình kiểm tra kỹ thuật phù hợp.
+\item
+  \textbf{Điểm bất thường không đồng nhất với xác suất xảy ra sự cố:} Điểm số do mô hình tạo ra biểu thị mức độ bất thường theo tiêu chí của phương pháp đang sử dụng. Điểm số này không phải là xác suất của một hư hỏng vật lý hoặc sự kiện cháy nổ. Việc diễn giải đầu ra dưới dạng xác suất của một sự kiện cụ thể cần có định nghĩa nhãn, phương pháp hiệu chuẩn và bằng chứng đánh giá phù hợp.
+\item
+  \textbf{Phát hiện trạng thái hiện tại không chứng minh khả năng dự báo trước sự kiện:} Việc nhận diện bất thường trên cửa sổ tín hiệu vừa thu thập là bài toán phát hiện ở thời điểm hiện tại; khả năng cảnh báo sớm trước khi sự cố xảy ra chỉ được khẳng định trong phạm vi mà dữ liệu và giao thức gán nhãn đã có kiểm chứng.
+\end{enumerate}
+
+\needspace{5\baselineskip}
+
+\textbf{3) Cơ sở biểu diễn hai trục bổ sung và sự cùng tồn tại của các hiện tượng:}
+
+Từ bản chất vật lý trên, suy giảm kỳ vọng, suy giảm bất thường và bất thường ngắn hạn không phải là ba lớp phân loại loại trừ nhau. Một bộ pin có xu hướng suy giảm dung lượng dài hạn hoàn toàn nằm trong mức kỳ vọng vẫn có thể xuất hiện bất thường ngắn hạn về điện áp hoặc nhiệt độ trong một chuyến đi cụ thể. Ngược lại, một bộ pin đang có độ lệch suy giảm dài hạn lớn hơn kỳ vọng vẫn có thể chưa phát sinh tín hiệu lỗi cấp tính trong cửa sổ đo tức thời hoặc có thể đồng thời xuất hiện cả hai hiện tượng.
+
+Vì lý do đó, hệ thống biểu diễn tình trạng pin tại thời điểm đánh giá \(t\) như sự kết hợp của hai trục thông tin bổ sung nhau:
+
+\begin{itemize}
+\item
+  \textbf{Trục 1 - Bối cảnh sức khỏe dài hạn:} Phản ánh SoH và mức độ lệch của quá trình suy giảm so với kỳ vọng dựa trên lịch sử chu kỳ và mức sử dụng tích lũy tính đến thời điểm t.
+\item
+  \textbf{Trục 2 - Đánh giá bất thường ngắn hạn:} Phản ánh mức độ bình thường hoặc sai lệch bất thường của chuỗi tín hiệu viễn trắc (V, I, T, SoC) trong cửa sổ thời gian ngắn vừa kết thúc tại thời điểm t.
+\end{itemize}
+
+Cách tiếp cận hai trục cho phép sử dụng bối cảnh sức khỏe dài hạn làm thông tin tham chiếu khi phân tích tín hiệu ngắn hạn, đồng thời duy trì sự phân biệt giữa các loại kết quả đánh giá. Mức độ cải thiện khả năng phát hiện và giảm nhầm lẫn cần được kiểm chứng bằng thực nghiệm.
+
+\needspace{5\baselineskip}
+
+\textbf{4) Trạng thái chưa đủ dữ liệu và yêu cầu về chất lượng thông tin giám sát:}
+
+Trong hệ thống giám sát đội xe theo thời gian thực, việc không xuất hiện cảnh báo bất thường không tự động đồng nghĩa với việc bộ pin đang ở trạng thái bình thường và an toàn. Để tránh suy diễn sai lệch khi thiếu thông tin, khung biểu diễn tình trạng pin bắt buộc phải bao gồm trạng thái chưa đủ dữ liệu / chưa xác định gắn với từng trục đánh giá:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Trên trục sức khỏe dài hạn:} Khi một bộ pin mới được đưa vào theo dõi, chưa có thông tin dung lượng tham chiếu phù hợp hoặc chưa tích lũy đủ lịch sử chu kỳ để đối chiếu xu hướng, độ lệch suy giảm dài hạn phải được ghi nhận ở trạng thái chưa xác định thay vì gán nhãn lão hóa bình thường hay suy giảm bất thường.\\
+\item
+  \textbf{Trên trục bất thường ngắn hạn và trạng thái kết nối:} Khi luồng dữ liệu viễn trắc bị ngắt quãng làm dữ liệu trở nên cũ so với thời điểm hiện tại, khi số mẫu trong cửa sổ thời gian chưa đủ theo yêu cầu của mô hình, hoặc khi gói tin không vượt qua bước kiểm định chất lượng, hệ thống phải hiển thị rõ trạng thái mất kết nối hoặc chưa đủ dữ liệu hợp lệ.
+\end{itemize}
+
+\needspace{5\baselineskip}
+
+\textbf{5) Liên kết biểu diễn tình trạng pin với quyết định vận hành và kiểm tra kỹ thuật:}
+
+Sự kết hợp giữa hai trục đánh giá và trạng thái chất lượng dữ liệu cung cấp đầu vào trực tiếp, phân tách rõ mục đích sử dụng cho Phân hệ Quản lý đội xe và Phương pháp hỗ trợ điều phối như minh họa khái niệm trong Bảng 2.2 (Các tình huống trong bảng mang tính minh họa; điều kiện cho phép phân công, hạn chế khai thác và xử lý cảnh báo được cụ thể hóa tại Chương 4).
+
+\Needspace{20\baselineskip}
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1600}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1900}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4500}}@{}}
+\caption{Minh họa ý nghĩa kết hợp hai trục tình trạng pin và chất lượng dữ liệu đối với quyết định nghiệp vụ}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Trục sức khỏe dài hạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Trục bất thường ngắn hạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Chất lượng / Độ mới dữ liệu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ý nghĩa định hướng đối với điều phối và bảo trì
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Trục sức khỏe dài hạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Trục bất thường ngắn hạn
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Chất lượng / Độ mới dữ liệu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ý nghĩa định hướng đối với điều phối và bảo trì
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Trong mức kỳ vọng & Không phát hiện bất thường & Đủ dữ liệu, cập nhật hợp lệ & Chưa ghi nhận dấu hiệu bất thường; tiếp tục đối chiếu năng lượng khả dụng và các điều kiện khai thác để hỗ trợ lựa chọn phương án vận hành. \\
+Suy giảm nhanh hơn kỳ vọng & Không phát hiện bất thường & Đủ dữ liệu, cập nhật hợp lệ & Xem xét mức năng lượng khả dụng và diễn biến suy giảm khi lựa chọn chuyến đi; tăng cường theo dõi và cân nhắc kiểm tra kỹ thuật để xác minh tình trạng. \\
+Bất kỳ trạng thái sức khỏe dài hạn nào, kể cả chưa xác định & Xuất hiện dấu hiệu bất thường & Đủ dữ liệu, cập nhật hợp lệ cho đánh giá ngắn hạn & Phát cảnh báo kèm bằng chứng dữ liệu; hạn chế hoặc chặn phân công chuyến mới tùy mức độ nghiêm trọng; hỗ trợ người quản lý tạo phiếu bảo trì và bàn giao xe cho kỹ thuật viên kiểm tra. \\
+Chưa đủ ngữ cảnh lịch sử & Không phát hiện bất thường & Tín hiệu ngắn hạn hợp lệ & Tiếp tục giám sát tín hiệu ngắn hạn nhưng ghi rõ chưa xác định xu hướng suy giảm dài hạn; quyết định điều phối cần căn cứ vào thông tin năng lượng và chính sách xử lý thiếu dữ liệu. \\
+Bất kỳ trạng thái nào & Chưa xác định do dữ liệu cũ / lỗi / mất kết nối & Dữ liệu thiếu, cũ hoặc không hợp lệ & Không kết luận phương tiện đang an toàn; cảnh báo tình trạng mất kết nối hoặc thiếu dữ liệu trên bảng điều khiển để kiểm tra nguồn dữ liệu hoặc xác minh thực tế trước khi giao ca. \\
+\end{longtable}
+
+Như vậy, khung biểu diễn hai trục không tự động thay thế quyết định của con người hay quy trình kiểm tra tại xưởng, mà đóng vai trò chuyển hóa dữ liệu viễn trắc thành các bằng chứng có cấu trúc để hỗ trợ người quản lý đội xe và kỹ thuật viên hành động đúng thẩm quyền.
+
+\section{Cơ sở ước lượng nhu cầu năng lượng tuyến đường và năng lượng khả dụng}\label{cux1a1-sux1edf-ux1b0ux1edbc-lux1b0ux1ee3ng-nhu-cux1ea7u-nux103ng-lux1b0ux1ee3ng-tuyux1ebfn-ux111ux1b0ux1eddng-vuxe0-nux103ng-lux1b0ux1ee3ng-khux1ea3-dux1ee5ng}
+
+Trong khi mục 2.2 tập trung vào trạng thái điện hóa và biểu diễn sức khỏe của bộ pin, việc điều phối phương tiện thực hiện nhiệm vụ vận tải đòi hỏi phải định lượng và đối chiếu trực tiếp trên đại lượng năng lượng. Mục này trình bày cơ sở tính toán công suất và năng lượng từ dữ liệu đo, nguyên tắc ước lượng nhu cầu năng lượng của tuyến đường trước chuyến đi, phương pháp quy đổi năng lượng khả dụng của phương tiện và cách kiểm tra kế hoạch di chuyển - dừng sạc theo từng chặng.
+
+\subsection{Quan hệ công suất - năng lượng và cơ sở dự báo nhu cầu năng lượng trước chuyến đi}\label{quan-hux1ec7-cuxf4ng-suux1ea5t---nux103ng-lux1b0ux1ee3ng-vuxe0-cux1a1-sux1edf-dux1ef1-buxe1o-nhu-cux1ea7u-nux103ng-lux1b0ux1ee3ng-trux1b0ux1edbc-chuyux1ebfn-ux111i}
+
+\needspace{5\baselineskip}
+
+\textbf{1) Quan hệ giữa điện áp, dòng điện, công suất và năng lượng:}
+
+Tại đầu cực bộ pin (cấp độ pack), công suất điện tức thời được xác định từ điện áp và dòng điện theo công thức \cite{ref7}:
+
+\[P(t)=V(t)\times I(t)\]
+
+Trong đó, \(V(t)\) là điện áp tại đầu cực bộ pin (V), \(I(t)\) là dòng điện (A) và \(P(t)\) là công suất điện tức thời (W). Năng lượng điện trao đổi qua bộ pin được xác định bằng cách tích lũy công suất theo thời gian.
+
+Đối với dữ liệu viễn trắc được ghi nhận dưới dạng chuỗi mẫu rời rạc, năng lượng trao đổi ròng tại đầu cực bộ pin được tính xấp xỉ theo công thức:
+
+\[{E}_{\text{ròng}}\approx \frac{1}{3.600.000}\sum\limits_{k=1}^{N}{V}_{k}{I}_{k}\Delta {t}_{k}\ \ (\mathrm{kWh})\]
+
+Trong đó, \({V}_{k}\) và \({I}_{k}\) lần lượt là điện áp (V) và dòng điện (A) được dùng để xấp xỉ công suất trong khoảng lấy mẫu thứ \(k\); \(\Delta {t}_{k}={t}_{k}-{t}_{k-1}\) là khoảng thời gian giữa hai mẫu liên tiếp, tính bằng giây. Hệ số 3.600.000 được sử dụng để quy đổi từ J sang kWh. Quy ước dấu dòng điện và ý nghĩa của năng lượng ròng được làm rõ trong phần tiếp theo.
+
+\needspace{5\baselineskip}
+
+\textbf{2) Quy ước dấu dòng điện, năng lượng thu hồi và ranh giới đo năng lượng:}
+
+Trong một chuyến đi của ô tô điện, dòng điện qua bộ pin có thể đổi chiều tùy theo chế độ vận hành: bộ pin phóng điện khi cung cấp năng lượng cho hệ truyền động và các phụ tải trên xe, nhưng nhận lại một phần điện năng khi phương tiện giảm tốc hoặc xuống dốc nhờ cơ chế phanh tái sinh \cite{ref7}. Do các bộ dữ liệu công khai có thể sử dụng quy ước dấu dòng điện khác nhau, hệ thống cần chuẩn hóa quy ước dấu trước khi tích hợp năng lượng.
+
+Trong phạm vi đề tài, quy ước dòng điện xả mang dấu dương (\({I}_{k}>0\)) và dòng điện nạp vào bộ pin mang dấu âm (\({I}_{k}<0\)). Theo quy ước này, năng lượng trao đổi trong một chuyến đi được phân biệt thành ba đại lượng:
+
+\begin{itemize}
+\item
+  \textbf{Tổng năng lượng xả (\({E}_{\text{xả}}\)):} \emph{Tổng năng lượng bộ pin cung cấp cho hệ truyền động và các phụ tải trên xe trong các khoảng thời gian phóng điện.}
+\item
+  \textbf{Năng lượng thu hồi (\({E}_{\text{thu hồi}}\)):} \emph{Phần năng lượng được nạp trở lại bộ pin nhờ cơ chế phanh tái sinh trong quá trình di chuyển.}
+\item
+  \textbf{Năng lượng tiêu thụ ròng (\({E}_{\text{ròng}}\)):} \emph{Hiệu số giữa tổng năng lượng xả và năng lượng thu hồi trong chuyến đi, được xác định theo công thức:}
+\end{itemize}
+
+\[{E}_{\text{ròng}}={E}_{\text{xả}}-{E}_{\text{thu hồi}}\]
+
+Khi sử dụng dữ liệu đo để xác định năng lượng thu hồi, cần phân biệt các khoảng phanh tái sinh với những khoảng nạp điện từ nguồn bên ngoài. Trong phạm vi chuyến đi không bao gồm hoạt động sạc ngoài, phần năng lượng nhận lại vào bộ pin có thể được xem là năng lượng thu hồi nhờ phanh tái sinh khi dữ liệu và trạng thái vận hành cho phép xác nhận điều đó.
+
+Trong bài toán điều phối vận tải của đề tài, nhu cầu năng lượng của một chuyến đi được biểu diễn bằng năng lượng tiêu thụ ròng tại đầu cực bộ pin. Đại lượng này được sử dụng làm mục tiêu ước lượng và đối chiếu với năng lượng khả dụng của phương tiện theo cùng ranh giới tính toán.
+
+Cần phân biệt năng lượng điện trao đổi tại đầu cực bộ pin với biến thiên năng lượng tích trữ bên trong pin, năng lượng cơ học tại bánh xe và điện năng tiêu thụ phía nguồn lưới tại điểm sạc. Khi chưa có mô hình hiệu suất chuyển đổi chi tiết, các đại lượng này không được sử dụng thay thế trực tiếp cho nhau.
+
+\needspace{5\baselineskip}
+
+\textbf{3) Định nghĩa bài toán và nguyên tắc dự báo nhu cầu năng lượng trước chuyến đi:}
+
+Đối với công tác lập lịch và phân công phương tiện (Mục 2.1.2), người quản lý cần ước lượng trước nhu cầu năng lượng của tuyến đường \({\widehat{E}}_{\text{tuyến}}(r)\) (\(\mathrm{kWh}\)) trước thời điểm phương tiện bắt đầu chuyến đi \({t}_{0}\). Để đảm bảo tính hợp lệ về mặt nhân quả thời gian, cần phân biệt rạch ròi giữa dữ liệu dùng để xây dựng nhãn sau chuyến đi và dữ liệu dùng làm đầu vào dự báo trước chuyến đi:
+
+\begin{itemize}
+\item
+  \textbf{Xây dựng nhãn năng lượng từ dữ liệu lịch sử:} Khi dữ liệu lịch sử có chuỗi công suất hoặc điện áp - dòng điện phù hợp, nhãn năng lượng có thể được xác định bằng phép tính tích lũy trên. Nếu bộ dữ liệu đã cung cấp năng lượng chuyến đi, cần kiểm tra định nghĩa, đơn vị và ranh giới đo trước khi sử dụng làm nhãn.
+\item
+  \textbf{Đầu vào của dự báo trước chuyến đi:} Tại thời điểm ra quyết định điều phối trước chuyến đi, hệ thống chưa thể biết diễn biến dòng điện, công suất tức thời hay biểu đồ vận tốc từng giây của chuyến đi sắp diễn ra. Do đó, mô hình dự báo \({\widehat{E}}_{\text{tuyến}}(r)\) chỉ được phép sử dụng các đặc trưng có thể xác định hoặc ước lượng được trước khi xuất phát, bao gồm: chiều dài quãng đường của tuyến \({D}_{r}\) (\(\mathrm{km}\)), thời gian di chuyển dự kiến \({\widehat{T}}_{r}\) , cùng các thuộc tính về điều kiện vận hành dự kiến (như đặc điểm địa hình/độ dốc của tuyến, nhiệt độ môi trường hoặc cấu hình tải của phương tiện) trong phạm vi các trường thông tin mà bộ dữ liệu hành trình thực tế cung cấp.
+\end{itemize}
+
+\needspace{5\baselineskip}
+
+\textbf{4) Cơ sở của hai phương án ước lượng nhu cầu năng lượng tuyến đường:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\emph{Phương án 1 - Ước lượng cơ sở dựa trên suất tiêu thụ năng lượng định mức có hiệu chỉnh:}}
+\end{enumerate}
+
+Suất tiêu thụ năng lượng theo quãng đường (ký hiệu \(e\), đơn vị thường dùng là \(\mathrm{kWh}/\mathrm{km}\) hoặc \(\mathrm{kWh}/100km\)) phản ánh mức năng lượng tiêu hao trung bình để phương tiện di chuyển một đơn vị chiều dài quãng đường. Trong phương án cơ sở, nhu cầu năng lượng của tuyến đường \(r\) có chiều dài \({D}_{r}\) (\(\mathrm{km}\)) được ước lượng theo công thức:
+
+\[{\widehat{E}}_{\text{tuyến}}^{\text{(cơ sở)}}(r)={D}_{r}\times {e}_{\text{tham chiếu}}\times {\gamma }_{\text{điều kiện}}\]
+
+Trong đó, \({D}_{r}\) (\(\mathrm{km}\)) là chiều dài tuyến đường; \({e}_{\text{tham chiếu}}\) (\(\mathrm{kWh}/\mathrm{km}\)) là suất tiêu thụ năng lượng ròng trung bình tham chiếu được xác lập từ dữ liệu huấn luyện; và \({\gamma }_{\text{điều kiện}}\) là hệ số hiệu chỉnh không thứ nguyên theo các điều kiện có thể xác định trước chuyến đi.
+
+Hệ số hiệu chỉnh cần được xác lập theo phương pháp có căn cứ từ dữ liệu hoặc thực nghiệm, thay vì lựa chọn tùy ý. Khi chưa áp dụng hiệu chỉnh, sử dụng \({\gamma }_{\text{điều kiện}}=1\). Phương pháp này có ưu điểm là dễ giải thích và chi phí tính toán thấp, nhưng khả năng phản ánh sự thay đổi của mức tiêu thụ theo nhiều yếu tố vận hành cần được kiểm chứng trên dữ liệu thực nghiệm.
+
+\textbf{\emph{Ví dụ tính toán minh họa:}} Giả sử tuyến đường có chiều dài 25 km, phương tiện có suất tiêu thụ tham chiếu 0,18 kWh/km và hệ số hiệu chỉnh giả định bằng 1,10. Nhu cầu năng lượng ước lượng theo phương án cơ sở là:
+
+\[{\widehat{E}}_{\text{tuyến}}^{\text{(cơ sở)}}=25\times 0,18\times 1,10=4,95\ \mathrm{kWh}\]
+
+(Các giá trị trên chỉ nhằm minh họa phép tính, không phải kết quả thực nghiệm hoặc hệ số mặc định cho một điều kiện giao thông cụ thể.)
+
+Lưu ý: Nếu dữ liệu gốc cung cấp suất tiêu thụ theo kWh/100km thì phải chia cho 100 trước khi sử dụng trong công thức trên.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \textbf{\emph{Phương án 2 -- Mô hình học máy hồi quy đa biến:}}
+\end{enumerate}
+
+Thay vì sử dụng suất tiêu thụ năng lượng tham chiếu theo quãng đường, phương án thứ hai sử dụng mô hình học máy hồi quy đa biến để học mối quan hệ giữa các đặc trưng có thể xác định trước chuyến đi và năng lượng tiêu thụ thực tế từ dữ liệu lịch sử.
+
+Phương án này cho phép xem xét đồng thời nhiều yếu tố ảnh hưởng đến nhu cầu năng lượng, chẳng hạn chiều dài tuyến đường, thời gian di chuyển dự kiến và điều kiện vận hành, tùy thuộc vào dữ liệu sẵn có. Tuy nhiên, khả năng cải thiện độ chính xác so với phương án ước lượng cơ sở cần được kiểm chứng thông qua thực nghiệm đối sánh trên cùng tập dữ liệu kiểm thử. Cơ sở toán học của mô hình hồi quy và các độ đo đánh giá sai số được trình bày tại mục 2.4.
+
+\subsection{Cơ sở ước lượng năng lượng khả dụng của phương tiện}\label{cux1a1-sux1edf-ux1b0ux1edbc-lux1b0ux1ee3ng-nux103ng-lux1b0ux1ee3ng-khux1ea3-dux1ee5ng-cux1ee7a-phux1b0ux1a1ng-tiux1ec7n}
+
+Nhu cầu năng lượng dự báo tại mục 2.3.1 phản ánh lượng điện năng cần cho chuyến đi. Để đánh giá khả năng đáp ứng của phương tiện, cần đối chiếu nhu cầu này với năng lượng khả dụng của bộ pin tại thời điểm điều phối. Hai đại lượng phải được biểu diễn cùng đơn vị kWh và cùng ranh giới tính toán tại đầu cực bộ pin.
+
+\needspace{5\baselineskip}
+
+\textbf{1) Quy ước và giả định ước lượng}
+
+Trong mô hình của đề tài, SoC được quy ước theo dung lượng điện tích hiện tại của bộ pin. Vì vậy, cùng một mức SoC không có nghĩa là hai bộ pin có tình trạng sức khỏe khác nhau sẽ cung cấp cùng lượng năng lượng. Quy ước tham chiếu của dữ liệu đầu vào cần được kiểm tra và chuẩn hóa trước khi áp dụng phép quy đổi.
+
+Như đã phân biệt tại mục 2.2.1, SoH theo dung lượng điện tích không đồng nhất tuyệt đối với tỷ lệ năng lượng còn lại so với pin mới. Năng lượng điện có thể cung cấp còn phụ thuộc điện áp làm việc, chế độ tải và điều kiện đánh giá \cite{ref8}. Để phục vụ ước lượng ở cấp độ điều phối, đề tài sử dụng hai giả định đơn giản hóa: điện áp làm việc trung bình thay đổi không đáng kể giữa các trạng thái được so sánh; và năng lượng có thể khai thác được xấp xỉ tỷ lệ với SoC trong dải vận hành đang xét. Đây là các giả định của mô hình, cần được xem xét khi đánh giá sai số và giới hạn áp dụng.
+
+\needspace{5\baselineskip}
+
+\textbf{2) Ước lượng năng lượng khả dụng}
+
+Gọi \({E}_{\text{danh định}}\) là năng lượng tham chiếu ban đầu của bộ pin b, tính bằng kWh. Năng lượng toàn dải hiện tại được ước lượng từ SoH theo dung lượng:
+
+\[\ {E}_{\text{toàn dải, hiện tại}}(b,\ t_{0})\ \approx \ {E}_{\text{danh định}}(b)\ \times \ \frac{\mathrm{SoH}(b,\ t_{0})}{100}\]
+
+Từ đó, năng lượng khả dụng của phương tiện tại thời điểm xét được xác định gần đúng như sau:
+
+\[{E}_{\text{khả dụng}}(v,\ b,\ t_{0})\ \approx \ {E}_{\text{toàn dải, hiện tại}}(b,\ t_{0})\ \times \ \frac{\mathrm{SoC}(b,\ t_{0})}{100}\]
+
+Trong đó, v là phương tiện, b là bộ pin đang gắn trên xe và \(t_{0}\) là thời điểm điều phối. SoC và SoH được biểu diễn bằng giá trị phần trăm từ 0 đến 100. Năng lượng toàn dải là năng lượng điện có thể khai thác tại đầu cực bộ pin trên dải vận hành được quy ước; thông số năng lượng và thang SoC phải cùng phạm vi khai thác, có xét các giới hạn kỹ thuật tương ứng.
+
+Nếu đầu vào đã cung cấp năng lượng toàn dải hiện tại có tính đến suy giảm, phép tính năng lượng khả dụng chỉ áp dụng tỷ lệ SoC, không nhân thêm SoH lần nữa. Nếu tiếp tục nhân thêm hệ số SoH khi thông số năng lượng đã phản ánh suy giảm, tác động suy giảm sẽ bị tính hai lần, khiến năng lượng khả dụng bị ước lượng thấp hơn giá trị theo mô hình.
+
+\needspace{5\baselineskip}
+
+\textbf{3) Năng lượng dự trữ trong kiểm tra khả năng đáp ứng}
+
+Thống nhất với mục 2.1.2, năng lượng khả dụng là năng lượng được ước lượng trước khi trừ mức dự trữ vận hành. Mức dự trữ được lựa chọn theo chính sách khai thác và phải được giữ lại khi kiểm tra khả năng đáp ứng chuyến đi. Nếu dự trữ được quy định theo phần trăm SoC, mức này được quy đổi sang kWh trên cùng thang năng lượng toàn dải hiện tại.
+
+Trong phép kiểm tra, dự trữ chỉ được tính một lần. Các giới hạn kỹ thuật đã phản ánh trong phạm vi năng lượng có thể khai thác cũng cần được phân biệt với phần dự trữ bổ sung theo chính sách điều phối.
+
+\needspace{5\baselineskip}
+
+\textbf{4) Ví dụ minh họa}
+
+Giả sử bộ pin có năng lượng tham chiếu ban đầu 40 kWh, SoH hiện tại 85\% và SoC tại thời điểm điều phối 60\%. Chính sách vận hành yêu cầu giữ lại mức dự trữ tương ứng 20\% trên cùng thang SoC. Theo các giả định trên:
+
+{\def\LTcaptype{none} % do not increment counter
+\Needspace{8\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5500}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2300}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Đại lượng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Phép tính
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Kết quả
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Năng lượng toàn dải hiện tại & 40 × 0,85 & 34,0 kWh \\
+Năng lượng khả dụng trước khi trừ dự trữ & 34 × 0,60 & 20,4 kWh \\
+Năng lượng dự trữ vận hành & 34 × 0,20 & 6,8 kWh \\
+Phần năng lượng có thể phân bổ cho chuyến đi sau khi giữ dự trữ & 20,4 − 6,8 & 13,6 kWh \\
+\end{longtable}
+}
+
+Các giá trị trên chỉ minh họa cách quy đổi và đối chiếu năng lượng, không phải kết quả thực nghiệm hoặc mức dự trữ mặc định. Phép ước lượng này cung cấp đầu vào cho việc kiểm tra khả năng đáp ứng theo từng chặng và xác định nhu cầu dừng sạc tại mục 2.3.3.
+
+\subsection{Kiểm tra khả năng đáp ứng chuyến đi theo chặng và cơ sở tính toán dừng sạc}\label{kiux1ec3m-tra-khux1ea3-nux103ng-ux111uxe1p-ux1ee9ng-chuyux1ebfn-ux111i-theo-chux1eb7ng-vuxe0-cux1a1-sux1edf-tuxednh-touxe1n-dux1eebng-sux1ea1c}
+
+Từ nhu cầu năng lượng dự báo và năng lượng khả dụng đã xác định tại mục 2.3.1 và 2.3.2, kế hoạch di chuyển cần được kiểm tra theo thứ tự các chặng. Các phép tính dưới đây sử dụng đơn vị kWh tại phía bộ pin và kế thừa mô hình xấp xỉ năng lượng tại mục 2.3.2. Trong một lịch trình ngắn, năng lượng toàn dải hiện tại và mức dự trữ được giả định không thay đổi.
+
+\needspace{5\baselineskip}
+
+\textbf{1) Kiểm tra và cập nhật năng lượng theo chặng}
+
+Phép kiểm tra tổng hợp tại mục 2.1.2 chưa thể hiện diễn biến năng lượng ở các điểm trung gian. Đặc biệt, nếu cộng cả năng lượng dự kiến nạp thêm vào năng lượng ban đầu, kế hoạch có thể có đủ tổng năng lượng nhưng xe vẫn không đủ năng lượng để đến điểm sạc. Vì vậy, năng lượng phải được cập nhật theo thứ tự di chuyển, trước khi tính phần bổ sung tại từng điểm.
+
+Xét lịch trình gồm m chặng nối tiếp, với các điểm mốc k = 0, 1, \ldots, m. Gọi \({E}_{\text{khả dụng}}(k\ -\ 1)\) là năng lượng khi xe rời điểm mốc trước; \(\ {\widehat{E}}_{\text{chặng}}(k)\) là nhu cầu năng lượng ròng dự báo trên chặng thứ k; và \({E}_{\text{đến}}(k)\) là năng lượng khi xe vừa đến điểm mốc k, trước khi sạc nếu có. Phép cập nhật và kiểm tra được biểu diễn như sau:
+
+\[{E}_{\text{đến}}(k)\ =\ {E}_{\text{khả dụng}}(k\ -\ 1)\ -\ {\widehat{E}}_{\text{chặng}}(k)\ \geq \ {E}_{\text{dự trữ}}\]
+
+Mức dự trữ chỉ là ngưỡng kiểm tra, không bị trừ thêm vào trạng thái năng lượng sau mỗi chặng. Tại điểm dừng không sạc, năng lượng khi xe rời điểm bằng năng lượng khi đến nếu bỏ qua điện năng tiêu thụ trong thời gian dừng; khi xét phụ tải này, phần tiêu thụ phải được tính thêm vào cân bằng năng lượng.
+
+Phép kiểm tra trên chỉ đánh giá tại các điểm mốc theo nhu cầu năng lượng ròng dự báo. Nó chưa đảm bảo mức năng lượng ở mọi thời điểm bên trong chặng, chẳng hạn khi xe tiêu hao nhiều năng lượng lúc leo dốc rồi mới thu hồi một phần khi xuống dốc. Khi cần đánh giá chi tiết hơn, chặng phải được chia nhỏ hoặc bổ sung thông tin phù hợp về diễn biến tiêu thụ.
+
+\needspace{5\baselineskip}
+
+\textbf{2) Năng lượng bổ sung và thời gian dừng sạc}
+
+Mỗi điểm sạc giả lập có vị trí cố định, công suất sạc hiệu dụng cố định phù hợp với xe và luôn có chỗ phục vụ. Chặng đến điểm sạc vẫn phải thỏa mãn phép kiểm tra năng lượng trước khi xe được nạp thêm. Mô hình không xét hàng đợi hoặc phân bổ tài nguyên sạc giữa các xe.
+
+Gọi \({E}_{\text{sạc}}(k)\) là lượng năng lượng bổ sung tại điểm mốc k và \({E}_{\text{tối đa}}\) là mức năng lượng tối đa cho phép trên cùng thang năng lượng toàn dải hiện tại. Lượng nạp được chọn không âm và không vượt quá phần còn có thể bổ sung:
+
+\[0\ \leq \ {E}_{\text{sạc}}(k)\ \leq \ {E}_{\text{tối đa}}\ -\ {E}_{\text{đến}}(k)\]
+
+Sau sạc, năng lượng khả dụng bằng năng lượng khi đến cộng lượng bổ sung và không được vượt \({E}_{\text{tối đa}}\). Nếu được phép nạp đầy dải vận hành thì \({E}_{\text{tối đa}}\) bằng năng lượng toàn dải hiện tại; nếu giới hạn SoC tối đa thấp hơn 100\%, mức này được quy đổi theo giả định tại mục 2.3.2.
+
+Với công suất hiệu dụng \({P}_{\text{sạc}}\) \textgreater{} 0, tính bằng kW, thời gian dừng sạc để bổ sung \({E}_{\text{sạc}}(k)\), tính bằng kWh, được xác định theo quan hệ năng lượng và công suất \cite{ref8}:
+
+\[{T}_{\text{sạc}}(k)\ =\ {E}_{\text{sạc}}(k)\ \div \ {P}_{\text{sạc}}\ \ \ (\text{giờ})\]
+
+Nếu lịch trình tính bằng phút, kết quả trên được nhân với 60. Công suất hiệu dụng đã được cấu hình theo phía bộ pin và các giả định của mô hình, nên không áp dụng thêm hệ số hiệu suất cho các tổn hao đã được tính trong giá trị này.
+
+\needspace{5\baselineskip}
+
+\textbf{3) Liên kết với thời gian trong lịch trình}
+
+Thời điểm đến một điểm mốc bằng thời điểm rời điểm trước cộng thời gian di chuyển dự kiến. Thời điểm rời điểm sạc bằng thời điểm đến cộng thời gian sạc. Tại điểm phục vụ, cộng thời gian tác nghiệp tương ứng. Các khoảng thời gian phải được thống nhất đơn vị. Lịch trình sau cập nhật còn cần đáp ứng thời gian làm việc, cửa sổ phục vụ và các ràng buộc vận hành khác.
+
+\needspace{5\baselineskip}
+
+\textbf{4) Ví dụ minh họa}
+
+Kế thừa ví dụ tại mục 2.3.2, xe bắt đầu lúc 08:00 với 20,4 kWh; năng lượng toàn dải hiện tại là 34,0 kWh và dự trữ là 6,8 kWh. Giả sử mức tối đa sau sạc là 34,0 kWh và bỏ qua điện năng tiêu thụ khi dừng giao hàng. Xe đi từ Kho đến A, sau đó đến B. Chặng Kho → A cần 9,6 kWh và 35 phút; thời gian phục vụ tại A là 15 phút.
+
+Khi đến A, xe còn 10,8 kWh. Nếu đi thẳng A → B với nhu cầu 8,0 kWh, xe chỉ còn 2,8 kWh khi đến B, thấp hơn dự trữ. Xét phương án qua điểm sạc S: A → S cần 2,5 kWh và 10 phút; S → B cần 6,5 kWh và 25 phút. Giả sử xe nạp thêm 11,0 kWh với công suất hiệu dụng 22,0 kW; thời gian sạc là 11,0 ÷ 22,0 = 0,5 giờ, tương ứng 30 phút.
+
+\Needspace{10\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2800}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1600}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1600}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1600}}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2400}}@{}}
+\caption{Minh họa cập nhật năng lượng và thời gian trong lịch trình có dừng sạc}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Chặng / Hoạt động
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Năng lượng đầu (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Thay đổi (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Năng lượng cuối (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Mốc thời gian
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Chặng / Hoạt động
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Năng lượng đầu (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Thay đổi (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Năng lượng cuối (kWh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Mốc thời gian
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Kho → A & 20,4 & -9,6 & 10,8 & 08:00 - 08:35 \\
+Phục vụ tại A & 10,8 & 0,0 & 10,8 & 08:35 - 08:50 \\
+A → Điểm sạc S & 10,8 & -2,5 & 8,3 & 08:50 - 09:00 \\
+Dừng sạc tại S & 8,3 & +11,0 & 19,3 & 09:00 - 09:30 \\
+S → B & 19,3 & -6,5 & 12,8 & 09:30 - 09:55 \\
+\end{longtable}
+
+Năng lượng tại các điểm cuối chặng lần lượt là 10,8; 8,3 và 12,8 kWh, đều không thấp hơn dự trữ 6,8 kWh. Sau sạc, mức 19,3 kWh cũng không vượt giới hạn 34,0 kWh. Ví dụ minh họa khả năng đáp ứng năng lượng tại các điểm mốc và cách cập nhật thời gian; chưa khẳng định tính khả thi của mọi ràng buộc trong toàn bộ lịch trình. Các số liệu đều là giả định, không phải kết quả thực nghiệm.
+
+\section{Cơ sở học máy và giao thức đánh giá mô hình}\label{cux1a1-sux1edf-hux1ecdc-muxe1y-vuxe0-giao-thux1ee9c-ux111uxe1nh-giuxe1-muxf4-huxecnh}
+
+Các mục 2.2 và 2.3 đã trình bày cơ sở vật lý của bộ pin, khung đánh giá tình trạng pin theo hai trục và nguyên tắc kiểm tra năng lượng hành trình theo từng chặng. Trên cơ sở đó, Phân hệ AI hỗ trợ ra quyết định khai thác dữ liệu để phát hiện bất thường ngắn hạn và dự báo nhu cầu năng lượng trước chuyến đi. Mục này trình bày cách biểu diễn bài toán học máy, cơ sở hồi quy nhiều biến đầu vào, các phương pháp phát hiện bất thường pin, nguyên tắc chia dữ liệu và các độ đo đánh giá mô hình. Các phương pháp có giám sát chỉ được đối sánh trong phạm vi dữ liệu có căn cứ xác lập nhãn mục tiêu.
+
+\subsection{Biểu diễn bài toán học máy và cơ sở hồi quy nhiều biến đầu vào}\label{biux1ec3u-diux1ec5n-buxe0i-touxe1n-hux1ecdc-muxe1y-vuxe0-cux1a1-sux1edf-hux1ed3i-quy-nhiux1ec1u-biux1ebfn-ux111ux1ea7u-vuxe0o}
+
+\needspace{5\baselineskip}
+
+\textbf{1) Khung biểu diễn bài toán học có giám sát}
+
+Trong học có giám sát, mỗi mẫu dữ liệu được biểu diễn bởi cặp (\({X}_{i}\), \({y}_{i}\)), trong đó \({X}_{i}\) là đầu vào và \({y}_{i}\) là nhãn hoặc giá trị mục tiêu tương ứng. Đầu vào có thể là vector đặc trưng dạng bảng hoặc chuỗi tín hiệu trong một cửa sổ quan sát. Từ các mẫu huấn luyện, mô hình học một hàm \(f\) để tạo ra giá trị dự báo \cite{ref9}:
+
+\[{\widehat{y}}_{i}\ =\ f\left({{X}_{i}}\right)\]
+
+Trong đó, \({\widehat{y}}_{i}\) là đầu ra dự báo cho mẫu thứ \(i\); \(f\) là hàm dự báo có các tham số được học từ dữ liệu huấn luyện. Mục tiêu là giảm sai lệch dự báo và duy trì khả năng khái quát trên dữ liệu chưa dùng để huấn luyện.
+
+Đối với nhánh phát hiện bất thường pin, \({X}_{i}\) được xây dựng từ các tín hiệu điện áp, dòng điện, nhiệt độ, SoC và các biến dẫn xuất phù hợp với từng nguồn dữ liệu. Mô hình có thể nhận các đặc trưng tổng hợp dạng bảng hoặc chuỗi tín hiệu liên tiếp trong cửa sổ quan sát. Khi có căn cứ gán nhãn, \({y}_{i}\) biểu thị trạng thái bình thường hoặc bất thường theo định nghĩa của bài toán. Đầu ra của mô hình có thể là nhãn dự báo hoặc điểm số dùng để xác định nhãn theo ngưỡng quyết định. Điểm số này có thể nhận giá trị liên tục và không mặc nhiên là xác suất xảy ra sự cố đã được hiệu chuẩn.
+
+Đối với nhánh dự báo năng lượng, \({X}_{i}\) gồm các đặc trưng tuyến đường và điều kiện vận hành có thể biết hoặc ước lượng trước khi xuất phát. Giá trị mục tiêu \({y}_{i}\) là năng lượng tiêu thụ ròng tại đầu cực bộ pin trong chuyến đi, tính bằng kWh và được xác lập từ dữ liệu lịch sử theo mục 2.3.1. Đây là bài toán hồi quy với một đầu ra liên tục, khác với nhãn phân loại của nhánh bất thường.
+
+\needspace{5\baselineskip}
+
+\textbf{2) Cơ sở hồi quy nhiều biến đầu vào cho dự báo năng lượng}
+
+Thuật ngữ hồi quy đa biến tại mục 1.2.2 và mục 2.3.1 được sử dụng theo nghĩa hồi quy có nhiều biến đầu vào và một biến mục tiêu. Xét chuyến đi thứ \(i\) trên tuyến \({r}_{i}\), vector đầu vào gồm \(p\) đặc trưng được biểu diễn như sau:
+
+\[{X}_{i}\ =\ \left({{x}_{i,1};\ {x}_{i,2};\ \ldots ;\ {x}_{i,p}}\right)\]
+
+Trong đó, \({x}_{i,j}\) là giá trị của đặc trưng thứ \(j\), với \(j\) = 1, 2, \ldots, \(p\). Các đặc trưng có thể gồm chiều dài tuyến đường, thời gian di chuyển dự kiến, đặc điểm địa hình, nhiệt độ môi trường dự báo hoặc cấu hình tải. Tập đặc trưng cụ thể phụ thuộc dữ liệu hành trình được lựa chọn và phải đáp ứng điều kiện sẵn có trước chuyến đi.
+
+Hàm hồi quy ánh xạ vector đầu vào sang nhu cầu năng lượng dự báo:
+
+\[{\widehat{E}}_{\text{tuyến}}\left({{r}_{i}}\right)\ =\ f\left({{X}_{i}}\right)\]
+
+Trong đó, \({\widehat{E}}_{\text{tuyến}}\left({{r}_{i}}\right)\) là năng lượng tiêu thụ ròng dự báo của chuyến đi thứ \(i\), tính bằng kWh; \(f\) là hàm hồi quy được ước lượng từ dữ liệu lịch sử. Giá trị này được đối chiếu với năng lượng khả dụng theo cùng ranh giới tính toán đã xác lập tại mục 2.3.
+
+Một dạng hàm cơ sở để minh họa là hồi quy tuyến tính nhiều biến \cite{ref9}:
+
+\[{\widehat{E}}_{\text{tuyến}}\left({{r}_{i}}\right)\ =\ {\beta }_{0}\ +\ \sum\limits_{j\ =\ 1}^{p}{\beta }_{j}\ \times \ {x}_{i,j}\]
+
+Trong đó, \({\beta }_{0}\) là hệ số chặn, có đơn vị kWh; \({\beta }_{j}\) là hệ số hồi quy của đặc trưng thứ \(j\). Với đặc trưng có đơn vị đo, đơn vị của \({\beta }_{j}\) là kWh chia cho đơn vị của \({x}_{i,j}\), để mỗi số hạng có đơn vị kWh. Các hệ số thể hiện quan hệ dự báo trong mô hình, không tự chứng minh quan hệ nhân quả giữa đặc trưng và năng lượng tiêu thụ.
+
+Với tập huấn luyện gồm \({N}_{\text{huấn luyện}}\) chuyến đi, các hệ số của dạng tuyến tính trên có thể được ước lượng bằng cách cực tiểu hóa tổng bình phương phần dư \cite{ref9}:
+
+\[L\left({{\beta }_{0},\ \ldots ,\ {\beta }_{p}}\right)\ =\ \sum\limits_{i\ =\ 1}^{{N}_{\text{huấn luyện}}}{\left[{{y}_{i}\ -\ {\widehat{E}}_{\text{tuyến}}\left({{r}_{i}}\right)}\right]}^{2}\]
+
+Trong đó, \(L\) là hàm mất mát trên tập huấn luyện; \({N}_{\text{huấn luyện}}\) là số chuyến đi thuộc tập này; \({y}_{i}\) là nhãn năng lượng thực tế của chuyến đi thứ \(i\), tính bằng kWh. Hàm mất mát này phục vụ ước lượng tham số và không thay thế việc đánh giá mô hình trên dữ liệu kiểm thử, chỉ nhằm minh hoạ cơ sở toán học của bài toán nhiều biến đầu vào và một đầu ra năng lượng.
+
+\needspace{5\baselineskip}
+
+\textbf{3) Điều kiện sử dụng dữ liệu trong dự báo trước chuyến đi}
+
+So với phương án dùng suất tiêu thụ tham chiếu tại mục 2.3.1, mô hình hồi quy học mối quan hệ giữa nhiều đặc trưng và năng lượng từ dữ liệu lịch sử. Để phù hợp với thời điểm điều phối \({t}_{0}\), cả quá trình tạo mẫu huấn luyện và quá trình dự báo phải sử dụng các đặc trưng có thể biết hoặc ước lượng tại thời điểm trước xuất phát. Chẳng hạn, thời gian di chuyển thực tế ghi nhận sau chuyến đi không được dùng thay cho thời gian dự kiến; diễn biến dòng điện và công suất của chính chuyến đi cần dự báo chỉ được sử dụng để xác lập nhãn sau chuyến đi.
+
+Nguyên tắc chia dữ liệu, kiểm soát rò rỉ thông tin và lựa chọn mô hình được trình bày tại mục 2.4.3. Các độ đo sai số hồi quy và độ đo đánh giá phát hiện bất thường được trình bày tại mục 2.4.4.
+
+\subsection{Cơ sở các phương pháp phát hiện bất thường pin}\label{cux1a1-sux1edf-cuxe1c-phux1b0ux1a1ng-phuxe1p-phuxe1t-hiux1ec7n-bux1ea5t-thux1b0ux1eddng-pin}
+
+Trong nhánh đánh giá tình trạng pin, bài toán phát hiện bất thường ngắn hạn hướng tới nhận diện các mẫu tín hiệu điện - nhiệt sai lệch so với hành vi vận hành bình thường trong một cửa sổ quan sát. Để khảo sát ảnh hưởng của cách biểu diễn dữ liệu và cơ chế học trong phạm vi dữ liệu có căn cứ xác lập nhãn, đề tài đối sánh ba phương án: hướng tiếp cận tổ hợp tham chiếu IFD trên đặc trưng dạng bảng, mô hình cây quyết định tăng cường XGBoost và mạng học sâu chuỗi thời gian LSTM.
+
+\needspace{5\baselineskip}
+
+\textbf{1) Hướng tiếp cận tổ hợp tham chiếu IFD}
+
+Trong nghiên cứu của Kamboj và cộng sự \cite{ref2}, hệ thống phát hiện lỗi thông minh (Intelligent Fault Detection - IFD) được xây dựng như một quy trình xử lý dữ liệu kết hợp phân loại có giám sát. Dữ liệu điện áp và nhiệt độ thu thập từ các thử nghiệm sạc, xả được xử lý và phân cụm K-means để khảo sát các vùng vận hành. Các bộ phân loại gồm máy vector hỗ trợ (Support Vector Machine), cây quyết định (Decision Tree) và rừng ngẫu nhiên (Random Forest) được kết hợp bằng cơ chế biểu quyết để xác định trạng thái theo quy ước của nghiên cứu \cite{ref2}.
+
+Nguyên lý của phương án tổ hợp là kết hợp đầu ra của các bộ phân loại có cơ chế học khác nhau để đưa ra quyết định cuối cùng. Cách tiếp cận này nhằm tận dụng sự bổ sung giữa các mô hình và hạn chế phụ thuộc vào một bộ phân loại đơn lẻ \cite{ref2,ref9}. Khi áp dụng trong đề tài, các phép đo điện - nhiệt và biến dẫn xuất được tổ chức thành đặc trưng dạng bảng tùy theo thông tin của nguồn dữ liệu sử dụng. Tập đặc trưng và nhãn của phương án điều chỉnh phải được phân biệt với cấu hình trong bài báo gốc.
+
+Khi sử dụng IFD làm phương án tham chiếu, cần phân biệt tái lập nguyên bản với tái hiện có điều chỉnh. Việc đối chiếu trực tiếp với nghiên cứu gốc cần xem xét dữ liệu, đặc trưng, quy tắc gán nhãn, cấu hình mô hình và giao thức đánh giá tương ứng. Trong phạm vi đồ án, hướng tiếp cận tổ hợp được tái hiện với những điều chỉnh cần thiết về đầu vào và giao thức chia dữ liệu để phục vụ đối sánh. Vì vậy, kết quả phải được diễn giải theo cấu hình điều chỉnh của đề tài, không đồng nhất với độ chính xác công bố trong bài báo \cite{ref2}.
+
+\needspace{5\baselineskip}
+
+\textbf{2) XGBoost trên đặc trưng dạng bảng}
+
+XGBoost (Extreme Gradient Boosting) là một hệ thống học tổ hợp cây theo cơ chế tăng cường độ dốc do Chen và Guestrin trình bày \cite{ref10}. Khi áp dụng cho nhánh phát hiện bất thường pin, các tín hiệu trong cửa sổ quan sát được biểu diễn thành vector đặc trưng dạng bảng \({X}_{i}\), có thể gồm điện áp, dòng điện, nhiệt độ, SoC, các đại lượng thống kê và độ biến thiên phù hợp với dữ liệu.
+
+XGBoost xây dựng mô hình cộng tính gồm \(K\) cây được bổ sung tuần tự. Tại bước \(m\), cây mới \({f}_{m}\) được học để cải thiện hàm mục tiêu trên cơ sở đầu ra của các cây đã có. Bỏ qua các số hạng không phụ thuộc cây mới, hàm mục tiêu ở bước này được biểu diễn như sau \cite{ref10}:
+
+\[{L}^{(m)}\ =\ \sum\limits_{i\ =\ 1}^{{N}_{\text{huấn luyện}}}l\left({{y}_{i},\ {\widehat{y}}_{i}^{(m\ -\ 1)}\ +\ {f}_{m}\left({{X}_{i}}\right)}\right)\ +\ \Omega \left({{f}_{m}}\right)\]
+
+Trong đó, \({L}^{(m)}\) là hàm mục tiêu tại bước tăng cường \(m\); \({N}_{\text{huấn luyện}}\) là số mẫu huấn luyện; \({y}_{i}\) là nhãn mục tiêu của mẫu thứ i; \({\widehat{y}}_{i}^{(m\ -\ 1)}\) là điểm số dự báo tích lũy đến bước \(m\ -\ 1\); \({f}_{m}\left({{X}_{i}}\right)\) là đóng góp của cây mới trên đầu vào \({X}_{i}\); \(l\) là hàm mất mát khả vi đến bậc hai; và \(\Omega \left({{f}_{m}}\right)\) là số hạng điều chuẩn kiểm soát độ phức tạp của cây thông qua số nút lá và trọng số tại các lá \cite{ref10}.
+
+Trong bài toán phân loại, điểm số tích lũy trong biểu thức trên được hiểu là đầu ra trước phép biến đổi phù hợp với hàm mất mát, không phải nhãn lớp rời rạc. Chẳng hạn, với phân loại nhị phân sử dụng mất mát logistic, điểm số được biến đổi sang đầu ra trong khoảng từ 0 đến 1 trước khi áp dụng ngưỡng quyết định. Đầu ra này không mặc nhiên là xác suất sự cố vật lý đã được hiệu chuẩn.
+
+Thông qua việc phân hoạch không gian đặc trưng bằng các cây và sử dụng thông tin đạo hàm bậc nhất, bậc hai của hàm mất mát, XGBoost có thể học các quan hệ phi tuyến và tương tác giữa các biến đầu vào. Số hạng điều chuẩn giúp kiểm soát độ phức tạp và hạn chế nguy cơ quá khớp \cite{ref10}. Hiệu quả nhận diện bất thường pin vẫn cần được kiểm chứng trên dữ liệu và giao thức đánh giá của đề tài.
+
+\needspace{5\baselineskip}
+
+\textbf{3) LSTM trên cửa sổ chuỗi thời gian}
+
+Trong cách biểu diễn dạng bảng được xem xét ở đề tài, tín hiệu trong cửa sổ quan sát được tổng hợp thành một vector đặc trưng. Việc tổng hợp này có thể làm giảm thông tin về thứ tự diễn biến giữa các điểm mẫu. Để khai thác trực tiếp cấu trúc tuần tự, đề tài xem xét mạng Long Short-Term Memory (LSTM), được giới thiệu bởi Hochreiter và Schmidhuber \cite{ref11}. Phiên bản có cổng quên được phát triển trong nghiên cứu tiếp theo của Gers và cộng sự \cite{ref12}.
+
+Với một cửa sổ gồm \(L\) bước thời gian, đầu vào của mẫu thứ i được biểu diễn thành chuỗi có thứ tự \({X}_{i}\ =\ \left({{x}_{i,1},\ {x}_{i,2},\ \ldots ,\ {x}_{i,L}}\right)\), trong đó \({x}_{i,\tau }\) là vector tín hiệu tại bước \(\tau\), với \(\tau \ =\ 1,\ 2,\ \ldots ,\ L\). Trong phiên bản LSTM có cổng quên, mỗi bước xử lý duy trì trạng thái nhớ tế bào \({c}_{\tau }\) và trạng thái ẩn \({h}_{\tau }\). Các cổng quên, cổng nạp và cổng xuất điều tiết thông tin được giữ lại, bổ sung và truyền ra \cite{ref11,ref12}. Quá trình cập nhật trạng thái nhớ tại bước \(\tau\) được biểu diễn khái quát như sau:
+
+\[{c}_{\tau }\ =\ {g}_{\text{quên,}\tau}\ \odot \ {c}_{\tau \ -\ 1}\ +\ {g}_{\text{nạp,}\tau}\ \odot \ {\widehat{c}}_{\tau }\]
+
+Trong đó, \({c}_{\tau }\) và \({c}_{\tau \ -\ 1}\) là trạng thái nhớ hiện tại và liền trước; \({g}_{\text{quên,}\tau}\) và \({g}_{\text{nạp,}\tau}\) là các vector hệ số của cổng quên và cổng nạp, nhận giá trị từ 0 đến 1 và được tính từ đầu vào \({x}_{i,\tau }\) cùng trạng thái ẩn trước đó \({h}_{\tau \ -\ 1}\); \({\widehat{c}}_{\tau }\) là thông tin ứng viên mới; ký hiệu \(\odot\) biểu thị phép nhân từng phần tử \cite{ref12}. Từ trạng thái nhớ hiện tại, cổng xuất điều tiết thông tin để tạo trạng thái ẩn \({h}_{\tau }\), phục vụ bước xử lý tiếp theo và tầng phân loại ở cuối cửa sổ.
+
+Cơ chế truyền trạng thái nhớ giúp LSTM hạn chế vấn đề triệt tiêu đạo hàm khi học các phụ thuộc theo thời gian \cite{ref11,ref12}. Trong bài toán của đề tài, cấu trúc này được xem xét để khai thác diễn biến điện - nhiệt qua nhiều mẫu liên tiếp. Hiệu quả thực tế phụ thuộc độ dài cửa sổ, tần số lấy mẫu, lượng dữ liệu có nhãn và mức độ nhiễu. LSTM không mặc nhiên vượt trội hơn XGBoost hoặc phương án tổ hợp tham chiếu IFD khi dữ liệu hạn chế hoặc các đặc trưng dạng bảng đã cung cấp đủ thông tin phân biệt.
+
+Ba phương án được đối sánh nhằm đánh giá các cách biểu diễn và học từ dữ liệu trên cùng bài toán phát hiện bất thường: tổ hợp các bộ phân loại tham chiếu IFD, tăng cường cây có điều chuẩn XGBoost và học chuỗi thời gian bằng LSTM. Việc lựa chọn phải dựa trên kết quả thực nghiệm với phạm vi nhãn và đơn vị đánh giá tương thích. Nguyên tắc chia dữ liệu chống rò rỉ thông tin và các độ đo được trình bày lần lượt tại mục 2.4.3 và 2.4.4. Kết quả phát hiện bất thường ngắn hạn sau đó được kết hợp với trục sức khỏe dài hạn ở tầng đánh giá tình trạng pin.
+
+\subsection{Nguyên tắc chia dữ liệu và kiểm soát rò rỉ dữ liệu}\label{nguyuxean-tux1eafc-chia-dux1eef-liux1ec7u-vuxe0-kiux1ec3m-souxe1t-ruxf2-rux1ec9-dux1eef-liux1ec7u}
+
+Các mẫu dữ liệu viễn trắc và lịch sử hành trình thường phụ thuộc theo thời gian hoặc theo thực thể vật lý như bộ pin, phương tiện. Nếu chia dữ liệu hoặc thực hiện tiền xử lý không phù hợp, thông tin từ tập kiểm thử hoặc từ tương lai có thể đi vào quá trình xây dựng mô hình. Rò rỉ dữ liệu làm kết quả đánh giá trở nên lạc quan hơn khả năng áp dụng thực tế \cite{ref9,ref13}. Mục này trình bày bốn nhóm nguyên tắc để kiểm soát rủi ro đó trong đề tài.
+
+\needspace{5\baselineskip}
+
+\textbf{1) Đơn vị mẫu, cấp độ nhãn và đơn vị đánh giá}
+
+Dữ liệu trong hệ thống quản lý đội xe và giám sát pin tồn tại ở nhiều cấp độ phân cấp khác nhau: điểm đo rời rạc tại một thời điểm, cửa sổ quan sát gồm nhiều điểm đo liên tiếp, chu kỳ sạc/xả, chuyến đi, bộ pin và phương tiện. Khi thiết lập bài toán huấn luyện và kiểm thử, cần phân biệt rõ đơn vị mẫu đầu vào của mô hình với cấp độ nhãn mà bộ dữ liệu thực sự cung cấp.
+
+Nhãn mục tiêu phải được diễn giải theo cấp độ mà nguồn dữ liệu có căn cứ xác nhận. Chẳng hạn, trong bộ dữ liệu của Zhang và cộng sự \cite{ref3}, nhãn bất thường được xác lập ở cấp phương tiện và không bảo đảm mọi đoạn sạc của xe có lỗi đều thể hiện bất thường. Vì vậy, không được xem mọi cửa sổ con trích từ xe có lỗi là mẫu đã được xác minh bất thường tại đúng thời điểm quan sát. Nếu sử dụng nhãn cấp phương tiện để hỗ trợ huấn luyện trên cửa sổ, cần công bố giả định gán nhãn và đánh giá kết quả ở cấp độ có căn cứ đối chiếu.
+
+Nếu đề tài tạo nhãn bằng quy tắc ngưỡng, phân cụm tham chiếu hoặc kịch bản mô phỏng, cần công bố cách hình thành nhãn và giới hạn diễn giải. Nhãn theo quy tắc chủ yếu cho phép đánh giá mức phù hợp với quy tắc đó; nhãn mô phỏng cho phép đánh giá trong các điều kiện giả lập được xác định. Các kết quả này không tự chứng minh khả năng nhận diện sự cố vật lý độc lập ngoài thực tế. Không suy đoán một bộ dữ liệu có sẵn nhãn sự cố hoặc có một cách tạo nhãn cụ thể chỉ từ tên hay mô tả khái quát của bộ dữ liệu.
+
+\needspace{5\baselineskip}
+
+\textbf{2) Phân chia theo thời gian và theo nhóm thực thể}
+
+Các điểm đo liền kề và cửa sổ trượt chồng lấn có thể tương quan cao. Chia ngẫu nhiên từng điểm đo hoặc cửa sổ từ cùng một chuỗi liên tiếp có nguy cơ đưa các mẫu gần như trùng nhau vào nhiều tập, làm kết quả đánh giá quá lạc quan \cite{ref13,ref14}. Cách chia cần phù hợp cấu trúc phụ thuộc của dữ liệu và mục tiêu đánh giá, trong đó phân biệt hai trường hợp:
+
+- Đánh giá tiếp nối theo thời gian trên phương tiện hoặc bộ pin đã theo dõi: Dữ liệu ở giai đoạn trước được dùng để huấn luyện; giai đoạn kế tiếp phục vụ xác thực; và giai đoạn sau cùng dùng để kiểm thử. Có thể chia theo mốc thời gian hoặc theo các chu kỳ nối tiếp phù hợp. Cách chia này phản ánh tình huống tiếp tục áp dụng mô hình trên những phương tiện đã được theo dõi.
+
+- Đánh giá khả năng khái quát sang phương tiện hoặc bộ pin chưa gặp: Toàn bộ dữ liệu của nhóm thực thể kiểm thử được giữ riêng, không xuất hiện trong tập huấn luyện hoặc tập xác thực dùng để lựa chọn mô hình. Khi xác thực nhằm lựa chọn mô hình cho mục tiêu này, nhóm thực thể xác thực cũng phải tách khỏi nhóm huấn luyện \cite{ref14}. Định danh nhóm cần phản ánh đúng phương tiện hoặc bộ pin được đánh giá và lịch sử liên kết xe - pin khi có thay thế.
+
+Ví dụ minh họa: Giả sử có dữ liệu của 10 bộ pin trong 6 tháng. Với mục tiêu đánh giá tiếp nối theo thời gian, có thể dùng 4 tháng đầu để huấn luyện và xác thực theo thứ tự thời gian, rồi giữ 2 tháng cuối để kiểm thử. Với mục tiêu đánh giá trên bộ pin chưa gặp, có thể dùng 8 bộ pin để huấn luyện - xác thực theo nhóm và giữ riêng 2 bộ pin còn lại để kiểm thử. Các con số chỉ minh họa hai mục tiêu, không phải tỷ lệ chia cố định của đề tài. Cách chia cụ thể phụ thuộc dữ liệu và câu hỏi thực nghiệm; không bắt buộc áp dụng đồng thời mọi cách chia.
+
+Để kiểm soát cửa sổ trượt chồng lấn trong giao thức đối sánh, có thể chia chuỗi gốc thành các khối dữ liệu rồi tạo cửa sổ riêng trong từng khối. Các cửa sổ giao ranh giới giữa huấn luyện, xác thực và kiểm thử cần được loại bỏ hoặc xử lý bằng khoảng cách tách phù hợp với độ dài cửa sổ và các phép biến đổi sử dụng. Cách xử lý phải được mô tả rõ để các mẫu gần như trùng nhau không bị diễn giải thành bằng chứng về khả năng khái quát.
+
+Đối với phát lại kịch bản hoặc dữ liệu mô phỏng, các bản sao của cùng một chuỗi gốc và các biến thể gần trùng chỉ khác phần nhiễu cần được nhóm theo nguồn gốc trước khi chia tập. Không dùng một bản phát lại để huấn luyện rồi coi bản phát lại khác của cùng dữ liệu là mẫu kiểm thử độc lập. Với PyBaMM, việc dùng chung một cấu hình mô phỏng không tự đồng nghĩa các quỹ đạo là bản sao; đơn vị nhóm cần căn cứ quá trình sinh dữ liệu và mục tiêu kiểm thử. Nếu đánh giá khả năng khái quát sang điều kiện vận hành chưa gặp, cần giữ riêng các điều kiện hoặc kịch bản kiểm thử tương ứng.
+
+\needspace{5\baselineskip}
+
+\textbf{3) Vai trò của tập huấn luyện, xác thực và kiểm thử}
+
+Trong quá trình lựa chọn và đánh giá mô hình, dữ liệu được phân định theo ba vai trò \cite{ref9,ref14}:
+
+- Tập huấn luyện (Training set): Dùng để học các tham số của mô hình dự báo và xác lập toàn bộ các tham số tiền xử lý học từ dữ liệu, bao gồm trung bình và độ lệch chuẩn khi chuẩn hóa thang đo, giá trị đại diện khi điền dữ liệu thiếu, tâm cụm K-means trong quy trình tham chiếu IFD, hoặc các phép chọn lọc và biến đổi đặc trưng.
+
+- Tập xác thực (Validation set): Dùng để so sánh các cấu hình mô hình, lựa chọn siêu tham số, quyết định thời điểm dừng sớm khi huấn luyện mạng học sâu và lựa chọn ngưỡng quyết định phân loại (chẳng hạn ngưỡng điểm số để gắn nhãn cảnh báo bất thường).
+
+- Tập kiểm thử (Test set): Chỉ được sử dụng để đánh giá và báo cáo kết quả cuối cùng sau khi toàn bộ mô hình, quy trình tiền xử lý và ngưỡng quyết định đã được khóa cố định. Tập kiểm thử không được sử dụng để quay lại điều chỉnh siêu tham số, chọn lại đặc trưng hay tối ưu hóa ngưỡng phân loại \cite{ref9,ref13}.
+
+Trong từng lượt chia, các phép biến đổi học từ dữ liệu được ước lượng trên phần huấn luyện, sau đó giữ cố định khi áp dụng sang phần xác thực và kiểm thử. Nếu dùng kiểm định chéo, cần giữ nguyên tắc này trong từng lượt, đồng thời chọn cách chia theo thời gian hoặc theo nhóm phù hợp mục tiêu đánh giá; không mặc định dùng kiểm định chéo ngẫu nhiên cho chuỗi liên tiếp \cite{ref14}. Tương tự, nếu ngưỡng dùng để tạo nhãn được học từ dữ liệu, ngưỡng đó chỉ được ước lượng từ phần huấn luyện, thay vì từ toàn bộ dữ liệu. Quy tắc gán nhãn đã có căn cứ độc lập phải được xác định trước và áp dụng nhất quán.
+
+\needspace{5\baselineskip}
+
+\textbf{4) Tính hợp lệ theo thời điểm dự báo và nguyên tắc đối sánh công bằng}
+
+Đối với dự báo nhu cầu năng lượng trước chuyến đi, cả khi tạo mẫu huấn luyện và khi dự báo tại thời điểm điều phối \({t}_{0}\), đầu vào chỉ gồm thông tin có thể biết hoặc ước lượng trước xuất phát. Không dùng thời gian di chuyển thực tế, tốc độ tức thời hay chuỗi công suất của chính chuyến đi cần dự báo làm đặc trưng đầu vào. Dữ liệu sau chuyến đi có thể phục vụ xác lập nhãn năng lượng theo mục 2.3.1. Với phương án cơ sở, suất tiêu thụ tham chiếu \({e}_{\text{tham chiếu}}\) và tham số của hệ số hiệu chỉnh \({\gamma }_{\text{điều kiện}}\), nếu được học từ dữ liệu, phải được ước lượng trên tập huấn luyện; việc lựa chọn cấu hình hiệu chỉnh có thể dựa trên tập xác thực. Không sử dụng tập kiểm thử để thiết lập hoặc điều chỉnh phương án cơ sở.
+
+Tương tự, ở nhánh đánh giá tình trạng pin tại thời điểm t, việc phát hiện bất thường ngắn hạn và việc tích hợp bối cảnh sức khỏe dài hạn chỉ được phép sử dụng cửa sổ tín hiệu viễn trắc tính đến thời điểm t cùng lịch sử chu kỳ đã hoàn tất trước thời điểm t. Không sử dụng thông tin suy giảm dung lượng hoặc trạng thái của các chu kỳ sau thời điểm t để làm ngữ cảnh đánh giá cho thời điểm hiện tại.
+
+Cuối cùng, việc đối sánh giữa hướng tiếp cận tham chiếu IFD, XGBoost và LSTM phải được thực hiện trong phạm vi từng nguồn dữ liệu với cùng định nghĩa nhãn, cùng đơn vị đánh giá và trên cùng tập kiểm thử. Cách biểu diễn đầu vào của từng mô hình có thể khác nhau theo bản chất phương pháp (vector đặc trưng dạng bảng đối với IFD và XGBoost; chuỗi tín hiệu có thứ tự đối với LSTM), nhưng quyết định dự báo cần được quy chiếu về cùng đơn vị kiểm thử để so sánh trực tiếp. Báo cáo không so sánh chéo các chỉ số đo được trên những tập kiểm thử hoặc bộ dữ liệu khác nhau để kết luận mô hình nào vượt trội hơn, đồng thời không lấy số liệu độ chính xác công bố trong các bài báo tham khảo làm kết quả thực nghiệm của đề tài. Trên cơ sở giao thức chia dữ liệu này, các độ đo định lượng dùng để đánh giá từng bài toán được trình bày tại mục 2.4.4.

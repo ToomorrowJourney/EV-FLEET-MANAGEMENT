@@ -1,0 +1,79 @@
+% !TeX root = ../main.tex
+% Thiết lập chung. Biên dịch bằng XeLaTeX.
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\usepackage{fix-cm}
+\usepackage{amsmath,amssymb}
+% Match Google Docs: A4, left 2 cm; top/right/bottom 1.5 cm.
+\usepackage[a4paper,left=2cm,right=1.5cm,top=1.5cm,bottom=1.5cm,footskip=20pt]{geometry}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{etoolbox}
+\usepackage{needspace}
+% Use the exact remaining-height check to avoid premature page breaks.
+\let\needspace\Needspace
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Hệ thống quản lý đội xe điện thời gian thực hỗ trợ bởi trí tuệ nhân tạo},pdfauthor={Bùi Quế Lâm; Lê Vũ Minh Hiếu}}
+\graphicspath{{figures/}}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{4em}
+% Body: 13 -> 15 pt. Mathematics: 13 -> 17 pt (including inline math).
+% Define the named sizes too, so lists/captions do not restore the old size.
+\makeatletter
+% report.cls adds 50 pt above chapter titles and 40 pt below them.
+% Keep titles near the page margin and leave a modest gap before the text.
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{0pt}}{}{\PackageError{report-layout}{Cannot adjust chapter top spacing}{Check report.cls.}}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{0pt}}{}{\PackageError{report-layout}{Cannot adjust unnumbered chapter top spacing}{Check report.cls.}}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 18pt}{}{\PackageError{report-layout}{Cannot adjust chapter bottom spacing}{Check report.cls.}}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 18pt}{}{\PackageError{report-layout}{Cannot adjust unnumbered chapter bottom spacing}{Check report.cls.}}
+\patchcmd{\@makechapterhead}{\vskip 20\p@}{\vskip 10pt}{}{\PackageError{report-layout}{Cannot adjust chapter title spacing}{Check report.cls.}}
+\renewcommand{\normalsize}{%
+    \@setfontsize\normalsize{15pt}{22pt}%
+    \abovedisplayskip 12pt plus 3pt minus 3pt
+    \abovedisplayshortskip 6pt plus 3pt
+    \belowdisplayshortskip 8pt plus 3pt minus 3pt
+    \belowdisplayskip \abovedisplayskip
+    \let\@listi\@listI
+}
+\renewcommand{\small}{\@setfontsize\small{13pt}{19pt}}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{12pt}{17pt}}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{10pt}{14pt}}
+\renewcommand{\tiny}{\@setfontsize\tiny{8pt}{11pt}}
+\renewcommand{\large}{\@setfontsize\large{17pt}{24pt}}
+\renewcommand{\Large}{\@setfontsize\Large{19pt}{27pt}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE{22pt}{30pt}}
+\renewcommand{\huge}{\@setfontsize\huge{25pt}{33pt}}
+\renewcommand{\Huge}{\@setfontsize\Huge{27pt}{36pt}}
+\makeatother
+\AtBeginDocument{\normalsize}
+\DeclareMathSizes{15}{17}{12}{9}
+\DeclareMathSizes{13}{15}{11}{8}
+\DeclareMathSizes{12}{14}{10}{8}
+% Indent the first paragraph after every heading as well as later paragraphs.
+% List labels stay hanging; subsequent paragraphs inside an item also indent.
+\setlist{listparindent=1cm,parsep=4pt,topsep=6pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\captionsetup{font=small,labelfont=bf}
+\AtBeginEnvironment{longtable}{\fontsize{13pt}{18pt}\selectfont\setlength{\tabcolsep}{4pt}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\newcounter{none}

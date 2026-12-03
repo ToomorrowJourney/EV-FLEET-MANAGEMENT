@@ -1,0 +1,13 @@
+build/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.toc
+*.lof
+*.lot
+*.out
+/frontmatter/thong-tin.local.tex
+/source/toi-2.4.3-original.md
