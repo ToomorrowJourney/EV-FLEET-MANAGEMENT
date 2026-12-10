@@ -1,0 +1,9 @@
+numpy==2.5.1
+pandas==3.0.5
+pyarrow==25.0.0
+pybamm==26.7.1.0
+pybammsolvers==0.9.0
+scipy==1.17.1
+casadi==3.7.2
+PyYAML==6.0.3
+

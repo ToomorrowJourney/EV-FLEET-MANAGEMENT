@@ -1,0 +1,156 @@
+name: ev-fleet-management-battery
+services:
+  db:
+    image: ${EV_DB_IMAGE:-postgres:16.16}
+    environment:
+      POSTGRES_DB: battery
+      POSTGRES_USER: battery_owner
+      POSTGRES_PASSWORD: ${EV_DB_OWNER_PASSWORD:-battery-owner-local}
+    ports:
+      - "127.0.0.1:${EV_DB_PORT:-58446}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U battery_owner -d battery"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  kafka-volume:
+    image: apache/kafka:3.9.1
+    user: "0:0"
+    entrypoint: ["/bin/sh","-c"]
+    command: ["chown 1000:1000 /data && chmod 750 /data"]
+    volumes:
+      - kafka-data:/data
+  kafka:
+    image: apache/kafka:3.9.1
+    ports:
+      - "127.0.0.1:${EV_KAFKA_PORT:-59492}:29092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://127.0.0.1:${EV_KAFKA_PORT:-59492}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx640m
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    depends_on:
+      kafka-volume: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+  migrate:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: &build
+      context: .
+      dockerfile: BACKEND/battery/Dockerfile
+    environment:
+      EV_MODE: ${EV_MODE:-demo}
+      EV_MIGRATION_DSN: postgresql://battery_owner:${EV_DB_OWNER_PASSWORD:-battery-owner-local}@db:5432/battery
+      EV_DB_USER: ${EV_DB_USER:-battery_app}
+      EV_DB_PASSWORD: ${EV_DB_PASSWORD:-battery-app-local}
+      EV_TIMESCALE: ${EV_TIMESCALE:-false}
+      EV_STORAGE: /storage
+    volumes: &volumes
+      - storage:/storage
+    command: ["python", "-m", "ev_battery", "db", "migrate", "--grant-runtime"]
+    depends_on:
+      db: { condition: service_healthy }
+  topics:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment:
+      EV_KAFKA_BOOTSTRAP: kafka:9092
+    command: ["python", "-m", "ev_battery", "db", "topics"]
+    depends_on:
+      kafka: { condition: service_healthy }
+  api:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment: &runtime
+      EV_MODE: ${EV_MODE:-demo}
+      EV_DATABASE_DSN: postgresql://${EV_DB_USER:-battery_app}:${EV_DB_PASSWORD:-battery-app-local}@db:5432/battery
+      EV_DEV_ORIGIN: ${EV_DEV_ORIGIN:-}
+      EV_COOKIE_SECURE: ${EV_COOKIE_SECURE:-false}
+      EV_PUBLIC_ORIGIN: ${EV_PUBLIC_ORIGIN:-http://localhost:58400}
+      EV_FLEET_URL: ${EV_COMPOSE_FLEET_URL:-http://mock-fleet:8000/api/v1/fleet/battery-events}
+      EV_FLEET_TOKEN: ${EV_FLEET_TOKEN:-mock-fleet-delivery-token-local}
+      EV_KAFKA_BOOTSTRAP: kafka:9092
+      EV_STORAGE: /storage
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes: *volumes
+    ports:
+      - "127.0.0.1:${EV_API_PORT:-58400}:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      topics: { condition: service_completed_successfully }
+    command: ["uvicorn", "ev_battery.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  jobs:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment: *runtime
+    volumes: *volumes
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      topics: { condition: service_completed_successfully }
+    command: ["python", "-m", "ev_battery", "worker", "import"]
+  replay:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment: *runtime
+    volumes: *volumes
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      topics: { condition: service_completed_successfully }
+    command: ["python", "-m", "ev_battery", "worker", "replay"]
+  consumer:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment: *runtime
+    volumes: *volumes
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      topics: { condition: service_completed_successfully }
+    command: ["python", "-m", "ev_battery", "worker", "consumer"]
+  outbox:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    environment: *runtime
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    command: ["python", "-m", "ev_battery", "worker", "outbox"]
+  mock-fleet:
+    image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
+    build: *build
+    profiles: ["mock"]
+    environment: *runtime
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports:
+      - "127.0.0.1:${EV_FLEET_PORT:-58401}:8000"
+    command: ["uvicorn", "ev_battery.mock_fleet:app", "--host", "0.0.0.0", "--port", "8000"]
+volumes:
+  storage:
+  db-data:
+  kafka-data:
+
+

@@ -1,0 +1,15 @@
+source_code: demo_fixture_v1
+source_name: Fixture kiểm thử CELL
+source_type: SIMULATED
+profile_code: DEMO-CELL-V1
+measurement_level: CELL
+mapping_version: "1"
+reader: {format: csv}
+time: {column: time_s, kind: relative_seconds, series_keys: [vehicle_id, scenario]}
+columns: {vehicle_id: vehicle_id, voltage_v: voltage_v, temperature_c: temperature_c, current_a: current_a, soc_fraction: soc_fraction}
+units: {voltage_v: V, temperature_c: C, current_a: A, soc_fraction: fraction}
+label_policy: none
+purposes: [REPLAY, DQ_TEST]
+provenance: Fixture code repository
+license: Nội bộ kiểm thử
+

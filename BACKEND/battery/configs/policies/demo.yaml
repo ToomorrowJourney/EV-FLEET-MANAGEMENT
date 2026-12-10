@@ -1,0 +1,10 @@
+policy_name: cell-episode
+version_tag: "1"
+profile_code: DEMO-CELL-V1
+config:
+  alert_code: CELL_IFD_ANOMALY
+  severity: WARNING
+  consecutive_anomalous: 2
+  consecutive_normal_to_resolve: 2
+  destination: FLEET
+

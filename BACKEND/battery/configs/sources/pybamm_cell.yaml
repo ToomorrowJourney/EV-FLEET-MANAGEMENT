@@ -1,0 +1,16 @@
+source_code: pybamm_normal_v1
+source_name: PyBaMM SPMe CELL normal
+source_type: SIMULATED
+profile_code: DEMO-CELL-V1
+measurement_level: CELL
+mapping_version: "1"
+reader: {format: csv, encoding: utf-8-sig, delimiter: ","}
+time: {column: time_s, kind: relative_seconds, series_keys: [vehicle_id, drive_scenario, seed]}
+columns: {vehicle_id: vehicle_id, voltage_v: cell_voltage_v, temperature_c: cell_temperature_c, current_a: current_a, soc_fraction: soc_estimate}
+units: {voltage_v: V, temperature_c: C, current_a: A, soc_fraction: fraction}
+current_convention: positive_discharge
+label_policy: simulated_normal
+purposes: [REPLAY, TRAIN]
+provenance: PyBaMM SPMe Prada2013 + Chen2020 fallback; 16S1P inferred pack; CELL feature scope
+license: Nguồn mô phỏng nội bộ đồ án
+

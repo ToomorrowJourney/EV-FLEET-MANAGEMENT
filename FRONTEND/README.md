@@ -7,7 +7,7 @@ Frontend React cho đồ án quản lý đội xe điện của HCMUT. Ứng d�
 Yêu cầu Node.js 22.18 trở lên trong nhánh 22, hoặc Node.js 24 trở lên.
 
 ```powershell
-Set-Location 'D:\Projects\EV-FLEET-MANAGEMENT\FRONTEND'
+Set-Location FRONTEND
 npm.cmd ci
 npm.cmd run dev
 ```
@@ -35,11 +35,12 @@ Chọn **Khôi phục dữ liệu mẫu** trong menu tài khoản quản lý đ�
 - `src/App.tsx` cung cấp phiên demo, điều hướng, nguồn dữ liệu dùng chung và xử lý kết quả các thao tác.
 - `src/domain.ts` chứa kiểu dữ liệu, dữ liệu mẫu, quy tắc nghiệp vụ, truy vấn theo phạm vi quyền, hành động và phát lại. Tham số dự trữ, ngưỡng độ mới, thời gian chuyển tiếp và giới hạn nạp trong kịch bản nằm ở cấu hình demo.
 - `src/Overview.tsx`, `src/DispatchPages.tsx` và `src/OperationsPages.tsx` chứa các màn hình. Giao diện dùng kết quả truy vấn và lệnh định kiểu từ lớp dịch vụ.
-- `public/logo-light.png` là biến thể nguồn `1.png` cho nền sáng. `public/logo-dark.png` là biến thể nguồn `2.png` cho thanh điều hướng nền tối. Hai ảnh được thu gọn phần đệm trong suốt và kích thước để tải nhanh. Favicon lấy biểu tượng tia sét từ logo.
+- Giao diện sáng dùng logo gốc của đồ án, font Manrope có tiếng Việt và ảnh xe điện tạo riêng tại `public/media/fleet-depot.webp`. File WebP phục vụ banner và co khung theo thiết bị.
+- `src/battery/` gọi FastAPI cho phiên quản trị pin, nhập, báo cáo chất lượng, phát lại, IFD và biên nhận.
 
 Các điểm sạc và nền sơ đồ là dữ liệu minh họa. Năng lượng tuyến dùng suất tiêu hao tham chiếu và dữ liệu mẫu. Cảnh báo phát lại dùng quy tắc minh họa. Ngưỡng demo phục vụ kiểm tra hành vi giao diện.
 
-**Tích hợp API.** Phiên bản này dùng dịch vụ demo tại máy và chưa có biến môi trường API vì dự án chưa cung cấp hợp đồng. Khi tích hợp, điểm thay thế là luồng truy vấn và thực thi lệnh trong `App.tsx` cùng các kiểu trong `domain.ts`. Cần đồng bộ thao tác xác thực và thu hồi quyền, phạm vi từng tài nguyên, lỗi xung đột và trường viễn trắc gồm mã sự kiện, thời điểm sự kiện, tiếp nhận và kết quả sẵn sàng. Máy chủ có trách nhiệm quyết định quyền và kiểm tra lại điều kiện ghi trong giao dịch. Bộ chọn vai trò và khôi phục dữ liệu mẫu là công cụ của demo.
+**Tích hợp API.** Menu **Phân tích pin** gọi bộ endpoint FastAPI thật. Vai trò Quản lý và Quản trị mở được khu vực này, sau đó đăng nhập dịch vụ pin để lấy phiên server. Vite chuyển `/api/v1` sang cổng `58400` theo mặc định. Có thể cấu hình đích qua `VITE_BATTERY_PROXY_TARGET`. Bản local dùng đúng origin trong `EV_DEV_ORIGIN`. Các luồng đội xe trong `domain.ts` vẫn là kịch bản browser demo. [Hướng dẫn dựng cùng backend](../README.md) · [Thiết kế API](../REPORT/battery/ARCHITECTURE.md#thiết-kế-api)
 
 ## Kiểm tra
 

@@ -1,0 +1,51 @@
+.battery-console { min-width: 0; }
+.battery-stack { display: grid; gap: 17px; }
+.battery-stack > .panel + .panel { margin-top: 0; }
+.battery-session { display: flex; align-items: center; gap: 7px; margin-bottom: 13px; font-size: .82rem; color: #30634d; font-weight: 650; }
+.battery-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; padding: 6px; width: fit-content; max-width: 100%; border: 1px solid var(--border); background: #fff; border-radius: 14px; }
+.battery-nav button { border: 1px solid transparent; background: #fff; color: #4d6357; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 6px 11px; font-size: .84rem; font-weight: 750; border-radius: 9px; white-space: nowrap; }
+.battery-nav button:hover, .battery-nav button.is-selected { border-color: #d6e9dc; background: #eaf4ec; color: #17543c; }
+.battery-panel-grid, .battery-trend-grid { display: grid; gap: 15px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.battery-panel-grid .panel { margin: 0; }
+.battery-kpis { margin-bottom: 0; }
+.battery-grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(194px, 100%), 1fr)); gap: 13px; align-items: end; }
+.battery-grid-form .button { justify-self: start; }
+.battery-checkbox { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; font-size: .83rem; font-weight: 700; color: #3f594b; }
+.battery-checkbox input { width: 16px; height: 16px; accent-color: var(--primary); }
+.battery-message { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #eff5f0; color: #38574a; padding: 11px 13px; border-radius: 10px; border: 1px solid #dce9df; font-size: .87rem; margin-bottom: 12px; }
+.battery-message.is-error { background: #fff0ed; border-color: #f3cfc7; color: #90382f; }
+.battery-message.is-success { background: #eaf6ee; color: #205d43; }
+.battery-message .icon-button { width: 27px; height: 27px; background: transparent; border-color: transparent; }
+.battery-login { max-width: 540px; padding: 24px; }
+.battery-login-form { display: grid; gap: 14px; }
+.battery-login-form .button { justify-self: start; }
+.battery-job { display: flex; align-items: center; gap: 9px; border-top: 1px solid var(--line); padding-top: 13px; margin-top: 14px; font-size: .84rem; }
+.battery-table td { vertical-align: middle; }
+.battery-table code, .battery-run-label code { color: var(--primary); font-size: .82rem; }
+.battery-run-label { font-size: .83rem; color: var(--muted); }
+.battery-dialog { max-width: min(92vw, 650px); max-height: min(88vh, 850px); width: 650px; padding: 0; border-radius: 18px; border: 1px solid var(--border); background: #fff; color: var(--text); box-shadow: 0 16px 70px #123d2b40; }
+.battery-dialog::backdrop { background: #193a2d66; }
+.battery-dialog > header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 18px; background: #fff; border-bottom: 1px solid var(--border); }
+.battery-dialog h2 { font-size: 1.2rem; letter-spacing: -.025em; }
+.battery-dialog-body { padding: 3px 18px 20px; }
+.battery-dialog-body > .button { margin-top: 12px; }
+.battery-facts { margin: 0; font-size: .88rem; }
+.battery-facts div { display: grid; grid-template-columns: minmax(116px,.9fr) minmax(0,1.4fr); align-items: start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.battery-facts div:last-child { border-bottom: 0; }
+.battery-facts dt { color: var(--muted); overflow-wrap: anywhere; }
+.battery-facts dd { margin: 0; overflow-wrap: anywhere; font-weight: 660; }
+.battery-delivery { padding-top: 15px; margin-top: 14px; border-top: 1px solid var(--line); }
+.battery-delivery h3 { font-size: 1rem; }
+.battery-trend { margin: 0; padding: 14px 16px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; color: #167355; }
+.battery-trend:nth-child(2) { color: #a65e2d; }
+.battery-trend figcaption, .battery-trend div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; color: var(--text); }
+.battery-trend figcaption { font-size: .9rem; }
+.battery-trend strong { font-size: 1.13rem; }
+.battery-trend div { font-size: .74rem; color: var(--muted); }
+.battery-trend svg { width: 100%; height: 128px; margin: 5px 0; display: block; }
+@media (max-width: 690px) {
+    .battery-panel-grid, .battery-trend-grid { grid-template-columns: 1fr; }
+    .battery-nav { width: 100%; }
+    .battery-nav button { padding-inline: 8px; font-size: .78rem; }
+}
+

@@ -1,0 +1,14 @@
+experiment: pybamm-cell-proxy-v1
+profile_code: DEMO-CELL-V1
+input_dir: DATA/battery/simulation/experiment
+output_dir: AI/battery/artifacts/ifd-cell-regenerated
+seed: 42
+holdout_vehicle_fraction: 0.20
+validation_vehicle_fraction: 0.20
+active_edge_fraction: 0.10
+allowed_faults: [soft_short_proxy, cooling_failure_proxy, voltage_sensor_drift, temperature_sensor_drift]
+samples_per_family_class_for_fit: 220
+svm: {kernel: rbf, C: 10, gamma: 0.01}
+decision_tree: {max_depth: 10, min_samples_split: 5, criterion: gini}
+random_forest: {n_estimators: 150, max_depth: 12, min_samples_leaf: 2}
+

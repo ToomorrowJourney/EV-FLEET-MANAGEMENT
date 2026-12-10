@@ -8,3 +8,11 @@
 *.p12
 *.ppk
 /.aws/
+/.battery-workspace/
+/DATA/battery/
+/AI/battery/artifacts/
+/.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/

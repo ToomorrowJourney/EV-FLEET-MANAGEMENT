@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ev-fleet-battery"
+version = "0.2.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.setuptools]
+packages = ["ev_battery", "ev_battery.data", "ev_battery.workers", "ev_battery_ml"]
+
+[tool.setuptools.package-dir]
+ev_battery = "BACKEND/battery/src/ev_battery"
+ev_battery_ml = "AI/battery/src/ev_battery_ml"
+
+[tool.pytest.ini_options]
+pythonpath = ["BACKEND/battery/src", "AI/battery/src"]
+testpaths = ["BACKEND/battery/tests"]
+markers = [
+  "integration: requires dedicated PostgreSQL and Kafka",
+  "e2e: exercises the prototype with local services",
+  "performance: sustained load benchmark",
+]
+

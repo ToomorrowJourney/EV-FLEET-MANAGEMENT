@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "purpose": "NORMAL_SOURCE",
+  "run_id": "355e7b1b-8609-4882-a4a9-4aeb10652ed8",
+  "dataset_version_id": "5675d61c-56f5-45a4-b227-5a1f877f5886",
+  "source_sha256": "077d8fb1b9155011fd132d78aff7dfd0bdcae85a0ddd910c47ac6389943b7f5b",
+  "counts": {
+    "broker_ack": 50,
+    "reconciled": 50,
+    "processed": 50,
+    "quarantined": 0,
+    "failed": 0,
+    "backlog": 0,
+    "duplicates": 0,
+    "conflicts": 0
+  },
+  "quality": {
+    "rows": 82821,
+    "invalid": 0,
+    "series": 9
+  },
+  "witness": {
+    "source_sample_id": "1c473f8a33503a29e48930391826d95243f15c6385ffead66689820c6e64802a",
+    "raw_locator": "csv:51",
+    "model_version_id": "554dc94a-5168-4985-b577-758c6736ef78",
+    "policy_version_id": "f257b848-4755-4869-9e3c-0b62a51a065c"
+  },
+  "alerts": [],
+  "deliveries": []
+}

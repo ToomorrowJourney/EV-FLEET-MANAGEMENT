@@ -1,0 +1,1 @@
+{"t3": "2026-12-03T08:58:10.446409+00:00", "t4": "2026-12-03T08:58:11.069502+00:00", "mode": "MOCK", "run_id": "fe36acfd-18f1-486d-92ad-5cfd7974f399", "status": "ACKNOWLEDGED", "receipt": "mock-183119b4-d866-4bf3-8709-c1db6d9dc2b0", "attempts": 1, "delivery_id": "183119b4-d866-4bf3-8709-c1db6d9dc2b0", "receipt_latency_ms": 623.093000}

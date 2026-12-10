@@ -1,0 +1,8 @@
+time_s,vehicle_id,scenario,voltage_v,temperature_c,current_a,soc_fraction
+0,EV-SOURCE,fixture,3.31,25,0.7,0.83
+1,EV-SOURCE,fixture,3.04,43,0.8,0.82
+2,EV-SOURCE,fixture,2.82,41,0.9,0.81
+3,EV-SOURCE,fixture,2.85,42,0.9,0.81
+4,EV-SOURCE,fixture,3.20,25,0.6,0.80
+5,EV-SOURCE,fixture,3.22,26,0.5,0.80
+

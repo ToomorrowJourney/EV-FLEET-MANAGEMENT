@@ -1,0 +1,1 @@
+{"broker_offset":0,"child_exit_code":47,"committed_after_restart":1,"committed_before_restart":-1001,"counters":{"backlog":0,"broker_ack":1,"conflicts":1,"duplicates":1,"failed":0,"processed":1,"quarantined":0,"reconciled":1},"partition":0,"run_id":"7d8a7f83-1c4f-4f12-9364-bc23fa396c0e","status":"PASS"}

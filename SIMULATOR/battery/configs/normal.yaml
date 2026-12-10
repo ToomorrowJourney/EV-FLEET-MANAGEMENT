@@ -1,0 +1,5 @@
+generator_config: SIMULATOR/battery/configs/default.yaml
+vehicles: 1
+seed: 42
+output: DATA/battery/simulation/smoke
+

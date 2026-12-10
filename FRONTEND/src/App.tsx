@@ -6,6 +6,7 @@ import type { Action, Database, Role, ScopedView } from './domain';
 import { DispatchPages } from './DispatchPages';
 import { OperationsPages } from './OperationsPages';
 import { Overview } from './Overview';
+import { BatteryConsole } from './battery/BatteryConsole';
 import { Empty, Icon, Panel, shortTime } from './ui';
 import type { PageProps } from './ui';
 
@@ -30,12 +31,13 @@ const entries = {
     reports: { page: 'reports', title: 'Báo cáo vận hành', icon: 'report' },
     accounts: { page: 'accounts', title: 'Tài khoản và quyền', icon: 'users' },
     monitoring: { page: 'monitoring', title: 'Lịch sử viễn trắc', icon: 'activity' },
+    battery: { page: 'battery', title: 'Phân tích pin', icon: 'battery-charging' },
 } satisfies Record<string, Nav>;
 
 const navigation: Record<Role, Group[]> = {
     manager: [
         { title: 'Điều hành', links: [entries.overview, entries.vehicles, entries.batteries, entries.tasks, entries.shifts, entries.dispatch, entries.trips] },
-        { title: 'Giám sát và bảo trì', links: [entries.monitoring, entries.alerts, entries.incidents, entries.maintenance, entries.reports] },
+        { title: 'Giám sát và bảo trì', links: [entries.monitoring, entries.battery, entries.alerts, entries.incidents, entries.maintenance, entries.reports] },
     ],
     driver: [
         { title: 'Vận hành', links: [entries.trips, entries.monitoring, entries.alerts, entries.incidents, entries.maintenance] },
@@ -44,7 +46,7 @@ const navigation: Record<Role, Group[]> = {
         { title: 'Xưởng nội bộ', links: [entries.maintenance, entries.monitoring] },
     ],
     admin: [
-        { title: 'Quản trị', links: [entries.accounts] },
+        { title: 'Quản trị', links: [entries.accounts, entries.battery] },
     ],
 };
 const home: Record<Role, string> = { manager: 'overview', driver: 'trips', technician: 'maintenance', admin: 'accounts' };
@@ -218,7 +220,7 @@ export default function App() {
             {sidebarOpen && <button type="button" className="mobile-scrim" aria-label="Đóng điều hướng" onClick={() => setSidebarOpen(false)} />}
             <aside className={`sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label="Điều hướng">
                 <button className="brand" type="button" onClick={() => navigate(home[session.role])}>
-                    <img src={`${assets}logo-dark.png`} alt={brand} />
+                    <img src={`${assets}logo-light.png`} alt={brand} />
                 </button>
                 <nav className="nav-list">
                     {roleGroup.map((section) => (
@@ -241,7 +243,7 @@ export default function App() {
                 </nav>
                 <div className="sidebar-footer">
                     <span className="demo-indicator"><Icon name="radio" size={17} /></span>
-                    <div><strong>Chế độ demo</strong><small>Fleet &amp; Route Replay</small></div>
+                    <div><strong>Đội xe mô phỏng</strong><small>Fleet &amp; Route Replay</small></div>
                 </div>
             </aside>
             <div className="workspace">
@@ -281,6 +283,8 @@ export default function App() {
                 <main id="main-content" className="content" tabIndex={-1}>
                     {!nav ? (
                         <Panel><Empty title="Bạn không có quyền mở trang này" description="Chọn một mục trong thanh điều hướng của vai trò hiện tại." /></Panel>
+                    ) : currentPage === 'battery' ? (
+                        <BatteryConsole key={actorId} />
                     ) : currentPage === 'overview' || currentPage === 'monitoring' ? (
                         <Overview key={`${actorId}:${currentPage}`} {...pageProps} />
                     ) : dispatchPages.has(currentPage) ? (

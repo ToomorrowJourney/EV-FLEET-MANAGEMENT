@@ -226,8 +226,17 @@ function FleetOverview(props: PageProps) {
         && `${vehicle.code} ${vehicle.name} ${vehicle.plate} ${vehicle.model}`.toLocaleLowerCase('vi-VN').includes(query.trim().toLocaleLowerCase('vi-VN')));
     return (
         <>
-            <PageHeader title="Tổng quan đội xe" description={fullDay(view.now)}
-                actions={<button type="button" className="button primary" onClick={() => navigate('dispatch')}><Icon name="navigation" size={17} /> Điều phối chuyến</button>} />
+            <header className="fleet-hero">
+                <img src={`${import.meta.env.BASE_URL}media/fleet-depot.webp`} alt="" fetchPriority="high" />
+                <div className="fleet-hero-content">
+                    <span className="fleet-hero-date"><Icon name="calendar" size={15} />{fullDay(view.now)}</span>
+                    <h1>Trung tâm<br />điều hành đội xe</h1>
+                    <div className="heading-actions">
+                        <button type="button" className="button primary" onClick={() => navigate('dispatch')}>Điều phối chuyến <Icon name="arrow-up-right" size={17} /></button>
+                        <button type="button" className="button secondary" onClick={() => navigate('battery')}><Icon name="battery-charging" size={17} /> Phân tích pin</button>
+                    </div>
+                </div>
+            </header>
             <div className="kpi-grid">
                 {kpis.map((item) => (
                     <button className="kpi-card" type="button" key={item.title} onClick={() => navigate(item.page)}>
@@ -252,10 +261,9 @@ function FleetOverview(props: PageProps) {
                             </button>
                         );
                     })}</div> : <Empty title="Chưa có cảnh báo cần xem" />}
-                    <div className="events-footer">
-                        <Icon name="shield" size={17} />
-                        <span>Chất lượng dữ liệu được theo dõi riêng trong bảng phương tiện.</span>
-                    </div>
+                    <button type="button" className="button link events-shortcut" onClick={() => navigate('battery')}>
+                        Mở trung tâm phân tích pin <Icon name="arrow-up-right" size={16} />
+                    </button>
                 </Panel>
             </div>
             <Panel title="Tình trạng phương tiện" className="fleet-table"

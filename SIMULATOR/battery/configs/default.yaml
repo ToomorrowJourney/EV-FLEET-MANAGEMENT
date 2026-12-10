@@ -1,0 +1,41 @@
+model:
+  type: SPMe
+  parameter_set: Prada2013
+  thermal: lumped
+  # Prada2013 is LFP-focused but does not contain every geometry/thermal
+  # parameter required by recent PyBaMM lumped-thermal models.
+  # Missing values only are borrowed from this complete donor set.
+  thermal_parameter_fallback: Chen2020
+  sample_period_s: 1
+  duration_s: 1800
+  initial_soc: 0.95
+
+pack:
+  series_cells: 16
+  parallel_cells: 1
+
+limits:
+  cell_voltage_min_v: 2.5
+  cell_voltage_max_v: 3.65
+  cell_temperature_min_c: 5.0
+  cell_temperature_max_c: 45.0
+
+aging:
+  scenarios:
+    - soh_target: 1.00
+      extra_resistance_ohm: 0.000
+    - soh_target: 0.90
+      extra_resistance_ohm: 0.004
+    - soh_target: 0.80
+      extra_resistance_ohm: 0.008
+    - soh_target: 0.70
+      extra_resistance_ohm: 0.014
+
+faults:
+  start_fraction: 0.55
+  end_fraction: 0.75
+  soft_short_resistance_ohm: 0.15
+  cooling_failure_delta_c: 16.0
+  voltage_sensor_drift_v: -0.18
+  temperature_sensor_drift_c: 10.0
+  current_surge_multiplier: 2.5

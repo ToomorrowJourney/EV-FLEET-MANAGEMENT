@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "vehicle_filter": true,
+  "original_dispatch_route": true,
+  "dataset_version_id": "410f4e52-8cfd-4933-8035-5738d2be974f",
+  "run_id": "cc09728a-198a-48e9-b38e-68e584135031",
+  "delivery_id": "fbfbbdc5-86ef-4ca2-a073-9439383308a2",
+  "receipt_reference": "mock-fbfbbdc5-86ef-4ca2-a073-9439383308a2",
+  "logout_verified": true,
+  "mobile_overflow": false
+}

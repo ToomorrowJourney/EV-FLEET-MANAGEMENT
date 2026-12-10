@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "purpose": "ALERT_MOCK_DEMO",
+  "run_id": "e0fc5ab6-19a2-4712-85bc-6ac8b618d9a3",
+  "dataset_version_id": "7377c07a-d718-4782-879d-692df29d441b",
+  "source_sha256": "e611738e9e4fec9379e1a3adcd12a0edc48b22be88f5f4cde0b989514e7a3d75",
+  "counts": {
+    "broker_ack": 6,
+    "reconciled": 6,
+    "processed": 6,
+    "quarantined": 0,
+    "failed": 0,
+    "backlog": 0,
+    "duplicates": 0,
+    "conflicts": 0
+  },
+  "quality": {
+    "rows": 6,
+    "invalid": 0,
+    "series": 1
+  },
+  "witness": {
+    "source_sample_id": "997def5211f6d02f28ab518456c2a8883e350e1543785812dfb4fb770eda754d",
+    "raw_locator": "csv:7",
+    "model_version_id": "3da1ed74-2dd2-4845-977b-21085c714f39",
+    "policy_version_id": "11f61db7-42ba-45a3-884f-dbd77ddd45b8"
+  },
+  "alerts": [
+    {
+      "alert_id": "597c0456-2ede-47a4-b334-7c840e5c9a84",
+      "run_id": "e0fc5ab6-19a2-4712-85bc-6ac8b618d9a3",
+      "profile_id": "a84066b7-faa7-4c03-a567-dc28a3949996",
+      "vehicle_id": "DEMO-EV-001",
+      "battery_id": "DEMO-BAT-001",
+      "policy_version_id": "11f61db7-42ba-45a3-884f-dbd77ddd45b8",
+      "alert_code": "CELL_IFD_ANOMALY",
+      "severity": "WARNING",
+      "technical_status": "RESOLVED",
+      "opened_at": "2026-12-03T09:23:48.581269+00:00",
+      "last_seen_at": "2026-12-03T09:23:48.693131+00:00",
+      "resolved_at": "2026-12-03T09:23:48.749389+00:00",
+      "model_version_id": "3da1ed74-2dd2-4845-977b-21085c714f39",
+      "source_type": "SIMULATED",
+      "delivery_status": "SENDING",
+      "receipt_reference": null
+    }
+  ],
+  "deliveries": [
+    {
+      "delivery_id": "f8d2575e-8ef0-4062-b0e7-5dfdfffca151",
+      "receipt_reference": "mock-f8d2575e-8ef0-4062-b0e7-5dfdfffca151",
+      "status": "ACKNOWLEDGED",
+      "attempt_count": 1
+    }
+  ]
+}
