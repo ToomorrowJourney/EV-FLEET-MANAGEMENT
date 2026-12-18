@@ -44,7 +44,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 Lệnh integration cần các service DB và Kafka trong Compose và tự tạo database/topic thử nghiệm riêng. TimescaleDB dùng database sạch, cổng và project name riêng cùng image `timescale/timescaledb:2.20.3-pg16` và `EV_TIMESCALE=true`. Dữ liệu thô, volume vận hành, tệp môi trường và model artifact lớn được giữ cục bộ.
 
-[Kiến trúc database, warehouse, ML và API](REPORT/battery/ARCHITECTURE.md) · [Model card](AI/battery/README.md) · [Hướng dẫn FE](FRONTEND/README.md)
+[Kiến trúc database, warehouse, ML và API](REPORT/battery/ARCHITECTURE.md) · [Model card](AI/battery/README.md) · [Hướng dẫn FE](FRONTEND/README.md) · [Nghiệm thu IFD v1 trước LSTM](REPORT/battery/PRE_LSTM_HANDOFF.md)
 
 ## Cấu trúc thư mục
 

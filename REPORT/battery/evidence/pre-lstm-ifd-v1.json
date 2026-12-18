@@ -1,0 +1,550 @@
+{
+  "status": "READY_FOR_LSTM_OFFLINE",
+  "checked_at": "2026-12-18T09:25:29.609969Z",
+  "checkout": {
+    "head": "a356b5322b4201da33981d039c65d58778624e75",
+    "initial_status_short": [
+      "?? REPORT/battery/BAO_CAO_TUAN_VA_KICH_BAN.md"
+    ]
+  },
+  "environment": {
+    "compose_project": "ifd-v1-acceptance-1218-6e1284",
+    "base_url": "http://localhost:58500",
+    "postgresql_port": 58546,
+    "kafka_port": 59592,
+    "running_services": [
+      "api",
+      "consumer",
+      "db",
+      "jobs",
+      "kafka",
+      "outbox",
+      "replay"
+    ],
+    "receiver_target": "http://127.0.0.1:1/api/v1/fleet/battery-events",
+    "receiver_running": false
+  },
+  "baseline": {
+    "status": "PASS",
+    "generator_seed": 24042,
+    "generator_vehicles": 10,
+    "original_config_sha256": "19a71995021458d77c8b01c31c95ef7087353dd1c970f06bc7da97f12956ae0d",
+    "repo_config_sha256": "9447e504780c3b8b7a4abd405e8da69e472eb4fa43562bd45565775c44bdc625",
+    "config_differences": [
+      "input_dir",
+      "output_dir"
+    ],
+    "training_seed": 42,
+    "original_manifest_sha256": "99bde4468726097c25484be7829decbee61b2793de2ca4102ada681b7d181819",
+    "repo_reproduced_manifest_sha256": "af475d946cc26b7f0951fcae7728668d4b31ce61cc893a9959853b1184e6f307",
+    "regenerated_artifacts_match": {
+      "bundle.joblib": "a03a836ba1b1df4db1b4c063a0285fa9844b3c056504ffdff236df2b1e6c3a2f",
+      "metrics.csv": "9babfae4986080e062f0e5064d0a96bf6d1bb3ae54ebb123dbb5266b22e16777",
+      "metrics.json": "651d3212e16bf18c629956a11a812fa884385cc23184c6c71692a1d2c4663199",
+      "split_manifest.parquet": "1c979ec3458fb34e6479ab6cde03d73a7c7a520e9483a46847fcdf849b5e2aff"
+    },
+    "splits": {
+      "test": {
+        "fit_samples": 0,
+        "groups": [
+          "EV-006",
+          "EV-007"
+        ],
+        "labels": {
+          "0": 55236,
+          "1": 32092
+        },
+        "samples": 87328,
+        "trace_families": 6
+      },
+      "train": {
+        "fit_samples": 19800,
+        "groups": [
+          "EV-002",
+          "EV-003",
+          "EV-004",
+          "EV-005",
+          "EV-009",
+          "EV-010"
+        ],
+        "labels": {
+          "0": 165670,
+          "1": 96296
+        },
+        "samples": 261966,
+        "trace_families": 18
+      },
+      "validation": {
+        "fit_samples": 0,
+        "groups": [
+          "EV-001",
+          "EV-008"
+        ],
+        "labels": {
+          "0": 55189,
+          "1": 32016
+        },
+        "samples": 87205,
+        "trace_families": 6
+      }
+    },
+    "offline_test_anomaly_f1": {
+      "decision_tree": 1,
+      "hard_voting": 1,
+      "random_forest": 1,
+      "svm": 0.9794000061037019
+    }
+  },
+  "scenario": {
+    "purpose": "Functional replay selected by holdout labels, not a new model evaluation",
+    "model": {
+      "kind": "ifd",
+      "features": [
+        {
+          "name": "voltage_v",
+          "unit": "V"
+        },
+        {
+          "name": "temperature_c",
+          "unit": "C"
+        }
+      ],
+      "profile_code": "DEMO-CELL-V1",
+      "bundle_sha256": "a03a836ba1b1df4db1b4c063a0285fa9844b3c056504ffdff236df2b1e6c3a2f",
+      "manifest_sha256": "99bde4468726097c25484be7829decbee61b2793de2ca4102ada681b7d181819"
+    },
+    "source_mapping": {
+      "source_code": "pybamm_ifd_smoke_1c979ec3458f",
+      "source_name": "PyBaMM CELL IFD smoke (1c979ec3458f)",
+      "source_type": "SIMULATED",
+      "measurement_level": "CELL",
+      "profile_code": "DEMO-CELL-V1",
+      "mapping_version": "1",
+      "reader": {
+        "format": "csv"
+      },
+      "time": {
+        "column": "time_s",
+        "kind": "relative_seconds",
+        "series_keys": [
+          "vehicle_id",
+          "scenario"
+        ]
+      },
+      "columns": {
+        "vehicle_id": "vehicle_id",
+        "voltage_v": "voltage_v",
+        "temperature_c": "temperature_c"
+      },
+      "units": {
+        "voltage_v": "V",
+        "temperature_c": "C"
+      },
+      "label_policy": "none",
+      "purposes": [
+        "REPLAY"
+      ],
+      "provenance": "Functional selection from PyBaMM holdout split SHA-256 1c979ec3458fb34e6479ab6cde03d73a7c7a520e9483a46847fcdf849b5e2aff.",
+      "license": "Internal simulated test data"
+    },
+    "dataset": {
+      "csv_sha256": "6a658e752abe0ab1f0c846e7b7f00e09d0fcf240788a13664cb74022943b3d7a",
+      "split_manifest_sha256": "1c979ec3458fb34e6479ab6cde03d73a7c7a520e9483a46847fcdf849b5e2aff",
+      "generator_manifest_sha256": "3ababddc6ac26b16ab6d58aee6423093d82b4b54843030cce3f061868d4591a9",
+      "source_file_sha256": {
+        "task_1_2_normal.parquet": "69a48bb01022434db8052948e3fe29ce81a1b855dda3867653ce5ee5c396ce57",
+        "task_1_4_faults.parquet": "6fa6bca5557c68411149c6899b2205bd7ec1a7c9131d6ecfda4f540c14cb91ab"
+      },
+      "split": "test",
+      "fault_type": "cooling_failure_proxy",
+      "vehicle_id": "EV-006",
+      "scenario": "city_drive",
+      "seed": 24542,
+      "trace_family_id": "23a0c0236186a7595a9356b5b3e397b2baac6f0b38d839a78b1192d85382948d",
+      "rows": [
+        {
+          "raw_locator": "csv:2",
+          "expected_label": "NORMAL",
+          "voltage_v": 3.2431931295368046,
+          "temperature_c": 25.315434086753783,
+          "source_file": "task_1_2_normal.parquet",
+          "source_row": 143324,
+          "source_sample_id": "c4701b00aceb8c7d54963a646a3e029f5c1f45845f0af85ee1e8d9de9958355d",
+          "source_time_s": 1025.7809522275177
+        },
+        {
+          "raw_locator": "csv:3",
+          "expected_label": "NORMAL",
+          "voltage_v": 3.243340649356691,
+          "temperature_c": 25.315978325067306,
+          "source_file": "task_1_2_normal.parquet",
+          "source_row": 143325,
+          "source_sample_id": "8f28d3f98f7cc92c7a9436d7332fe3d030091f1f94cbf47570b09d6c15ad045e",
+          "source_time_s": 1026
+        },
+        {
+          "raw_locator": "csv:4",
+          "expected_label": "ANOMALOUS",
+          "voltage_v": 3.308480088360789,
+          "temperature_c": 33.410039241829594,
+          "source_file": "task_1_4_faults.parquet",
+          "source_row": 843048,
+          "source_sample_id": "6fda7c82cd609b6ba0f12aa48ce360133db0e163309ea04d6a6de56eb5adca45",
+          "source_time_s": 1170.4457992902833
+        },
+        {
+          "raw_locator": "csv:5",
+          "expected_label": "ANOMALOUS",
+          "voltage_v": 3.3029059691307374,
+          "temperature_c": 33.41949919218008,
+          "source_file": "task_1_4_faults.parquet",
+          "source_row": 843049,
+          "source_sample_id": "876246246bf66290571c654aadea37a43e246caecc634c0005fe02ee16b52035",
+          "source_time_s": 1170.8915985805663
+        },
+        {
+          "raw_locator": "csv:6",
+          "expected_label": "NORMAL",
+          "voltage_v": 3.2788965619568167,
+          "temperature_c": 25.375826431242672,
+          "source_file": "task_1_2_normal.parquet",
+          "source_row": 144670,
+          "source_sample_id": "e5650962e3436a0bc26e6dbb3bbf40d9b3df98a96248ec38c2714e102da3130f",
+          "source_time_s": 1314.1049687711723
+        },
+        {
+          "raw_locator": "csv:7",
+          "expected_label": "NORMAL",
+          "voltage_v": 3.278583470016427,
+          "temperature_c": 25.37578915626966,
+          "source_file": "task_1_2_normal.parquet",
+          "source_row": 144671,
+          "source_sample_id": "8e87223b353751808e9718637bb3bb84fcdca9d8bb88fd7b7c4414d7fa47181a",
+          "source_time_s": 1314.2099375423445
+        }
+      ]
+    }
+  },
+  "admin_browser": {
+    "status": "PASS",
+    "browser": "Edge headless",
+    "dataset_version_id": "f5f20362-2583-4a56-9179-04e5e8e737b1",
+    "run_id": "55eea473-9537-451e-9f32-4793ab0f7ee6",
+    "model_version_id": "a713e568-b4fa-4934-a759-0360717858cf",
+    "policy_version_id": "81a4aaa0-b4f3-44ca-b161-6d306c06a51e",
+    "quality": {
+      "valid_rows": 6,
+      "invalid_rows": 0
+    },
+    "counters": {
+      "broker_ack": 6,
+      "reconciled": 6,
+      "processed": 6,
+      "quarantined": 0,
+      "failed": 0,
+      "backlog": 0,
+      "duplicates": 0,
+      "conflicts": 0
+    },
+    "predictions": [
+      {
+        "prediction_id": "213b749f-c6d7-4ece-a266-11fb50064eb6",
+        "event_id": "a00cb2eee36c512e430666ea7b88f283913046816a782455a2603c4be8dd5707",
+        "event_time": "2026-12-18T09:25:26.022086Z",
+        "predicted_label": "NORMAL"
+      },
+      {
+        "prediction_id": "105877c4-be2f-44f3-a2cc-97cfefbc5bed",
+        "event_id": "482e68fd25634be40c205e4cdee00d3109a8ab6de86d977bdc1c772cacee66ca",
+        "event_time": "2026-12-18T09:25:27.022086Z",
+        "predicted_label": "NORMAL"
+      },
+      {
+        "prediction_id": "23e873b0-a869-4a53-a6b7-2651d156c4d3",
+        "event_id": "da8b8589e93f502a9b4df90a6394ad6324be952de530861b18b8b252031390e6",
+        "event_time": "2026-12-18T09:25:28.022086Z",
+        "predicted_label": "ANOMALOUS"
+      },
+      {
+        "prediction_id": "243e9bf5-7a73-432e-8967-b27f7cce40a0",
+        "event_id": "5308786e0426ac145b58e7c7064f7f89f8777cbc644e040aac4a359ce913e8d8",
+        "event_time": "2026-12-18T09:25:29.022086Z",
+        "predicted_label": "ANOMALOUS"
+      },
+      {
+        "prediction_id": "b8f4bc6b-5ea4-4bb4-93b8-e6fe1fa60a87",
+        "event_id": "df641391ecda6d8de37b754a2a52a17403d8d92c63575328eda09c6165c437ec",
+        "event_time": "2026-12-18T09:25:30.022086Z",
+        "predicted_label": "NORMAL"
+      },
+      {
+        "prediction_id": "810b4974-5809-42c2-a62a-f625357159d5",
+        "event_id": "913334196a26887c5a807de73ef409aed7eb0966c417042fb83e450e38dd356a",
+        "event_time": "2026-12-18T09:25:31.022086Z",
+        "predicted_label": "NORMAL"
+      }
+    ],
+    "source_trace": {
+      "prediction_id": "243e9bf5-7a73-432e-8967-b27f7cce40a0",
+      "raw_locator": "csv:5",
+      "source_sample_id": "1812b1f9194ea07d9b8a67a854408bb740d8942ef197ea1c32e966fe8eb576a2",
+      "model_votes": {
+        "svm": "ANOMALOUS",
+        "decision_tree": "ANOMALOUS",
+        "random_forest": "ANOMALOUS"
+      }
+    },
+    "alert": {
+      "alert_id": "43c1d139-ea97-4e02-81cf-bb017845ff9a",
+      "technical_status": "RESOLVED",
+      "delivery_id": "7afb7ecf-33eb-42b5-864a-390e88432926",
+      "status": "RETRY",
+      "receipt_reference": null,
+      "attempts": 2,
+      "error_code": "FLEET_NETWORK"
+    },
+    "internal": {
+      "success": {
+        "request": "/api/v1/internal/battery-assessments?vehicle_id=DEMO-EV-001&battery_id=DEMO-BAT-001&limit=1&include_replay=true&to=2026-12-18T09%3A25%3A29.023Z",
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "prediction_id": "243e9bf5-7a73-432e-8967-b27f7cce40a0",
+              "event_id": "5308786e0426ac145b58e7c7064f7f89f8777cbc644e040aac4a359ce913e8d8",
+              "run_id": "55eea473-9537-451e-9f32-4793ab0f7ee6",
+              "vehicle_id": "DEMO-EV-001",
+              "battery_id": "DEMO-BAT-001",
+              "profile_id": "2bda2b25-1ec5-417d-b951-c61c96c38250",
+              "event_time": "2026-12-18T09:25:29.022086Z",
+              "evaluated_at": "2026-12-18T09:25:27.018030Z",
+              "model_version_id": "a713e568-b4fa-4934-a759-0360717858cf",
+              "policy_version_id": "81a4aaa0-b4f3-44ca-b161-6d306c06a51e",
+              "source_type": "SIMULATED",
+              "is_replay": true,
+              "inference_status": "SUCCESS",
+              "predicted_label": "ANOMALOUS",
+              "reason_code": null,
+              "inference_ms": 56.27,
+              "attempt_no": 1
+            }
+          ],
+          "next_cursor": "WyIyMDI2LTEyLTE4VDA5OjI1OjI5LjAyMjA4NiswMDowMCIsIjI0M2U5YmY1LTdhNzMtNDMyZS04OTY3LWIyN2Y3Y2NlNDBhMCJd",
+          "data_status": "FRESH",
+          "as_of": "2026-12-18T09:25:29.609969Z"
+        }
+      },
+      "default_query": {
+        "request": "/api/v1/internal/battery-assessments?vehicle_id=DEMO-EV-001&battery_id=DEMO-BAT-001&limit=1",
+        "status": 200,
+        "body": {
+          "items": [],
+          "next_cursor": null,
+          "data_status": "MISSING",
+          "as_of": "2026-12-18T09:25:29.703680Z"
+        }
+      },
+      "unauthenticated": {
+        "status": 401,
+        "code": "SERVICE_AUTH_REQUIRED"
+      },
+      "out_of_scope": {
+        "status": 403,
+        "vehicle": "OUT_OF_SCOPE",
+        "battery": "OUT_OF_SCOPE",
+        "replay": "OUT_OF_SCOPE"
+      }
+    },
+    "ui_filter_verified": true,
+    "stopped": {
+      "run_id": "6186f245-e05d-4cb6-92b2-660222d295f0",
+      "counters": {
+        "broker_ack": 1,
+        "reconciled": 1,
+        "processed": 1,
+        "quarantined": 0,
+        "failed": 0,
+        "backlog": 0,
+        "duplicates": 0,
+        "conflicts": 0
+      }
+    }
+  },
+  "postgresql": {
+    "status": "PASS",
+    "run_id": "55eea473-9537-451e-9f32-4793ab0f7ee6",
+    "model_kind": "ifd",
+    "artifact_sha256": "a03a836ba1b1df4db1b4c063a0285fa9844b3c056504ffdff236df2b1e6c3a2f",
+    "dataset_version_id": "f5f20362-2583-4a56-9179-04e5e8e737b1",
+    "model_version_id": "a713e568-b4fa-4934-a759-0360717858cf",
+    "policy_version_id": "81a4aaa0-b4f3-44ca-b161-6d306c06a51e",
+    "broker_ack": 6,
+    "predictions_matched_by_id_label_event_and_utc": 6,
+    "abnormal_source": {
+      "prediction_id": "243e9bf5-7a73-432e-8967-b27f7cce40a0",
+      "event_id": "5308786e0426ac145b58e7c7064f7f89f8777cbc644e040aac4a359ce913e8d8",
+      "vehicle_id": "DEMO-EV-001",
+      "battery_id": "DEMO-BAT-001",
+      "event_time": "2026-12-18T09:25:29.022086+00:00",
+      "predicted_label": "ANOMALOUS",
+      "processing_status": "SUCCESS",
+      "raw_locator": "csv:5",
+      "source_sample_id": "1812b1f9194ea07d9b8a67a854408bb740d8942ef197ea1c32e966fe8eb576a2",
+      "voltage_v": 3.3029059691307374,
+      "temperature_c": 33.41949919218008
+    },
+    "delivery_at_later_check": {
+      "alert_id": "43c1d139-ea97-4e02-81cf-bb017845ff9a",
+      "technical_status": "RESOLVED",
+      "delivery_id": "7afb7ecf-33eb-42b5-864a-390e88432926",
+      "status": "DEAD_LETTER",
+      "last_error": "FLEET_NETWORK",
+      "receipt_reference": null,
+      "attempts": 5
+    }
+  },
+  "regression": {
+    "status": "PASS",
+    "backend_unit": {
+      "passed": 6
+    },
+    "backend_pytest_postgresql": {
+      "passed": 20,
+      "integration": 14,
+      "unit": 6,
+      "skipped": 0,
+      "inference_failure": "test_tc_p04_and_p06_inference_failure",
+      "inference_failure_status": "FAILED",
+      "inference_failure_label": null,
+      "inference_failure_reason": "IFD_INFERENCE_ERROR"
+    },
+    "frontend": {
+      "build": "PASS",
+      "passed": 10
+    },
+    "mock_receipt_and_warehouse": {
+      "scope": "MOCK and isolated integration database",
+      "result": {
+        "after_ack": "82b72c6e3ae4daa62fce296be132be25f1543898d5d3acdf4c37208f54c2ba48",
+        "alert_id": "1d1302dd-a293-48ca-bee5-10eac18ff2a0",
+        "before_ack": "88434c0187d8809149f6ae76194d3b038456049f755842be5975411d0fe4512f",
+        "conflict_http_status": 409,
+        "delivery_id": "662b2f3a-bb55-4d02-83e2-d9992c770956",
+        "mode": "MOCK",
+        "outcomes": [
+          {
+            "attempt": 1,
+            "error": "FLEET_NETWORK",
+            "http_status": null,
+            "outcome": "RETRYABLE_ERROR"
+          },
+          {
+            "attempt": 2,
+            "error": null,
+            "http_status": 200,
+            "outcome": "ACKNOWLEDGED"
+          }
+        ],
+        "permanent_refusal": "REJECTED",
+        "read_again_http_status": 200,
+        "receipt_reference": "mock-662b2f3a-bb55-4d02-83e2-d9992c770956",
+        "reconciliation": {
+          "counts": {
+            "bridge_alert_evidence": {
+              "duckdb": 3,
+              "parquet": 3,
+              "postgres_snapshot": 3
+            },
+            "dim_battery_profile": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "dim_model": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "dim_policy": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "dim_run": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "dim_source_version": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "dim_vehicle": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "fact_alert": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "fact_assessment": {
+              "duckdb": 6,
+              "parquet": 6,
+              "postgres_snapshot": 6
+            },
+            "fact_data_quality": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "fact_delivery": {
+              "duckdb": 1,
+              "parquet": 1,
+              "postgres_snapshot": 1
+            },
+            "fact_delivery_attempt": {
+              "duckdb": 2,
+              "parquet": 2,
+              "postgres_snapshot": 2
+            },
+            "fact_event": {
+              "duckdb": 6,
+              "parquet": 6,
+              "postgres_snapshot": 6
+            },
+            "fact_quarantine": {
+              "duckdb": 0,
+              "parquet": 0,
+              "postgres_snapshot": 0
+            },
+            "fact_telemetry": {
+              "duckdb": 6,
+              "parquet": 6,
+              "postgres_snapshot": 6
+            }
+          },
+          "gold": {
+            "ack_gold": 1,
+            "ack_silver": 1,
+            "alert_episodes": 1,
+            "attempt_gold": 2,
+            "attempt_silver": 2,
+            "delivery_gold": 1,
+            "delivery_silver": 1,
+            "evidence_links": 3,
+            "telemetry_gold": 6,
+            "telemetry_silver": 6
+          },
+          "phase": "FINAL",
+          "snapshot_id": "82b72c6e3ae4daa62fce296be132be25f1543898d5d3acdf4c37208f54c2ba48",
+          "status": "PASS"
+        },
+        "run_id": "87b45897-e808-410a-9def-a89abd43a819",
+        "status": "PASS"
+      }
+    }
+  }
+}
