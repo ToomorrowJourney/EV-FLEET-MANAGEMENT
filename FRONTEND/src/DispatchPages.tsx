@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { getBatteryStatus, nextProgress, progressLabels, vehicleLabels, type BatteryStatus, type Candidate, type Pack, type Shift, type Task, type Trip, type Vehicle } from './domain'
 import { Badge, Empty, Icon, PageHeader, Panel, type PageProps } from './ui'
+import { FleetDispatch } from './fleet/FleetDispatch'
 import './dispatch.css'
 
 const locale = new Intl.DateTimeFormat('vi-VN', {
@@ -277,7 +278,7 @@ function Tasks({ id, view, navigate, submit }: PageProps) {
             ? <><BackButton onClick={() => navigate('tasks')}>Danh sách nhiệm vụ</BackButton>{!trip && <BackButton onClick={() => setEditing(true)}>Sửa nhiệm vụ</BackButton>}{trip
                 ? <button className="button primary" onClick={() => navigate('trips', trip.id)}>Xem chuyến</button>
                 : <button className="button primary" onClick={() => navigate('dispatch', task.id)}>Lập phương án</button>}</>
-            : <AddButton onClick={() => setEditing(true)}>Tạo nhiệm vụ</AddButton>} />
+            : <AddButton onClick={() => navigate('dispatch')}>Tạo nhiệm vụ</AddButton>} />
         {editing && <TaskEditor item={task} now={view.now} close={() => setEditing(false)} submit={submit} />}
         {task ? <Panel title="Thông tin nhiệm vụ" actions={<Badge tone={trip ? 'green' : 'amber'}>{trip ? 'Đã phân công' : 'Chờ phân công'}</Badge>}>
             <dl className="dispatch-facts">
@@ -286,7 +287,7 @@ function Tasks({ id, view, navigate, submit }: PageProps) {
                 <div><dt>Quãng đường dự kiến</dt><dd>{amount(task.distanceKm, 'km')}</dd></div><div><dt>Thời gian phục vụ</dt><dd>{amount(task.serviceMinutes, 'phút')}</dd></div>
             </dl>
             {task.notes && <p>{task.notes}</p>}
-        </Panel> : <Panel title="Danh sách nhiệm vụ" actions={<div className="dispatch-filter-row">
+        </Panel> : <Panel title="Nhiệm vụ mô phỏng cục bộ" actions={<div className="dispatch-filter-row">
             <label className="dispatch-checkbox"><input type="checkbox" checked={pendingOnly} onChange={event => setPendingOnly(event.target.checked)} /> Chờ phân công</label>
             <Search value={query} label="Tìm nhiệm vụ hoặc địa điểm" onChange={setQuery} />
         </div>}>
@@ -634,7 +635,7 @@ export function DispatchPages(props: PageProps) {
         case 'batteries': return <Batteries key={props.id ?? 'all'} {...props} />
         case 'tasks': return <Tasks key={props.id ?? 'all'} {...props} />
         case 'shifts': return <Shifts key={props.id ?? 'all'} {...props} />
-        case 'dispatch': return <Dispatch {...props} />
+        case 'dispatch': return props.id ? <Dispatch {...props} /> : <FleetDispatch />
         case 'trips': return <Trips key={props.id ?? 'all'} {...props} />
         default: return <Empty title="Không tìm thấy trang" />
     }

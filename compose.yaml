@@ -62,6 +62,8 @@ services:
       EV_MIGRATION_DSN: postgresql://battery_owner:${EV_DB_OWNER_PASSWORD:-battery-owner-local}@db:5432/battery
       EV_DB_USER: ${EV_DB_USER:-battery_app}
       EV_DB_PASSWORD: ${EV_DB_PASSWORD:-battery-app-local}
+      EV_FLEET_DB_USER: ${EV_FLEET_DB_USER:-fleet_app}
+      EV_FLEET_DB_PASSWORD: ${EV_FLEET_DB_PASSWORD:-fleet-app-local}
       EV_TIMESCALE: ${EV_TIMESCALE:-false}
       EV_STORAGE: /storage
     volumes: &volumes
@@ -80,18 +82,24 @@ services:
   api:
     image: ${EV_APP_IMAGE:-ev-fleet-management-battery:dev}
     build: *build
-    environment: &runtime
-      EV_MODE: ${EV_MODE:-demo}
-      EV_DATABASE_DSN: postgresql://${EV_DB_USER:-battery_app}:${EV_DB_PASSWORD:-battery-app-local}@db:5432/battery
-      EV_DEV_ORIGIN: ${EV_DEV_ORIGIN:-}
-      EV_COOKIE_SECURE: ${EV_COOKIE_SECURE:-false}
-      EV_PUBLIC_ORIGIN: ${EV_PUBLIC_ORIGIN:-http://localhost:58400}
-      EV_FLEET_URL: ${EV_COMPOSE_FLEET_URL:-http://mock-fleet:8000/api/v1/fleet/battery-events}
-      EV_FLEET_TOKEN: ${EV_FLEET_TOKEN:-mock-fleet-delivery-token-local}
-      EV_KAFKA_BOOTSTRAP: kafka:9092
-      EV_STORAGE: /storage
-      OMP_NUM_THREADS: "1"
-      OPENBLAS_NUM_THREADS: "1"
+    environment:
+      <<: &runtime
+        EV_MODE: ${EV_MODE:-demo}
+        EV_DATABASE_DSN: postgresql://${EV_DB_USER:-battery_app}:${EV_DB_PASSWORD:-battery-app-local}@db:5432/battery
+        EV_DEV_ORIGIN: ${EV_DEV_ORIGIN:-}
+        EV_COOKIE_SECURE: ${EV_COOKIE_SECURE:-false}
+        EV_PUBLIC_ORIGIN: ${EV_PUBLIC_ORIGIN:-http://localhost:58400}
+        EV_FLEET_URL: ${EV_COMPOSE_FLEET_URL:-http://mock-fleet:8000/api/v1/fleet/battery-events}
+        EV_FLEET_TOKEN: ${EV_FLEET_TOKEN:-mock-fleet-delivery-token-local}
+        EV_KAFKA_BOOTSTRAP: kafka:9092
+        EV_STORAGE: /storage
+        OMP_NUM_THREADS: "1"
+        OPENBLAS_NUM_THREADS: "1"
+      EV_FLEET_DATABASE_DSN: postgresql://${EV_FLEET_DB_USER:-fleet_app}:${EV_FLEET_DB_PASSWORD:-fleet-app-local}@db:5432/battery
+      EV_FLEET_BATTERY_READ_TOKEN: ${EV_FLEET_BATTERY_READ_TOKEN:-}
+      FLEET_ROUTING_PROVIDER: ${FLEET_ROUTING_PROVIDER:-mock}
+      GOOGLE_MAPS_SERVER_API_KEY: ${GOOGLE_MAPS_SERVER_API_KEY:-}
+      FLEET_GOOGLE_REQUESTS_PER_MINUTE: ${FLEET_GOOGLE_REQUESTS_PER_MINUTE:-30}
     volumes: *volumes
     ports:
       - "127.0.0.1:${EV_API_PORT:-58400}:8000"

@@ -64,6 +64,32 @@ def grant_runtime(conn):
     conn.execute(sql.SQL("GRANT DELETE ON ev_shared.login_throttle, ev_shared.app_session TO {}").format(ident))
     conn.execute(sql.SQL("REVOKE UPDATE ON audit_log,event_registry,telemetry,prediction,quality_report,"
                          "alert_evidence,delivery_attempt,broker_ack,event_timing,mock_fleet_receipt FROM {}").format(ident))
+    conn.execute(sql.SQL("REVOKE ALL ON ev_shared.vehicle_battery_installation FROM {}").format(ident))
+
+
+def grant_fleet_runtime(conn):
+    user = setting("FLEET_DB_USER", "fleet_app")
+    password = setting("FLEET_DB_PASSWORD")
+    if not password:
+        return
+    if user in {setting("DB_USER", "battery_app"), one(conn, "SELECT current_user AS name")["name"]}:
+        raise ValueError("Fleet runtime must have its own database role")
+    ident = sql.Identifier(user)
+    if not one(conn, "SELECT 1 FROM pg_roles WHERE rolname=%s", (user,)):
+        conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(ident, sql.Literal(password)))
+    privileges = (
+        "GRANT USAGE ON SCHEMA ev_shared,ev_fleet TO {}",
+        "GRANT SELECT (vehicle_id, display_name, status) ON ev_shared.vehicle TO {}",
+        "GRANT SELECT (battery_id, display_name, status, profile_id) ON ev_shared.battery TO {}",
+        "GRANT SELECT (user_id, display_name, role_code, is_active) ON ev_shared.app_user TO {}",
+        "GRANT SELECT,INSERT ON ev_shared.vehicle_battery_installation TO {}",
+        "GRANT UPDATE (valid_until, closed_by, closed_at, closed_reference) ON ev_shared.vehicle_battery_installation TO {}",
+        "GRANT SELECT ON ALL TABLES IN SCHEMA ev_fleet TO {}",
+        "GRANT INSERT ON ev_fleet.task,ev_fleet.route_plan,ev_fleet.route_stop,ev_fleet.assignment,ev_fleet.work_shift TO {}",
+        "GRANT UPDATE (status) ON ev_fleet.task TO {}",
+    )
+    for statement in privileges:
+        conn.execute(sql.SQL(statement).format(ident))
 
 
 def migrate(*, timescale=False, grant=False, dsn=None):
@@ -96,6 +122,7 @@ def migrate(*, timescale=False, grant=False, dsn=None):
         if grant:
             with conn.transaction():
                 grant_runtime(conn)
+                grant_fleet_runtime(conn)
         return rows(conn, "SELECT name,sha256,applied_at FROM public.battery_migration ORDER BY name")
 
 

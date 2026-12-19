@@ -1,0 +1,16 @@
+experiment: pybamm-cell-lstm-offline-v1
+baseline:
+  bundle_sha256: a03a836ba1b1df4db1b4c063a0285fa9844b3c056504ffdff236df2b1e6c3a2f
+  split_sha256: 1c979ec3458fb34e6479ab6cde03d73a7c7a520e9483a46847fcdf849b5e2aff
+  metrics_sha256: 651d3212e16bf18c629956a11a812fa884385cc23184c6c71692a1d2c4663199
+  generator_manifest_sha256: 3ababddc6ac26b16ab6d58aee6423093d82b4b54843030cce3f061868d4591a9
+seed: 42
+windows: [8, 32]
+hidden_sizes: [16, 32]
+epochs: 8
+learning_rate: 0.003
+train_endpoints_per_fault_trace: 160
+train_batch_size: 256
+inference_batch_size: 2048
+cpu_threads: 4
+alert_policy: BACKEND/battery/configs/policies/demo.yaml

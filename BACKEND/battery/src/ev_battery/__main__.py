@@ -30,6 +30,9 @@ def parser():
     policy=db.add_parser("register-policy")
     policy.add_argument("--config",type=Path,required=True)
     policy.add_argument("--username",default="dacn-admin")
+    fleet=command.add_parser("fleet").add_subparsers(dest="action",required=True)
+    fleet_seed=fleet.add_parser("seed-demo")
+    fleet_seed.add_argument("--manager",default="fleet-demo-manager")
     data=command.add_parser("data").add_subparsers(dest="action",required=True)
     inv=data.add_parser("inventory")
     inv.add_argument("--input-dir",type=Path,default=INPUT)
@@ -169,6 +172,9 @@ def main():
     try:
         if args.module in actions:
             result=actions[args.module](args)
+        elif args.module=="fleet":
+            from .fleet.demo import seed_demo as seed_fleet
+            result=seed_fleet(args.manager)
         elif args.module=="openapi":
             from .api import app
             from .mock_fleet import app as fleet

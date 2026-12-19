@@ -8,7 +8,7 @@ version = "0.2.0"
 requires-python = ">=3.12,<3.13"
 
 [tool.setuptools]
-packages = ["ev_battery", "ev_battery.data", "ev_battery.workers", "ev_battery_ml"]
+packages = ["ev_battery", "ev_battery.data", "ev_battery.fleet", "ev_battery.workers", "ev_battery_ml"]
 
 [tool.setuptools.package-dir]
 ev_battery = "BACKEND/battery/src/ev_battery"

@@ -19,6 +19,10 @@ Mở [giao diện tích hợp](http://localhost:58400) và vào **Phân tích pi
 
 Để thử cảnh báo, dùng nguồn **Fixture kiểm thử CELL** và tệp `BACKEND/battery/tests/fixtures/demo_cell.csv`. Sau khi báo cáo chất lượng đạt, công bố, chọn một cặp xe/pin demo, phát với tốc độ 1000 và xem kết quả. Trong mục **Cảnh báo**, bật **Gồm dữ liệu phát lại** để thấy biên nhận của bộ nhận MOCK.
 
+### Điều phối đội xe
+
+Manager dùng màn **Điều phối chuyến** để xem tuyến, kiểm tra điều kiện và lưu nhiệm vụ trong cùng PostgreSQL với phân hệ pin. [Hướng dẫn seed demo, nối đánh giá pin và thiết lập Google](REPORT/fleet/ROUTING_SHARED_DB.md)
+
 ### Đăng ký IFD đã huấn luyện
 
 Bundle của lượt thí nghiệm được giữ cục bộ trong `AI/battery/artifacts/ifd-cell-v1`, gồm model, manifest, split và chỉ số. Checkout sạch có thể tái tạo bundle theo tài liệu kiến trúc. Để đăng ký bundle hiện có vào volume Compose, chạy các lệnh sau.

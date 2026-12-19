@@ -18,6 +18,7 @@ from .auth import (Actor, COOKIE, PASSWORD, admin, change_admin, check_origin, e
 from .config import ROOT, asset, cfg, utcnow
 from .data.normalize import Mapping, batch_rows
 from .db import audit, db, j, one, rows
+from .fleet.api import router as fleet_router
 from .queries import assessments, query_results, range_of, where_equal
 from .resources import (counters, create_source, enqueue_import, enqueue_replay, exists, publish, quality, source_profile,
                         upload)
@@ -715,6 +716,7 @@ def admin_assessments(_: Admin,vehicle_id: Vehicle,battery_id: str|None=None,sta
                            include_replay=include_replay,limit=limit,cursor=cursor)
 
 
+api.include_router(fleet_router, prefix="/fleet")
 app.include_router(api)
 build_openapi = app.openapi
 
@@ -723,7 +725,7 @@ def openapi_with_security():
     spec = build_openapi()
     schemes = spec.setdefault("components", {}).setdefault("securitySchemes", {})
     schemes["QtvSession"] = {"type":"apiKey","in":"cookie","name":COOKIE,
-                             "description":"Server-side QTV session issued by POST /api/v1/auth/login."}
+                             "description":"Server-side session issued by POST /api/v1/auth/login. Battery Admin and Fleet Manager endpoints require their respective roles."}
     schemes["FleetService"] = {"type":"http","scheme":"bearer",
                                "description":"Service token with explicit vehicle, battery and replay scope."}
     for path,methods in spec["paths"].items():

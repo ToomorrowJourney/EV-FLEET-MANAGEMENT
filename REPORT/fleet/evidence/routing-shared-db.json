@@ -1,0 +1,137 @@
+{
+  "base_commit": "5e030cc64276b1e84bfa980846a719c6c12c9315",
+  "tested_with_local_changes": true,
+  "test_project": "fleet-routing-738ef6",
+  "gates": {
+    "ROUTING_MOCK": "PASS",
+    "GOOGLE_LIVE": "NOT RUN",
+    "SHARED_DB": "PASS",
+    "BATTERY_REGRESSION": "PASS"
+  },
+  "routing_mock": {
+    "status": "PASS",
+    "task_id": "34f7a28a-7b21-47bd-ae04-c4e1788db751",
+    "assignment_id": "1d2d6927-0dd9-4f7d-8123-670a0279c735",
+    "vehicle_id": "DEMO-EV-001",
+    "battery_id": "DEMO-BAT-001",
+    "prediction_id": "d1a121ea-aebc-42e9-a0b7-c761de13e547",
+    "run_id": "1ab26880-22b0-4df4-9161-5f66e25bd43c",
+    "direct": [
+      {
+        "distance_m": 45000,
+        "duration_s": 3600
+      }
+    ],
+    "via": [
+      {
+        "distance_m": 20000,
+        "duration_s": 1800
+      },
+      {
+        "distance_m": 90000,
+        "duration_s": 4200
+      }
+    ],
+    "charge_kwh": 8.4,
+    "charge_seconds": 1008,
+    "far_arrival_kwh": 6.4,
+    "reserve_kwh": 6.8,
+    "no_route": "NO_ROUTE",
+    "device_default": "MISSING",
+    "replay_quality": "FRESH",
+    "label": "NORMAL",
+    "conflict": "SCHEDULE_CONFLICT"
+  },
+  "postgres_check": {
+    "task_id": "34f7a28a-7b21-47bd-ae04-c4e1788db751",
+    "assignment_id": "1d2d6927-0dd9-4f7d-8123-670a0279c735",
+    "prediction_id": "d1a121ea-aebc-42e9-a0b7-c761de13e547",
+    "status": "ASSIGNED",
+    "same_vehicle_battery_and_event_time": true,
+    "stored_stops": [
+      "PICKUP",
+      "CHARGE",
+      "DELIVERY"
+    ]
+  },
+  "migration": {
+    "name": "020_fleet_shared.sql",
+    "sha256": "5518cf8f4383b2b7ecb6a98eaaa33d0f20c1fcc93a4dbf78703c3e11f7671414",
+    "entries_in_history": {
+      "new_postgres": 4,
+      "restored_postgres": 4,
+      "new_timescaledb": 5
+    },
+    "upgrade_fingerprints_before": [
+      "prediction|13|aa4f89b20ac5078a723d6e0a89572946",
+      "telemetry|13|f48fcfd0567ca5747cc754e19aa0b908",
+      "baseline|3|1f3b56b22275a7db182c472f333a017d",
+      "ifd_demo|6|067ae1b0cc4d8c06f9cafb052f5816c2"
+    ],
+    "upgrade_fingerprints_after": [
+      "prediction|13|aa4f89b20ac5078a723d6e0a89572946",
+      "telemetry|13|f48fcfd0567ca5747cc754e19aa0b908",
+      "baseline|3|1f3b56b22275a7db182c472f333a017d",
+      "ifd_demo|6|067ae1b0cc4d8c06f9cafb052f5816c2"
+    ],
+    "constraints": {
+      "assignment_exclusion_constraints": 2,
+      "google_draft_ids_only": true,
+      "half_open_history": true,
+      "installation_battery_overlap": true,
+      "installation_vehicle_overlap": true,
+      "missing_vehicle_fk": true,
+      "separate_runtime_roles": true,
+      "shift_adjacent": true,
+      "shift_driver_overlap": true,
+      "shift_vehicle_overlap": true,
+      "status": "PASS"
+    },
+    "timescaledb": "2.20.3",
+    "hypertable": "ev_battery.telemetry"
+  },
+  "battery_admin": {
+    "run_id": "641c2e09-9508-442f-9c76-23480d352cd5",
+    "quality": {
+      "valid_rows": 6,
+      "invalid_rows": 0
+    },
+    "counters": {
+      "broker_ack": 6,
+      "reconciled": 6,
+      "processed": 6,
+      "quarantined": 0,
+      "failed": 0,
+      "backlog": 0,
+      "duplicates": 0,
+      "conflicts": 0
+    },
+    "labels": [
+      "NORMAL",
+      "NORMAL",
+      "ANOMALOUS",
+      "ANOMALOUS",
+      "NORMAL",
+      "NORMAL"
+    ],
+    "internal_scoped_status": "FRESH",
+    "default_device_status": "MISSING",
+    "same_prediction_id": true,
+    "anonymous_http_status": 401,
+    "out_of_scope_http_status": 403,
+    "delivery_status_at_test": "RETRY",
+    "receipt": null
+  },
+  "checks": {
+    "pytest_functions": 27,
+    "junit_tests": 32,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "frontend_tests_passed": 10,
+    "frontend_build": "PASS",
+    "fleet_openapi_paths": 9,
+    "fleet_openapi_operations": 10,
+    "test_api_logs_and_frontend_bundle_checked": true
+  }
+}

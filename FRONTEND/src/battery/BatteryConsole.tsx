@@ -52,7 +52,9 @@ function PipelineOverview({ revision }: { revision: number }) {
     </div>;
 }
 
-function LoginCard({ onLogin }: { onLogin: (account: Identity) => void }) {
+export function LoginCard({ onLogin, title = 'Đăng nhập dịch vụ pin', subtitle = 'Dùng tài khoản quản trị do backend phân hệ pin cấp.' }: {
+    onLogin: (account: Identity) => void; title?: string; subtitle?: string;
+}) {
     const [error, setError] = useState('');
     const [pending, setPending] = useState(false);
     async function login(event: FormEvent<HTMLFormElement>) {
@@ -68,12 +70,12 @@ function LoginCard({ onLogin }: { onLogin: (account: Identity) => void }) {
             setError(failure instanceof Error ? failure.message : 'Yêu cầu đăng nhập chưa hoàn tất.');
         } finally { setPending(false); }
     }
-    return <Panel title="Đăng nhập dịch vụ pin" subtitle="Dùng tài khoản quản trị do backend phân hệ pin cấp." className="battery-login">
+    return <Panel title={title} subtitle={subtitle} className="battery-login">
         <form className="battery-login-form" onSubmit={login}>
             <label className="field">Tên tài khoản<input name="username" autoComplete="username" required maxLength={100}/></label>
             <label className="field">Mật khẩu<input name="password" autoComplete="current-password" type="password" required maxLength={512}/></label>
             {error && <p className="battery-message is-error" role="alert">{error}</p>}
-            <button className="button primary" type="submit" disabled={pending}>{pending ? 'Đang đăng nhập…' : 'Đăng nhập dịch vụ pin'}<Icon name="arrow-right" size={16}/></button>
+            <button className="button primary" type="submit" disabled={pending}>{pending ? 'Đang đăng nhập…' : title}<Icon name="arrow-right" size={16}/></button>
         </form>
     </Panel>;
 }

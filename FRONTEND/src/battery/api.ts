@@ -81,7 +81,7 @@ export function batteryGet<T>(path: string, signal?: AbortSignal) {
     return call<T>(path, { signal });
 }
 
-export function batteryPost<T>(path: string, body?: object | FormData, csrf?: string, requestKey?: string) {
+export function batteryPost<T>(path: string, body?: object | FormData, csrf?: string, requestKey?: string, signal?: AbortSignal) {
     const headers = new Headers();
     if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json');
     if (csrf) headers.set('X-CSRF-Token', csrf);
@@ -90,6 +90,7 @@ export function batteryPost<T>(path: string, body?: object | FormData, csrf?: st
         method: 'POST',
         body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
         headers,
+        signal,
     });
 }
 
