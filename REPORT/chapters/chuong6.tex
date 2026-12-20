@@ -1,7 +1,7 @@
 \chapter{Hiện thực và kiểm thử}
 \label{chap:hien-thuc-kiem-thu}
 
-Chương này trình bày việc tổ chức mã nguồn, cấu hình môi trường triển khai bằng Docker Compose và phương án hiện thực các phân hệ chính từ bản thiết kế ở Chương~\ref{chap:phan-tich-thiet-ke}, tiếp theo là kế hoạch và kết quả kiểm thử chức năng đối với hai phân hệ \textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}.
+Chương này trình bày việc tổ chức mã nguồn thực tế, cấu hình môi trường triển khai bằng Docker Compose và phương án hiện thực các phân hệ chính từ bản thiết kế ở Chương~\ref{chap:phan-tich-thiet-ke}, tiếp theo là môi trường, phương pháp và kết quả kiểm thử tự động đối với hai phân hệ \textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}.
 
 \section{Hiện thực}
 \label{sec:hien-thuc}
@@ -9,10 +9,10 @@ Chương này trình bày việc tổ chức mã nguồn, cấu hình môi trư�
 \subsection{Tổ chức mã nguồn và môi trường triển khai}
 \label{subsec:to-chuc-ma-nguon}
 
-Mã nguồn hệ thống EV-BFM được tổ chức theo cấu trúc \textit{monorepo} tách biệt rõ từng dịch vụ và thành phần AI nhằm thuận tiện đồng bộ hóa hợp đồng API, lược đồ CSDL và cấu hình triển khai chung giữa hai thành viên nhóm (Bùi Quế Lâm phụ trách \path{services/battery-service} và nhánh AI phát hiện bất thường pin; Lê Vũ Minh Hiếu phụ trách \path{services/fleet-service}, \path{frontend} và nhánh AI dự báo năng lượng -- điều phối).
+Mã nguồn hệ thống EV-BFM được tổ chức theo cấu trúc \textit{monorepo} tách biệt rõ từng khối giao diện, dịch vụ Back-end, mô-đun AI, lược đồ cơ sở dữ liệu và bộ mô phỏng pin nhằm thuận tiện đồng bộ hóa hợp đồng API, migration CSDL và cấu hình triển khai chung giữa hai thành viên nhóm (Bùi Quế Lâm phụ trách phân hệ giám sát/dữ liệu pin, kho đối soát và nhánh AI phát hiện bất thường pin; Lê Vũ Minh Hiếu phụ trách phân hệ đội xe, giao diện điều phối và nhánh năng lượng -- định tuyến).
 
 {\setlength{\tabcolsep}{4.5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.3cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.0cm}@{}}
     \caption{Cấu trúc thư mục mã nguồn và môi trường triển khai hệ thống EV-BFM}
     \label{tab:cau-truc-ma-nguon} \\
     \toprule
@@ -29,55 +29,67 @@ Mã nguồn hệ thống EV-BFM được tổ chức theo cấu trúc \textit{mo
     \endfoot
     \bottomrule
     \endlastfoot
-    \path{frontend/} & React 18, TypeScript 5, Vite, Leaflet 1.9 & Ứng dụng web SPA phân quyền 4 vai trò, bản đồ đội xe OSM và bảng điều khiển giám sát. \\
+    \path{FRONTEND/} & React 19.3.1, TypeScript 6.0.3, Vite 8.3.8, \path{lucide-react} 1.76.0, \path{@fontsource-variable/manrope} 5.3.0, \texttt{Node.js \textasciicircum 22.18.0 || >=24.0.0} & Ứng dụng web SPA phân quyền phục vụ cùng nguồn với FastAPI tại \url{http://localhost:58400}, gồm phân hệ quản trị Pin (\path{src/battery/}) và lát cắt điều phối/lộ trình Đội xe (\path{src/fleet/}, \path{DispatchPages.tsx}). \\
     \addlinespace[5pt]
-    \path{services/auth-shared/} & Python 3.11, FastAPI, PyJWT, Passlib & Thư viện xác thực dùng chung (\path{/api/v1/auth/*}), kiểm tra RBAC và xác thực \texttt{X-Service-Token}. \\
+    \path{BACKEND/battery/src/ev_battery/} & Python 3.12.10, FastAPI, Uvicorn, Pydantic, \texttt{psycopg}, \path{confluent-kafka} & API lõi Pin, xác thực (\texttt{Argon2id}, phiên \path{app_session} cookie \texttt{HttpOnly} + \path{X-CSRF-Token}, \texttt{HTTP Bearer} liên dịch vụ), các worker (\texttt{import}, \texttt{replay}, \texttt{consumer}, \texttt{outbox}) và mô-đun định tuyến/năng lượng Đội xe (\path{ev_battery/fleet/}). \\
     \addlinespace[5pt]
-    \path{services/fleet-service/} & Python 3.11, FastAPI, SQLAlchemy, Alembic & API quản lý tài sản, ca, chuyến, điều phối, tiếp nhận cảnh báo Outbox, bảo trì và bàn giao. \\
+    \path{AI/battery/src/ev_battery_ml/} & \texttt{scikit-learn}, \texttt{numpy}, \texttt{pandas}, \texttt{matplotlib}, PyTorch 2.9.1+cpu (thực nghiệm ngoại tuyến) & Huấn luyện/suy luận tổ hợp IFD v1 (K-means + SVM/DT/RF Hard Voting) và đối sánh LSTM ngoại tuyến (\path{lstm_data.py}, \path{lstm_offline.py}). \\
     \addlinespace[5pt]
-    \path{services/battery-service/} & Python 3.11, FastAPI, Confluent-Kafka & API quản trị nguồn/hồ sơ pin, kiểm định dữ liệu, bộ phát lại, worker IFD và \texttt{Outbox Relay}. \\
+    \path{DATABASE/battery/} \& \path{DATABASE/warehouse/battery/} & PostgreSQL 16.16 (tùy chọn TimescaleDB 2.20.3-pg16 khi \path{EV_TIMESCALE=true}), DuckDB & Lược đồ \path{ev_shared} (3 bảng), \path{ev_battery} (18 bảng), migration \path{020_fleet_shared.sql} (\path{ev_fleet}) và kho dữ liệu đối soát (\path{marts.sql}, \path{reconcile.sql}). \\
     \addlinespace[5pt]
-    \path{ai-modules/} & \texttt{scikit-learn}, \texttt{pandas}, \texttt{numpy}, \texttt{ortools} & Huấn luyện ngoại tuyến và suy luận trực tuyến cho 3 nhánh AI (IFD, Năng lượng, Điều phối). \\
+    \path{SIMULATOR/battery/} & PyBaMM (mô hình điện hóa SPMe \texttt{Prada2013} + dự phòng \texttt{Chen2020}, seed \texttt{24042}) & Sinh tập dữ liệu pin cơ sở, lão hóa và các kịch bản lỗi giả lập phục vụ huấn luyện và phát lại. \\
     \addlinespace[5pt]
-    \path{infra/docker-compose.yml} & Docker Compose, PostgreSQL 16 + TimescaleDB, Apache Kafka & Khởi chạy đồng bộ toàn bộ dịch vụ, mạng nội bộ và volume bền vững trên một máy chủ thử nghiệm. \\
+    \path{compose.yaml} \& \path{pyproject.toml} & Docker Compose (dự án \path{ev-fleet-management-battery}), Apache Kafka 3.9.1 (KRaft, 1 node broker+controller), PostgreSQL 16.16 & Khởi chạy đồng bộ các dịch vụ \texttt{migrate}, \texttt{topics}, \texttt{api}, \texttt{jobs}, \texttt{replay}, \texttt{consumer}, \texttt{outbox} và tùy chọn \path{mock-fleet}. \\
 \end{longtable}
 }
 
-\noindent\textit{Ghi chú truy xuất mã nguồn (NFR-08):} Kho mã nguồn và mã commit mốc bàn giao Đồ án Chuyên ngành: \texttt{[Điền đường dẫn GitHub repository và mã commit ngắn của nhóm]}. Mọi phiên bản thư viện được ghim cố định qua \texttt{requirements.txt} và \texttt{package-lock.json} để bảo đảm khả năng tái lập môi trường.
+{\emergencystretch=1.5em
+\noindent\textit{Ghi chú truy xuất mã nguồn (NFR-08):} Kho mã nguồn của nhóm được lưu trữ tại \url{https://github.com/ToomorrowJourney/EV-FLEET-MANAGEMENT.git}. Các mã commit mốc bàn giao GĐ1 gồm: \texttt{a40032e} (tích hợp định tuyến Đội xe trên CSDL dùng chung và thực nghiệm LSTM ngoại tuyến), \texttt{5e030cc} (cổng chấp nhận IFD v1), \texttt{a356b53} (tích hợp phân tích pin vào quản lý đội xe) và \texttt{35f223a} (cập nhật báo cáo LaTeX). Mọi phụ thuộc phần mềm được quản lý và khóa phiên bản cố định qua \path{pyproject.toml} và \path{FRONTEND/package-lock.json} để bảo đảm khả năng tái lập môi trường.\par
+}
 
 \subsection{Hiện thực phân hệ Front-end}
 \label{subsec:hien-thuc-fe}
 
-Phân hệ Front-end được hiện thực bằng \textbf{React + TypeScript} theo mô hình thành phần hóa (\textit{component-based}) kết hợp định tuyến bảo vệ theo vai trò (\textit{Role-based Route Guard}):
+Phân hệ Front-end được hiện thực bằng \textbf{React 19.3.1 + TypeScript 6.0.3} đóng gói bằng \textbf{Vite 8.3.8} và phục vụ cùng nguồn (\textit{same-origin}) với FastAPI tại \url{http://localhost:58400}:
 
+{\emergencystretch=2.5em
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Lớp xác thực và điều hướng:} Lưu trạng thái phiên người dùng thông qua \path{/api/v1/auth/me}, tự động ẩn các nhánh điều hướng ngoài thẩm quyền theo Sitemap (Hình~\ref{fig:sitemap-5-10}) và chuyển hướng về trang thông báo không đủ quyền khi truy cập đường dẫn trái phép (NFR-04).
-    \item \textbf{Bản đồ giám sát đội xe (Leaflet + OpenStreetMap):} Hiển thị vị trí xe theo bản tin GPS mới nhất, các điểm sạc giả lập cấu hình sẵn và bảng bên chi tiết xe. Trạng thái đánh giá ngắn hạn (IFD) và cờ chất lượng/độ mới dữ liệu (\textit{tươi}, \textit{dữ liệu cũ}, \textit{thiếu dữ liệu} kèm mốc đo gần nhất) luôn hiển thị trên hai thẻ màu tách biệt theo BR-03 và BR-06.
-    \item \textbf{Nhóm màn hình nghiệp vụ lõi:} Bao gồm màn hình điều phối chuyến đi (hiển thị so sánh gợi ý năng lượng theo từng chặng và lý do loại xe), trung tâm cảnh báo và sự cố (tách nút xác nhận đã đọc và chọn hướng xử lý), bảng theo dõi phiếu bảo trì và bàn giao 3 mốc hai chiều, và khu vực quản trị nguồn dữ liệu/phiên phát lại dành riêng cho Quản trị viên.
-\end{itemize}
+    \item \textbf{Lớp xác thực phiên và điều hướng theo vai trò:} Sử dụng phiên máy chủ (\path{app_session}) qua cookie \texttt{HttpOnly}, bảo vệ các yêu cầu ghi bằng tiêu đề \path{X-CSRF-Token} và kiểm tra \texttt{Origin}; tự động ẩn các nhánh điều hướng ngoài thẩm quyền theo Sitemap (Hình~\ref{fig:sitemap-5-10}) và chặn truy cập trái phép từ phía API (NFR-04).
+    \item \textbf{Lát cắt điều phối chuyến và định tuyến tích hợp API Back-end (\path{src/fleet/}, \path{DispatchPages.tsx}):} Kết nối trực tiếp API định tuyến phía Back-end với cấu hình mặc định \path{FLEET_ROUTING_PROVIDER=mock} đã kiểm chứng tự động toàn trình, đồng thời hỗ trợ chuyển sang cấu hình \texttt{google} sử dụng Google Places API (New) và Routes API có giới hạn tần suất 30~yêu cầu/phút, \textit{timeout} kết nối 1,5~giây và I/O 3~giây. Giao diện hiển thị song song trạng thái đánh giá pin ngắn hạn (\texttt{NORMAL}/\texttt{ANOMALOUS}) tách biệt với cờ chất lượng dữ liệu (\texttt{FRESH}/\texttt{STALE}) kèm mốc đo gần nhất, năng lượng dự kiến từng chặng, lượng sạc bổ sung và lý do loại phương án không khả thi (BR-03, BR-04, BR-06).
+    \item \textbf{Phân hệ quản trị Pin (\path{src/battery/}) và phạm vi các màn hình mở rộng GĐ1:} Phân hệ quản trị Pin đã kết nối trọn vẹn API thật cho toàn bộ luồng khai báo nguồn, kiểm định, công bố bộ dữ liệu, khởi chạy/dừng phiên phát lại, chọn mô hình -- chính sách và theo dõi cảnh báo/biên nhận Outbox. Đối với các màn hình quản lý ca, chuyến, sự cố và bảo trì mở rộng ngoài lát cắt điều phối, GĐ1 hiện sử dụng kịch bản mô phỏng phía trình duyệt nhằm kiểm chứng bố cục và trải nghiệm người dùng; việc kết nối đầy đủ các màn hình này vào CSDL tác nghiệp thuộc kế hoạch hoàn thiện ở GĐ2/ĐATN (xem thêm các màn hình chức năng chi tiết và tài liệu OpenAPI tại Phụ lục~\ref{app:minh-hoa-giao-dien}).
+\end{itemize}\par
+}
 
-\noindent\textit{(Vị trí chèn ảnh minh họa giao diện hệ thống EV-BFM: \texttt{[Chèn ảnh chụp màn hình bản đồ giám sát và màn hình điều phối / quản trị phát lại nếu có]}.)}
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=2pt}
+    \includegraphics[width=0.92\textwidth, height=0.72\textheight, keepaspectratio]{Images/ui_fleet_preview.png}
+    \caption{Giao diện điều phối chuyến và xem trước lộ trình dừng sạc giả lập của phân hệ Đội xe (chụp tự động trên Microsoft Edge)}
+    \label{fig:ui-fleet-preview}
+\end{figure}
 
 \subsection{Hiện thực phân hệ Back-end và luồng dữ liệu viễn trắc}
 \label{subsec:hien-thuc-be}
 
-Phân hệ Back-end triển khai hai dịch vụ FastAPI độc lập kết nối chung cụm \textbf{PostgreSQL + TimescaleDB} (với hai bảng \texttt{telemetry} và \texttt{vehicle\_gps\_log} cấu hình \textit{hypertable}) và \textbf{Apache Kafka}:
+Trong giai đoạn hiện thực hiện tại, phân hệ Back-end được tổ chức dưới dạng \textbf{một ứng dụng FastAPI hợp nhất} (\path{ev_battery.api:app}) kết hợp các \textbf{worker chạy độc lập} (\texttt{import}, \texttt{replay}, \texttt{consumer}, \texttt{outbox}) trên cùng cụm \textbf{PostgreSQL 16.16} (hỗ trợ kích hoạt \textbf{TimescaleDB 2.20.3-pg16} qua biến \path{EV_TIMESCALE=true}) và \textbf{Apache Kafka 3.9.1} (KRaft), tách bạch dữ liệu theo ba lược đồ logic \path{ev_shared} (3 bảng dùng chung), \path{ev_battery} (18 bảng giám sát pin) và \path{ev_fleet} (migration \path{020_fleet_shared.sql}):
 
+{\emergencystretch=2.5em
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Cơ chế chống xung đột đồng thời phía Đội xe:} Áp dụng giao dịch ACID kết hợp khóa hàng (\texttt{SELECT ... FOR UPDATE}) và các chỉ mục duy nhất có điều kiện (Bảng~\ref{tab:chi-muc-rang-buoc}) tại ba điểm nhạy cảm: xác nhận phân công chuyến (BR-05), mở phiếu bảo trì theo nguồn sự cố (BR-07) và cập nhật liên kết xe -- pin hiệu lực duy nhất (BR-09).
-    \item \textbf{Đường ống xử lý viễn trắc và chống trùng phía Pin:} Bộ phát lại \textit{Fleet \& Route Replay} phát bản tin theo tốc độ cấu hình kèm khóa \texttt{(run\_id, event\_id)} và dấu thời gian \texttt{t0}. Worker tiêu thụ kiểm định theo \texttt{battery\_profile}, cách ly bản tin sai cấu trúc vào \texttt{quarantine\_record}, kiểm tra bảng \texttt{event\_registry} để bỏ qua bản tin trùng cùng \texttt{payload\_hash} hoặc ghi xung đột nếu khác nội dung, sau đó chạy suy luận IFD và chỉ cập nhật trạng thái hiện tại khi \texttt{measured\_at} mới hơn mốc đang lưu (BR-11, NFR-02).
-    \item \textbf{Mẫu thiết kế Outbox chuyển giao cảnh báo:} Khi thỏa \path{policy_version}, \texttt{Battery Worker} ghi đồng thời \texttt{alert}, \path{alert_evidence} và \path{delivery_outbox} trong một giao dịch. Tiến trình \texttt{Outbox Relay} đọc các bản ghi chưa hoàn tất, gửi sang \texttt{POST} \path{/api/v1/fleet/battery-events} kèm \path{delivery_id} cố định, ghi nhật ký vào \path{delivery_attempt} và lặp lại theo chu kỳ lùi lũy thừa cho tới khi nhận \texttt{200 ACK} sau commit từ \texttt{Fleet Service} (NFR-03).
-\end{itemize}
+    \item \textbf{Xác thực an toàn và bảo vệ đồng thời phía Đội xe (\path{ev_battery/fleet/}):} Mật khẩu người dùng băm bằng \texttt{Argon2id}, phiên web quản lý qua \path{app_session} cookie \texttt{HttpOnly} kèm \path{X-CSRF-Token} và \path{login_throttle}, còn gọi nội bộ liên phân hệ xác thực qua \texttt{HTTP Bearer} (\path{service_identity}). Ở tầng CSDL, migration \path{020_fleet_shared.sql} triển khai các ràng buộc toàn vẹn và chỉ mục loại trừ GiST nhằm ngăn chồng lấn ca/phân công (\path{SCHEDULE_CONFLICT}) và bảo đảm liên kết xe -- pin hiệu lực duy nhất (BR-01, BR-05, BR-09, NFR-06).
+    \item \textbf{Đường ống xử lý viễn trắc, khử trùng và kho đối soát phía Pin:} Worker \texttt{replay} phát bản tin lên topic \path{battery.telemetry.v1} (6 partition) theo tốc độ cấu hình kèm khóa \texttt{(run\_id, event\_id)}. Cụm 6 \texttt{consumer} worker kiểm định mẫu theo \path{battery_profile}, cách ly bản tin sai cấu trúc vào \path{quarantine_record}, khử trùng bằng khóa tổng hợp \texttt{(run\_id, event\_id)} kèm so khớp \path{payload_hash}, chạy suy luận IFD v1 và chỉ cập nhật trạng thái hiện hành khi \path{measured_at} mới hơn mốc đang lưu (BR-11, NFR-02). Dữ liệu tác nghiệp được xuất định kỳ sang Parquet và đối soát bằng DuckDB (\path{marts.sql}, \path{reconcile.sql}).
+    \item \textbf{Mẫu thiết kế Outbox chuyển giao cảnh báo:} Khi thỏa \path{policy_version}, worker ghi đồng thời \texttt{alert}, \path{alert_evidence} và \path{delivery_outbox} trong một giao dịch ACID. Worker \texttt{outbox} đẩy sang \texttt{POST} \path{/api/v1/fleet/battery-events} (kèm \texttt{HTTP Bearer} và \path{delivery_id} cố định), ghi nhận từng lần thử vào \path{delivery_attempt}, lặp lại tối đa theo chính sách thử lại trước khi chuyển \texttt{DEAD\_LETTER} nếu phía nhận mất kết nối kéo dài, hoặc dừng ngay ở trạng thái \texttt{REJECTED} nếu nhận \texttt{409 Conflict} do xung đột \path{payload_hash} (NFR-03).
+\end{itemize}\par
+}
 
 \subsection{Hiện thực phân hệ AI}
 \label{subsec:hien-thuc-ai}
 
-Ba nhánh AI được đóng gói thành các mô-đun Python có thể chạy độc lập để đối sánh ngoại tuyến và nạp phiên bản cố định vào dịch vụ trực tuyến:
+Ba nhánh AI được tổ chức thành các mô-đun Python độc lập trong \path{AI/battery/src/ev_battery_ml/} và \path{BACKEND/battery/src/ev_battery/fleet/}, phân định rõ phạm vi đã hiện thực trực tuyến ở GĐ1 và các hạng mục mở rộng ở GĐ2/ĐATN:
 
 \begin{enumerate}[leftmargin=*, label=\alph*.]
-    \item \textbf{Nhánh 1 -- Tổ hợp IFD (Phân hệ Pin):} Đường ống \texttt{scikit-learn} thực hiện phân cụm K-means ngoại tuyến khảo sát vùng điện áp -- nhiệt độ, huấn luyện ba bộ phân loại thành phần (SVM, Decision Tree, Random Forest) trên cùng tập huấn luyện đã tách chống rò rỉ theo nhóm thực thể/thời gian, kết hợp bằng biểu quyết đa số cứng và đóng gói kèm \texttt{checksum}, \texttt{random\_seed} vào \texttt{model\_version}.
-    \item \textbf{Nhánh 2 -- Dự báo nhu cầu năng lượng trước chuyến (Phân hệ Đội xe):} Cài đặt song song hàm tính suất tiêu thụ tham chiếu có hiệu chỉnh (kWh/km --- dùng làm mốc cơ sở và phục vụ kiểm tra khả thi cấp chặng) và mô hình hồi quy đa biến/Ridge (\texttt{scikit-learn}) dự báo năng lượng tiêu thụ ròng toàn chuyến từ các đặc trưng biết trước chuyến.
-    \item \textbf{Nhánh 3 -- Hỗ trợ điều phối và bố trí dừng sạc (Phân hệ Đội xe):} Cài đặt bộ lọc ràng buộc cứng dùng chung (BR-01 đến BR-04, hàm kiểm tra năng lượng và dự trữ theo từng chặng qua điểm sạc giả lập), sau đó giải bài toán phân công bằng hai phương án đối sánh: thuật toán tham lam (\textit{Rule-based + Greedy}) và bộ giải tối ưu hóa tổ hợp \textbf{Google OR-Tools} có giới hạn thời gian chạy.
+    \item \textbf{Nhánh 1 -- Tổ hợp IFD v1 trực tuyến và đối sánh LSTM ngoại tuyến (Phân hệ Pin):} Đường ống \texttt{scikit-learn} sử dụng dữ liệu mô phỏng PyBaMM SPMe (\texttt{Prada2013} + dự phòng \texttt{Chen2020}, seed \texttt{24042}), khảo sát K-means ngoại tuyến trên cặp đặc trưng điện áp -- nhiệt độ cấp CELL (\path{DEMO-CELL-V1}), huấn luyện ba bộ phân loại SVM (RBF), Decision Tree và Random Forest trên tập chia không rò rỉ theo từng xe (seed \texttt{42}), kết hợp bằng biểu quyết đa số cứng (\textit{Hard Voting}) và đóng gói thành bundle có mã băm SHA-256 vào \path{model_version}. Bên cạnh đó, nhóm đã hiện thực thêm đường ống đối sánh ngoại tuyến bằng \textbf{LSTM} trên \textbf{PyTorch 2.9.1+cpu} (\path{lstm_data.py}, \path{lstm_offline.py}) để kiểm chứng chéo độ chính xác và độ trễ phát hiện đợt lỗi trước khi chốt sử dụng IFD v1 cho luồng trực tuyến GĐ1.
+    \item \textbf{Nhánh 2 -- Ước lượng nhu cầu năng lượng theo chặng (Phân hệ Đội xe):} GĐ1 đã hiện thực và kiểm chứng hàm tính suất tiêu thụ tham chiếu theo chặng (dự trữ tối thiểu 20\% trên cấu hình bộ pin mẫu $E_{\text{full}} = 34\text{ kWh}$ tại bảng \path{ev_fleet.pack_snapshot}) trong mô-đun \path{ev_battery/fleet/energy.py}; mô hình hồi quy tuyến tính đa biến/Ridge huấn luyện trên tập dữ liệu hành trình thực tế thuộc lộ trình hoàn thiện và đối sánh định lượng ở GĐ2/ĐATN.
+    \item \textbf{Nhánh 3 -- Hỗ trợ điều phối và bố trí dừng sạc giả lập (Phân hệ Đội xe):} GĐ1 đã hiện thực bộ kiểm tra khả thi năng lượng và bố trí dừng sạc đơn xe trên \path{ev_battery/fleet/routing.py} (kết nối trực tiếp đánh giá pin từ \path{ev_battery} và ràng buộc lịch trên \path{ev_fleet}); bài toán tối ưu hóa đa xe có khung giờ bằng \textbf{Google OR-Tools} đối sánh với thuật toán tham lam thuộc lộ trình triển khai ở GĐ2/ĐATN.
 \end{enumerate}
 
 \section{Kiểm thử}
@@ -86,19 +98,19 @@ Ba nhánh AI được đóng gói thành các mô-đun Python có thể chạy �
 \subsection{Môi trường và phương pháp kiểm thử}
 \label{subsec:moi-truong-kiem-thu}
 
-Quá trình kiểm thử sử dụng bộ 25 ca kiểm thử chức năng và tích hợp đã thiết kế tại Mục~\ref{subsec:thiet-ke-test-case} (\texttt{TC-F01} đến \texttt{TC-F12} và \texttt{TC-P01} đến \texttt{TC-P13}), kết hợp kịch bản phát lại tải giả lập với năm mốc đo \texttt{t0}--\texttt{t4} (Bảng~\ref{tab:moc-do-tre}). Kiểm thử đơn vị và tích hợp API được tự động hóa bằng \texttt{pytest} kết hợp \texttt{TestClient} của FastAPI; kiểm thử luồng phát lại và chịu lỗi Outbox thực hiện trực tiếp trên cụm Docker Compose cục bộ.
+Quá trình kiểm thử kiểm chứng trực tiếp bộ 25 ca kiểm thử chức năng và tích hợp tại Mục~\ref{subsec:thiet-ke-test-case} (\texttt{TC-F01} đến \texttt{TC-F12} và \texttt{TC-P01} đến \texttt{TC-P13}), kết hợp đo tải thực tế trên kịch bản phát lại 100 xe giả lập trong 15 phút theo năm mốc thời gian \texttt{t0}--\texttt{t4} (Bảng~\ref{tab:moc-do-tre}). Các lớp kiểm thử được tự động hóa đồng bộ gồm: kiểm thử ràng buộc CSDL và migration SQL, kiểm thử đơn vị và tích hợp Back-end bằng \texttt{pytest}, kiểm thử đơn vị Front-end bằng \texttt{node -{}-test}, kiểm thử đầu -- cuối trình duyệt (E2E) bằng Playwright trên Microsoft Edge, kiểm thử mô hình LSTM ngoại tuyến và đối soát kho dữ liệu Parquet/DuckDB.
 
 {\setlength{\tabcolsep}{5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{11.3cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{11.1cm}@{}}
     \caption{Cấu hình môi trường máy chủ kiểm thử hệ thống EV-BFM}
     \label{tab:moi-truong-kiem-thu} \\
     \toprule
-    \textbf{Thông số môi trường} & \textbf{Giá trị cấu hình} \\
+    \textbf{Thông số môi trường} & \textbf{Giá trị cấu hình thực đo} \\
     \midrule
     \endfirsthead
     \caption[]{Cấu hình môi trường máy chủ kiểm thử (tiếp theo)} \\
     \toprule
-    \textbf{Thông số môi trường} & \textbf{Giá trị cấu hình} \\
+    \textbf{Thông số môi trường} & \textbf{Giá trị cấu hình thực đo} \\
     \midrule
     \endhead
     \midrule
@@ -106,13 +118,13 @@ Quá trình kiểm thử sử dụng bộ 25 ca kiểm thử chức năng và t�
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Hệ điều hành \& Docker} & \texttt{[Điền cấu hình thực tế, ví dụ: Windows 11 / Ubuntu 22.04, Docker Desktop / Docker Compose v2]} \\
+    \textbf{Hệ điều hành \& Docker} & Docker trên Windows WSL2 (\path{Linux-6.6.87.2-microsoft-standard-WSL2-x86_64}, \texttt{glibc 2.36}), \texttt{Python 3.12.10} \\
     \addlinespace[5pt]
-    \textbf{Phần cứng (CPU / RAM)} & \texttt{[Điền cấu hình CPU, số nhân và dung lượng RAM máy đo]} \\
+    \textbf{Phần cứng (CPU / RAM)} & 8 CPU logic, RAM $\approx 7{,}62\text{ GiB}$ (\texttt{8.183.316.480 byte}) \\
     \addlinespace[5pt]
-    \textbf{Cơ sở dữ liệu \& Broker} & PostgreSQL 16 + TimescaleDB (1 node), Apache Kafka (1 broker, 1 partition/topic cơ bản) \\
+    \textbf{Cơ sở dữ liệu \& Broker} & \texttt{PostgreSQL 16.16} (64-bit, \path{max_connections = 100}, hỗ trợ mở rộng \texttt{TimescaleDB 2.20.3-pg16}), \texttt{Apache Kafka 3.9.1} (KRaft, topic \path{battery.telemetry.v1}, 6 partition, 6 consumer worker) \\
     \addlinespace[5pt]
-    \textbf{Tải kịch bản tham chiếu} & Bộ dữ liệu kiểm thử chức năng và kịch bản phát lại tới 100 xe giả lập, 1 sự kiện/giây/xe (NFR-01) \\
+    \textbf{Tải kịch bản tham chiếu} & 100 xe giả lập, tần suất 1,0~Hz trong 900~giây (15~phút, tổng 90.000 bản tin viễn trắc) theo NFR-01 \\
 \end{longtable}
 }
 
@@ -120,19 +132,26 @@ Quá trình kiểm thử sử dụng bộ 25 ca kiểm thử chức năng và t�
 \subsection{Kết quả kiểm thử theo chức năng}
 \label{subsec:ket-qua-kiem-thu}
 
-Bảng~\ref{tab:ket-qua-kiem-thu} tổng hợp kết quả kiểm chứng trên các nhóm chức năng chính của hai phân hệ, bám sát từng tiêu chí chấp nhận tại Bảng~\ref{tab:fr-ho-so} đến Bảng~\ref{tab:fr-quan-tri} và bộ ca kiểm thử tại Bảng~\ref{tab:tc-doi-xe} và Bảng~\ref{tab:tc-pin}.
+Toàn bộ bộ kiểm thử tự động trong kho mã nguồn đều vượt qua với 0 lỗi:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Kiểm thử CSDL và migration:} Đạt \textbf{41/41 PASS} bộ kiểm tra ràng buộc trên \path{ev_shared} và \path{ev_battery}; migration \path{020_fleet_shared.sql} (\texttt{SHA-256: 5518cf8f...}) đạt trên cả 3 kịch bản gồm cài mới \texttt{PostgreSQL 16.16}, nâng cấp tại chỗ từ bản sao \path{fleet_upgrade_copy} (bảo toàn nguyên vẹn 13 bản ghi \texttt{prediction} và 13 bản ghi \texttt{telemetry}) và môi trường \texttt{TimescaleDB 2.20.3} (bảo toàn \textit{hypertable}).
+    \item \textbf{Kiểm thử Back-end và AI:} Đạt \textbf{27 hàm \texttt{pytest} / 32 ca JUnit PASS} (14 ca tích hợp, 6 ca đơn vị Pin, 7 ca định tuyến Đội xe, 0 lỗi) cùng \textbf{11/11 PASS} bộ kiểm thử đường ống LSTM ngoại tuyến.
+    \item \textbf{Kiểm thử Front-end, E2E và đối soát dữ liệu:} Đóng gói \texttt{npm run build} \textbf{PASS}, \textbf{10/10 PASS} kiểm thử đơn vị nghiệp vụ Front-end (\texttt{node -{}-test tests/domain.test.mjs}); kiểm thử đầu -- cuối trình duyệt bằng Playwright trên Microsoft Edge \textbf{PASS} toàn chuỗi (\path{mobile_overflow: false}); đối soát kho dữ liệu PostgreSQL $\rightarrow$ Parquet $\rightarrow$ DuckDB \textbf{PASS} khớp tuyệt đối; kiểm định tập CSV hoạt động bình thường độc lập đạt \textbf{82.821 dòng} hợp lệ.
+\end{itemize}
+
+Bảng~\ref{tab:ket-qua-kiem-thu} tổng hợp kết quả kiểm chứng chi tiết theo từng nhóm ca kiểm thử, phân định minh bạch các hạng mục đã đạt trọn vẹn ở GĐ1 và các phần mở rộng hoàn thiện tiếp ở GĐ2/ĐATN.
 
 {\setlength{\tabcolsep}{4pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{2.5cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
     \caption{Tổng hợp kết quả kiểm thử chức năng và tích hợp theo nhóm ca kiểm thử}
     \label{tab:ket-qua-kiem-thu} \\
     \toprule
-    \textbf{Nhóm kiểm thử} & \textbf{Mã TC} & \textbf{Yêu cầu ánh xạ} & \textbf{Phạm vi kiểm chứng chính} & \textbf{Trạng thái} \\
+    \textbf{Nhóm kiểm thử} & \textbf{Mã TC} & \textbf{Yêu cầu ánh xạ} & \textbf{Phạm vi kiểm chứng thực tế} & \textbf{Trạng thái} \\
     \midrule
     \endfirsthead
     \caption[]{Tổng hợp kết quả kiểm thử chức năng và tích hợp (tiếp theo)} \\
     \toprule
-    \textbf{Nhóm kiểm thử} & \textbf{Mã TC} & \textbf{Yêu cầu ánh xạ} & \textbf{Phạm vi kiểm chứng chính} & \textbf{Trạng thái} \\
+    \textbf{Nhóm kiểm thử} & \textbf{Mã TC} & \textbf{Yêu cầu ánh xạ} & \textbf{Phạm vi kiểm chứng thực tế} & \textbf{Trạng thái} \\
     \midrule
     \endhead
     \midrule
@@ -140,21 +159,21 @@ Bảng~\ref{tab:ket-qua-kiem-thu} tổng hợp kết quả kiểm chứng trên 
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Hồ sơ tài sản, nhiệm vụ \& ca} & \texttt{TC-F01}--\texttt{TC-F03} & FR-01 đến FR-04, BR-01, BR-08, BR-09 & Chống trùng mã, chống chồng lấn ca, kiểm soát phạm vi tài xế. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Hồ sơ tài sản, nhiệm vụ \& ca} & \texttt{TC-F01}--\texttt{TC-F03} & FR-01 đến FR-04, BR-01, BR-08, BR-09 & Đã kiểm chứng ràng buộc GiST chống chồng lấn ca/phân công/gắn pin ở \path{020_fleet_shared.sql} và phân quyền API; các màn hình quản lý ca/chuyến đầy đủ dùng dữ liệu mẫu phía trình duyệt. & Đạt mức CSDL \& lõi; UI hoàn thiện GĐ2 \\
     \addlinespace[5pt]
-    \textbf{Dự báo năng lượng \& điều phối} & \texttt{TC-F04}--\texttt{TC-F06} & FR-05 đến FR-08, BR-03 đến BR-05, NFR-06 & Lọc xe dữ liệu cũ/thiếu, tính dừng sạc, kiểm tra lại lúc xác nhận đồng thời. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Dự báo năng lượng \& điều phối} & \texttt{TC-F04}--\texttt{TC-F06} & FR-05 đến FR-08, BR-03 đến BR-05, NFR-06 & Đã kiểm chứng định tuyến/năng lượng/dừng sạc đơn xe trên provider \texttt{mock} (\texttt{ROUTING\_MOCK PASS}, \texttt{SHARED\_DB PASS}, chặn \texttt{SCHEDULE\_CONFLICT}); \texttt{MockTransport} Google đạt, chưa gọi Google Live API và chưa chạy OR-Tools đa xe. & Đạt mức lõi GĐ1 \\
     \addlinespace[5pt]
-    \textbf{Cảnh báo Outbox \& phản ánh} & \texttt{TC-F07}--\texttt{TC-F08} & FR-12, FR-13, BR-06, NFR-03 & Chống trùng \texttt{delivery\_id}, ghi xung đột, hiển thị xác nhận cho Quản lý và Tài xế. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Cảnh báo Outbox \& phản ánh} & \texttt{TC-F07}--\texttt{TC-F08} & FR-12, FR-13, BR-06, NFR-03 & Đã kiểm chứng tiếp nhận Outbox qua \path{mock-fleet} trả \texttt{200 ACK}, chống trùng \path{delivery_id} và dừng ở \texttt{REJECTED} khi \texttt{409 Conflict}; luồng phản ánh đầy đủ phía Đội xe hoàn thiện tiếp ở GĐ2. & Đạt mức lõi GĐ1 \\
     \addlinespace[5pt]
-    \textbf{Bảo trì, bàn giao \& phân quyền} & \texttt{TC-F09}--\texttt{TC-F12} & FR-14 đến FR-20, BR-07 đến BR-10, NFR-04 đến NFR-06 & Duy nhất 1 phiếu mở/nguồn, trình tự bàn giao 3 mốc, tháo/lắp pin, thu hồi quyền. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Bảo trì, bàn giao \& phân quyền} & \texttt{TC-F09}--\texttt{TC-F12} & FR-14 đến FR-20, BR-07 đến BR-10, NFR-04 đến NFR-06 & Đã kiểm chứng ràng buộc CSDL duy nhất 1 phiếu mở, tháo/lắp pin và phân quyền API (\texttt{Argon2id}, cookie \texttt{HttpOnly}, CSRF, \texttt{HTTP Bearer}); màn hình bảo trì và bàn giao 3 mốc hoàn thiện nối API CSDL ở GĐ2. & Đạt mức CSDL \& lõi; UI hoàn thiện GĐ2 \\
     \addlinespace[5pt]
-    \textbf{Quản trị dữ liệu \& phát lại pin} & \texttt{TC-P01}--\texttt{TC-P04} & FR-21 đến FR-23, BR-11 & Kiểm định đơn vị/cột, chặn công bố lỗi, khóa cấu hình phiên, xử lý hết tồn đọng. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Quản trị dữ liệu \& phát lại pin} & \texttt{TC-P01}--\texttt{TC-P04} & FR-21 đến FR-23, BR-11 & Kiểm chứng tự động qua \texttt{pytest}, Playwright E2E và đối soát DuckDB: kiểm định đơn vị/cột (82.821 dòng hợp lệ), chặn công bố lỗi, khóa cấu hình phiên, xử lý hết tồn đọng. & Đạt (GĐ1) \\
     \addlinespace[5pt]
-    \textbf{Luồng đo, IFD, Outbox \& tái lập} & \texttt{TC-P05}--\texttt{TC-P13} & FR-09 đến FR-12, NFR-02 đến NFR-05, NFR-08 & Cách ly bản tin lỗi, khử trùng, xử lý đến muộn, cờ dữ liệu cũ, phục hồi Outbox, tái lập seed. & \texttt{[Đạt / Đang hoàn thiện GĐ2]} \\
+    \textbf{Luồng đo, IFD, Outbox \& tái lập} & \texttt{TC-P05}--\texttt{TC-P13} & FR-09 đến FR-12, NFR-02 đến NFR-05, NFR-08 & Kiểm chứng tự động qua \texttt{pytest}, Playwright E2E, cổng chấp nhận IFD v1 (4/4 PASS, gồm thử lại Outbox 5 lần $\rightarrow$ \texttt{DEAD\_LETTER}), cách ly mẫu lỗi, khử trùng, cờ dữ liệu cũ và tái lập SHA-256. & Đạt (GĐ1) \\
 \end{longtable}
 }
 
 \section{Kết chương}
 \label{sec:ket-chuong-6}
 
-Chương~\ref{chap:hien-thuc-kiem-thu} đã trình bày cấu trúc mã nguồn hợp nhất, môi trường triển khai Docker Compose cố định phiên bản và cách hiện thực các cơ chế kỹ thuật trọng yếu của hai phân hệ cùng ba nhánh AI, đồng thời hệ thống hóa môi trường và bảng kiểm thử đối chiếu trực tiếp 25 ca kiểm thử với toàn bộ yêu cầu chức năng và phi chức năng. Các kết quả đo đạc định lượng về giao diện, luồng dữ liệu và đối sánh mô hình AI được phân tích tiếp tại Chương~\ref{chap:danh-gia-he-thong}.
+Chương~\ref{chap:hien-thuc-kiem-thu} đã trình bày chi tiết cấu trúc mã nguồn thực tế của hệ thống EV-BFM, môi trường triển khai Docker Compose cố định phiên bản, giao diện điều phối vận hành thực tế cùng kết quả kiểm thử tự động đa tầng từ CSDL, Back-end, AI, Front-end E2E đến kho đối soát DuckDB. Các kết quả đo đạc định lượng về giao diện, tải luồng thời gian thực và đối sánh mô hình AI được phân tích sâu tại Chương~\ref{chap:danh-gia-he-thong}.

@@ -1,21 +1,32 @@
 \chapter{Hướng dẫn khởi chạy môi trường hệ thống EV-BFM (Docker Compose)}
 \label{app:huong-dan-khoi-chay}
 
-Phụ lục này tóm tắt các bước cấu hình và khởi chạy nhanh toàn bộ hệ thống EV-BFM trên một máy chủ thử nghiệm bằng Docker Compose nhằm phục vụ kiểm chứng và tái lập kết quả (NFR-08).
+Phụ lục này tóm tắt các bước cấu hình và khởi chạy nhanh toàn bộ hệ thống EV-BFM từ kho mã nguồn trên một máy chủ thử nghiệm bằng Docker Compose nhằm phục vụ kiểm chứng và tái lập kết quả (NFR-08).
 
+{\emergencystretch=2.5em
 \begin{enumerate}[leftmargin=*, label=\alph*.]
-    \item \textbf{Yêu cầu tiên quyết:} Docker Engine $\geq 24.0$, Docker Compose v2, dung lượng RAM tối thiểu 8~GB.
-    \item \textbf{Các bước khởi chạy:}
+    \item \textbf{Yêu cầu tiên quyết:} Docker Engine $\geq 24.0$, Docker Compose v2, dung lượng RAM tối thiểu 8~GB, Git và PowerShell / Shell dòng lệnh.
+    \item \textbf{Lấy mã nguồn và cấu hình biến môi trường:}
     \begin{itemize}[leftmargin=*]
-        \item Sao chép tệp cấu hình mẫu \texttt{.env.example} thành \texttt{.env} và thiết lập các biến môi trường kết nối PostgreSQL/TimescaleDB, Apache Kafka cùng khóa xác thực dịch vụ nội bộ \path{X_SERVICE_TOKEN}.
-        \item Khởi chạy đồng bộ toàn bộ dịch vụ bằng lệnh:
-        \begin{center}
-            \texttt{docker compose -f infra/docker-compose.yml up -d -{}-build}
-        \end{center}
-        \item Chạy kịch bản khởi tạo lược đồ cơ sở dữ liệu (\texttt{alembic upgrade head}) và nạp dữ liệu danh mục ban đầu gồm 4 tài khoản mẫu theo bốn vai trò RBAC, danh mục xe/pin mẫu và tập điểm sạc giả lập cố định.
-        \item Truy cập giao diện web tại \url{http://localhost:5173} và tài liệu Swagger/OpenAPI của hai dịch vụ nghiệp vụ tại đường dẫn \path{/docs}.
+        \item Sao chép kho mã nguồn từ địa chỉ \url{https://github.com/ToomorrowJourney/EV-FLEET-MANAGEMENT.git} và chuyển vào thư mục gốc dự án.
+        \item Sao chép tệp mẫu \path{.env.example} thành \path{.env}. Các biến môi trường trọng tâm gồm: \path{FLEET_ROUTING_PROVIDER=mock|google} (mặc định \texttt{mock} dùng dữ liệu định tuyến giả lập nội bộ; chọn \texttt{google} khi cấu hình khóa \path{GOOGLE_MAPS_SERVER_API_KEY}), \path{EV_TIMESCALE=true|false} (chọn \texttt{true} kèm ảnh \texttt{timescale/timescaledb:2.20.3-pg16} khi bật mở rộng TimescaleDB), cùng thông tin kết nối CSDL và token xác thực dịch vụ nội bộ (\path{EV_FLEET_TOKEN}, \path{EV_FLEET_BATTERY_READ_TOKEN}).
     \end{itemize}
-\end{enumerate}
+    \item \textbf{Khởi chạy dịch vụ và nạp dữ liệu mẫu:}
+    \begin{itemize}[leftmargin=*]
+        \item Khởi chạy đồng bộ toàn bộ ngăn xếp (\texttt{db}, \texttt{kafka}, \texttt{migrate}, \texttt{topics}, \texttt{api}, \texttt{jobs}, \texttt{replay}, \texttt{consumer}, \texttt{outbox}) bằng lệnh:
+        \begin{center}
+            \texttt{docker compose up -d -{}-build}
+        \end{center}
+        (Bổ sung tùy chọn \texttt{-{}-profile mock} khi cần khởi chạy thêm bộ nhận biên nhận cảnh báo \path{mock-fleet}.)
+        \item Sau khi dịch vụ \texttt{migrate} và \texttt{topics} hoàn tất tự động, tạo tài khoản quản trị pin và nạp dữ liệu mẫu bằng lệnh \texttt{docker compose exec api python -m ev\_battery db bootstrap-admin} và \texttt{seed-demo} theo hướng dẫn tại \path{README.md}.
+    \end{itemize}
+    \item \textbf{Cổng dịch vụ và điểm kiểm tra:}
+    \begin{itemize}[leftmargin=*]
+        \item Giao diện web SPA và API hợp nhất phục vụ cùng nguồn tại \url{http://localhost:58400}; tài liệu OpenAPI/Swagger tại \url{http://localhost:58400/docs}; điểm kiểm tra sẵn sàng (\textit{readiness}) tại \url{http://localhost:58400/health/ready}.
+        \item Cơ sở dữ liệu PostgreSQL 16.16 mở tại cổng nội bộ \texttt{58446} (\texttt{127.0.0.1:58446}); broker Apache Kafka 3.9.1 (KRaft) mở tại cổng \texttt{59492} (\texttt{127.0.0.1:59492}).
+    \end{itemize}
+\end{enumerate}\par
+}
 
 \chapter{Ma trận truy vết nhanh Yêu cầu -- Ca sử dụng -- Ca kiểm thử}
 \label{app:ma-tran-truy-vet}
@@ -110,7 +121,7 @@ Phụ lục này cung cấp đặc tả chi tiết toàn bộ 37 kiểu thực t
     \addlinespace[4pt]
     \textbf{NHẬT KÝ GPS XE} ({\footnotesize\texttt{vehicle\_gps\_log}}) & \texttt{vehicle\_id} (PK, FK $\rightarrow$ \texttt{vehicle}), \texttt{event\_time} (PK, NOT NULL), \texttt{event\_id} (PK), \texttt{latitude}, \texttt{longitude}, \texttt{speed\_kmh}, \texttt{received\_at}. & Tổ chức dạng TimescaleDB \textit{hypertable} phân mảnh theo \texttt{event\_time}; trạng thái mới nhất xác định theo \texttt{event\_time} (BR-11). \\
     \addlinespace[4pt]
-    \textbf{CẢNH BÁO PIN ĐỘI XE} ({\footnotesize\texttt{fleet\_battery\_alert}}) & \texttt{fleet\_alert\_id} (PK), \texttt{delivery\_id} (Unique, NOT NULL), \texttt{payload\_hash} (NOT NULL), \texttt{source\_alert\_id}, \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{trip\_id} (FK $\rightarrow$ \texttt{trip}, nullable), \texttt{trip\_status\_snapshot}, \texttt{severity}, \texttt{ack\_read\_by}, \texttt{ack\_read\_at}, \texttt{decision\_code}, \texttt{decided\_by}, \texttt{decided\_at}. & \texttt{UNIQUE(delivery\_id)} chống ghi trùng Outbox (NFR-03); lưu tách biệt xác nhận tiếp nhận, xác nhận đã đọc và hướng xử lý (BR-06). \\
+    \textbf{CẢNH BÁO PIN ĐỘI XE} ({\footnotesize\texttt{fleet\_battery\_alert}}) & \texttt{fleet\_alert\_id} (PK), \texttt{delivery\_id} (Unique, NOT NULL), \texttt{payload\_hash} (NOT NULL), \texttt{source\_alert\_id}, \texttt{prediction\_id}, \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{battery\_id}, \texttt{profile\_id}, \texttt{run\_id}, \texttt{trip\_id} (FK $\rightarrow$ \texttt{trip}, nullable), \texttt{trip\_status\_snapshot}, \texttt{severity}, \texttt{ack\_read\_by}, \texttt{ack\_read\_at}, \texttt{decision\_code}, \texttt{decided\_by}, \texttt{decided\_at}. & \texttt{UNIQUE(delivery\_id)} chống ghi trùng Outbox (NFR-03); lưu tách biệt xác nhận tiếp nhận, xác nhận đã đọc và hướng xử lý (BR-06). \\
     \addlinespace[4pt]
     \textbf{PHẢN ÁNH SỰ CỐ} ({\footnotesize\texttt{driver\_incident}}) & \texttt{incident\_id} (PK), \texttt{driver\_id} (FK $\rightarrow$ \texttt{driver\_profile}), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{trip\_id} (FK $\rightarrow$ \texttt{trip}, nullable), \texttt{description} (NOT NULL), \texttt{reported\_at}, \texttt{decision\_code}, \texttt{decided\_by}, \texttt{decided\_at}. & Tài xế chỉ gửi cho xe thuộc phạm vi phân công; lưu hướng xử lý của Quản lý để hiển thị phản hồi cho Tài xế (FR-13, BR-06, BR-08). \\
     \addlinespace[4pt]
@@ -178,3 +189,46 @@ Phụ lục này cung cấp đặc tả chi tiết toàn bộ 37 kiểu thực t
     \textbf{NHẬT KÝ KIỂM TOÁN} ({\footnotesize\texttt{audit\_log}}) & \texttt{audit\_id} (PK), \texttt{actor\_id} (NOT NULL), \texttt{action\_type}, \texttt{resource\_type}, \texttt{resource\_id}, \texttt{change\_summary\_json}, \texttt{created\_at}. & Ghi vết bất biến theo mô hình đa hình mọi thao tác cấu hình nguồn, công bố dữ liệu, đổi mô hình và chạy phiên phát lại (NFR-05). \\
 \end{longtable}
 }
+
+\chapter{Minh họa giao diện người dùng và hợp đồng dịch vụ thực tế}
+\label{app:minh-hoa-giao-dien}
+
+Phụ lục này tổng hợp bốn ảnh chụp trực tiếp (độ phân giải desktop $1440 \times 900$, tỷ lệ phóng đại $2\times$) từ bản triển khai tích hợp hệ thống \textbf{EV-BFM} GĐ1 chạy cục bộ qua Docker Compose tại \url{http://localhost:58400} cùng bộ nhận biên nhận cảnh báo \path{mock-fleet} và dữ liệu phát lại sống từ tệp kiểm thử \path{demo_cell.csv}. Các màn hình dưới đây minh họa xuyên suốt luồng nghiệp vụ điều phối đội xe, suy luận IFD thời gian thực, chuyển giao cảnh báo qua mẫu Outbox và tài liệu hợp đồng dịch vụ OpenAPI hợp nhất trên FastAPI.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=2pt}
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth, height=0.50\textheight, keepaspectratio]{Images/app_ui_dispatch.png}}}
+    \caption[Giao diện Điều phối chuyến và kiểm tra khả thi năng lượng -- pin trên EV-BFM]{Màn hình \textit{Điều phối chuyến} (\texttt{/\#/dispatch}) ở vai trò Quản lý sau khi chạy \textit{Xem tuyến} kịch bản ghé điểm sạc gần (Kho $\rightarrow$ Điểm sạc mô phỏng gần 30~kW $\rightarrow$ Điểm giao) cho \texttt{DEMO-EV-001}, hiển thị rõ quãng đường từng chặng, lượng sạc bổ sung và khối đánh giá pin \texttt{FRESH} / \texttt{NORMAL}}
+    \label{fig:app-ui-dispatch}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=5pt, belowskip=6pt}
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.90\textwidth, height=0.41\textheight, keepaspectratio]{Images/app_ui_battery_replay.png}}}
+    \caption[Giao diện Phân tích pin -- Kết quả IFD và đồ thị viễn trắc từ phiên phát lại]{Màn hình \textit{Phân tích pin -- Kết quả IFD} hiển thị đồ thị xu hướng điện áp/nhiệt độ tế bào pin và bảng kết quả suy luận trực tuyến từ phiên phát lại tệp \texttt{demo\_cell.csv} đã công bố (\texttt{PUBLISHED}) trên cặp \texttt{DEMO-EV-001} / \texttt{DEMO-BAT-001}}
+    \label{fig:app-ui-battery-replay}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=5pt, belowskip=2pt}
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.92\textwidth, height=0.38\textheight, keepaspectratio]{Images/app_ui_battery_alerts.png}}}
+    \caption[Giao diện Cảnh báo pin và chi tiết chuyển giao Outbox kèm biên nhận MOCK]{Màn hình \textit{Cảnh báo} trong \textit{Phân tích pin} (bật \textit{Gồm dữ liệu phát lại}) cùng hộp thoại \textit{Chi tiết đợt cảnh báo} minh họa bằng chứng suy luận IFD, trạng thái chuyển giao Outbox và biên nhận \texttt{ACKNOWLEDGED} (\texttt{mock-...}) từ bộ nhận \texttt{MOCK} (mã phản hồi \texttt{201} từ \texttt{mock-fleet} thuộc nhóm \texttt{2xx ACK})}
+    \label{fig:app-ui-battery-alerts}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=4pt}
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.96\textwidth, height=0.68\textheight, keepaspectratio]{Images/app_api_swagger.png}}}
+    \caption[Tài liệu OpenAPI / Swagger UI của kiến trúc Back-end FastAPI hợp nhất]{Tài liệu hợp đồng dịch vụ OpenAPI / Swagger UI tại \texttt{/docs} minh họa kiến trúc Back-end FastAPI hợp nhất gồm các nhóm endpoint phân tích pin (\texttt{/api/v1/telemetry}, \texttt{/predictions}, \texttt{/alerts}, \texttt{/internal/battery-assessments}) và toàn bộ 10 thao tác của nhóm \textit{Điều phối đội xe} (\texttt{/api/v1/fleet/*})}
+    \label{fig:app-api-swagger}
+\end{figure}
+
+Bốn hình minh họa từ Hình~\ref{fig:app-ui-dispatch} đến Hình~\ref{fig:app-api-swagger} xác nhận tính liên thông thực tế giữa hai phân hệ Đội xe và Pin trên cùng cơ sở dữ liệu PostgreSQL, hàng đợi Apache Kafka và cổng ứng dụng hợp nhất tại \url{http://localhost:58400}.

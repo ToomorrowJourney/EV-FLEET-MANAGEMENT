@@ -792,6 +792,8 @@ Hệ thống EV-BFM được tổ chức theo kiến trúc phân lớp hướng 
     \label{fig:arch-5-9}
 \end{sidewaysfigure}
 
+\noindent\textit{Ghi chú ánh xạ sang bản hiện thực GĐ1:} Hình~\ref{fig:arch-5-9} biểu diễn kiến trúc mục tiêu phân tách miền nghiệp vụ; ở bản hiện thực GĐ1, hệ thống được đóng gói gọn trong một ứng dụng FastAPI cùng nguồn kèm các worker độc lập, sử dụng xác thực cookie \texttt{HttpOnly} kết hợp \path{X-CSRF-Token}, \texttt{HTTP Bearer} liên dịch vụ và ba lược đồ \path{ev_shared}, \path{ev_battery}, \path{ev_fleet} như trình bày chi tiết tại Mục~\ref{subsec:to-chuc-ma-nguon}.
+
 Kiến trúc gồm năm tầng chức năng phối hợp chặt chẽ nhằm thỏa mãn đồng thời yêu cầu thời gian thực (NFR-01, NFR-02), tính toàn vẹn sự kiện (NFR-03), kiểm soát truy cập (NFR-04) và khả năng truy vết (NFR-05):
 
 {\emergencystretch=1.5em
@@ -806,7 +808,7 @@ Kiến trúc gồm năm tầng chức năng phối hợp chặt chẽ nhằm th�
     \item \textbf{Tầng xử lý luồng và suy luận AI (\textit{Streaming \& AI Layer}):}
     \begin{itemize}[leftmargin=*]
         \item \textbf{Bộ phát lại kịch bản (\textit{Fleet \& Route Replay}):} Đọc bộ dữ liệu đã công bố và đẩy đồng thời luồng GPS (\path{fleet.gps.events}) và viễn trắc pin (\path{battery.telemetry.events}) vào \textbf{Apache Kafka} theo tốc độ phát cấu hình.
-        \item \textbf{Nhánh suy luận pin (\textit{Battery Ingestion \& IFD Worker}):} Tiêu thụ bản tin từ Kafka, kiểm định theo hồ sơ đo, chống trùng theo \path{(run_id, event_id)}, cách ly mẫu lỗi (\path{quarantine_record}), chạy mô hình tổ hợp \textbf{IFD} (\texttt{scikit-learn}) trên từng mẫu điện áp -- nhiệt độ hợp lệ và áp dụng chính sách cảnh báo để ghi giao dịch vào \path{delivery_outbox}. Một \texttt{Outbox Relay Worker} độc lập chịu trách nhiệm đẩy sang \texttt{POST} \path{/api/v1/fleet/battery-events} và thử lại có giữ nguyên \path{delivery_id} cho tới khi \texttt{Fleet Service} xác nhận đã lưu bền vững (BR-06, NFR-03).
+        \item \textbf{Nhánh suy luận pin (\textit{Battery Ingestion \& IFD Worker}):} Tiêu thụ bản tin từ Kafka, kiểm định theo hồ sơ đo, chống trùng theo \texttt{(run\_id, event\_id)}, cách ly mẫu lỗi (\path{quarantine_record}), chạy mô hình tổ hợp \textbf{IFD} (\texttt{scikit-learn}) trên từng mẫu điện áp -- nhiệt độ hợp lệ và áp dụng chính sách cảnh báo để ghi giao dịch vào \path{delivery_outbox}. Một \texttt{Outbox Relay Worker} độc lập chịu trách nhiệm đẩy sang \texttt{POST} \path{/api/v1/fleet/battery-events} và thử lại có giữ nguyên \path{delivery_id} cho tới khi \texttt{Fleet Service} xác nhận đã lưu bền vững (BR-06, NFR-03).
         \item \textbf{Nhánh dự báo năng lượng và điều phối (\textit{Energy \& Dispatch Engine}):} Thực thi dự báo năng lượng trước chuyến (suất tiêu thụ hiệu chỉnh và hồi quy đa biến/Ridge) và gợi ý phân công kèm điểm dừng sạc giả lập theo cả hai phương án đối sánh (\textit{Rule-based + Greedy} và \textit{Google OR-Tools}).
     \end{itemize}
     \item \textbf{Tầng lưu trữ bền vững (\textit{Data Layer} -- PostgreSQL + TimescaleDB):} Lưu trữ toàn bộ dữ liệu quan hệ ACID của hai phân hệ trong cùng máy chủ CSDL (tách schema logic \path{fleet_schema}, \path{battery_schema} và \path{auth_schema}) nhằm bảo đảm ràng buộc khóa tham chiếu chung (\path{vehicle_id}, \path{battery_id}, \path{profile_id}, \path{run_id}), trong khi các bảng chuỗi thời gian mật độ cao (\path{telemetry}, \path{vehicle_gps_log}) được tổ chức dưới dạng \textbf{TimescaleDB hypertable} phân mảnh theo thời gian đo.
@@ -833,7 +835,7 @@ Kiến trúc gồm năm tầng chức năng phối hợp chặt chẽ nhằm th�
     \endlastfoot
     \textbf{Giao diện Web (SPA)} & React (TypeScript), Leaflet, OSM & Hiển thị bản đồ, điều phối, giám sát pin, bảo trì, quản trị dữ liệu theo 4 vai trò RBAC. & REST JSON (HTTPS) tới Fleet/Battery API; tách hiển thị cờ dữ liệu cũ/thiếu khỏi cảnh báo pin (BR-03, BR-06). \\
     \addlinespace[5pt]
-    \textbf{Xác thực dùng chung} & FastAPI, JWT/Session, RBAC & Đăng nhập, đăng xuất, truy vấn thông tin phiên, kiểm tra vai trò và danh tính dịch vụ nội bộ. & Dùng chung \path{/api/v1/auth/*} và bộ định danh \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{profile\_id}, \texttt{run\_id} (NFR-04). \\
+    \textbf{Xác thực dùng chung} & FastAPI, Argon2id, Cookie \texttt{HttpOnly}, HTTP Bearer & Đăng nhập/đăng xuất với mật khẩu băm \texttt{Argon2id}, quản lý phiên máy chủ (\texttt{app\_session}) qua cookie \texttt{HttpOnly}, bảo vệ CSRF (\texttt{X-CSRF-Token}), kiểm tra \texttt{Origin}, chống dò mật khẩu (\texttt{login\_throttle}) và xác thực dịch vụ nội bộ (\texttt{service\_identity}). & Dùng chung \path{/api/v1/auth/*}, xác thực liên dịch vụ bằng \texttt{HTTP Bearer} có phân quyền phạm vi và đồng bộ \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{profile\_id}, \texttt{run\_id} (NFR-04). \\
     \addlinespace[5pt]
     \textbf{Dịch vụ Đội xe \& AI điều phối} & FastAPI, \texttt{scikit-learn}, OR-Tools & Quản lý tài sản, ca, chuyến, dự báo năng lượng, gợi ý phân công, tiếp nhận cảnh báo, bảo trì và bàn giao. & Gọi \texttt{GET} \path{/api/v1/internal/battery-assessments} trước khi gợi ý/xác nhận; mở \texttt{POST} \path{/api/v1/fleet/battery-events} nhận cảnh báo. \\
     \addlinespace[5pt]
@@ -877,21 +879,21 @@ Cấu trúc điều hướng (\textit{sitemap}) của ứng dụng web được 
     \endlastfoot
     \textbf{Xác thực \& Tài khoản cá nhân} (\path{/login}, \path{/profile}) & Toàn quyền & Toàn quyền & Toàn quyền & Toàn quyền \\
     \addlinespace[5pt]
-    \textbf{Bảng điều khiển \& Bản đồ đội xe} (\path{/dashboard}, \path{/map}) & Xem tổng quan & Xem toàn đội & Chỉ xe/chuyến được giao & Chỉ xe theo phiếu được giao \\
+    \textbf{Bảng điều khiển \& Bản đồ đội xe} (\path{/dashboard}, \path{/map}) & Không & Xem toàn đội & Chỉ xe/chuyến được giao & Chỉ xe theo phiếu được giao \\
     \addlinespace[5pt]
-    \textbf{Hồ sơ xe, pin \& liên kết xe -- pin} (\path{/vehicles}, \path{/batteries}) & Xem & Toàn quyền CRUD & Xem xe được giao & Xem \& ghi thao tác pin qua phiếu \\
+    \textbf{Hồ sơ xe, pin \& liên kết xe -- pin} (\path{/vehicles}, \path{/batteries}) & Không & Toàn quyền CRUD & Xem xe được giao & Xem \& ghi thao tác pin qua phiếu \\
     \addlinespace[5pt]
     \textbf{Nhiệm vụ, ca \& điều phối AI} (\path{/missions}, \path{/shifts}, \path{/dispatch}) & Không & Toàn quyền & Xem ca/chuyến \& cập nhật tiến độ & Không \\
     \addlinespace[5pt]
-    \textbf{Cảnh báo pin \& Phản ánh sự cố} (\path{/alerts}, \path{/incidents}) & Xem truy vết & Xem, xác nhận đọc, chọn hướng xử lý & Gửi phản ánh \& xem xác nhận xử lý & Xem bằng chứng theo phiếu \\
+    \textbf{Cảnh báo pin \& Phản ánh sự cố} (\path{/alerts}, \path{/incidents}) & Không & Xem, xác nhận đọc, chọn hướng xử lý & Gửi phản ánh \& xem xác nhận xử lý & Xem bằng chứng theo phiếu \\
     \addlinespace[5pt]
     \textbf{Phiếu bảo trì \& Bàn giao 2 chiều} (\path{/maintenance}) & Không & Mở/giao phiếu, duyệt đóng & Xác nhận giao xe \& nhận lại xe & Tiếp nhận, ghi kết quả, đề nghị trả xe \\
     \addlinespace[5pt]
-    \textbf{Báo cáo vận hành \& bảo trì} (\path{/reports}) & Xem & Xem \& đối chiếu nguồn & Không & Không \\
+    \textbf{Báo cáo vận hành \& bảo trì} (\path{/reports}) & Không & Xem \& đối chiếu nguồn & Không & Không \\
     \addlinespace[5pt]
     \textbf{Quản trị người dùng \& Phân quyền} (\path{/admin/users}, \path{/admin/roles}) & Toàn quyền & Không & Không & Không \\
     \addlinespace[5pt]
-    \textbf{Quản trị dữ liệu, phát lại \& mô hình pin} (\path{/admin/battery/*}) & Toàn quyền & Không & Không & Không \\
+    \textbf{Quản trị dữ liệu, phát lại, mô hình \& truy vết pin} (\path{/admin/battery/*}) & Toàn quyền & Không & Không & Không \\
 \end{longtable}
 }
 
@@ -917,7 +919,7 @@ Luồng tại Hình~\ref{fig:seq-5-11} hiện thực đồng thời các yêu c�
 \subsubsection{Luồng phát hiện bất thường pin, chuyển giao Outbox và xử lý cảnh báo}
 \label{subsubsec:seq-canh-bao-pin}
 
-Luồng tại Hình~\ref{fig:seq-5-12} hiện thực trọn vẹn quy trình giám sát thời gian thực và bảo toàn sự kiện (FR-09 đến FR-12, BR-06, BR-11, NFR-01, NFR-03). Mỗi mẫu đo từ \textit{Fleet \& Route Replay} đi qua Kafka vào \texttt{Battery Worker} để kiểm định hồ sơ đo, khử trùng theo \texttt{(run\_id, event\_id)} và suy luận bằng tổ hợp IFD. Nếu thỏa chính sách cảnh báo, \texttt{Battery Worker} lưu đồng thời bản ghi \texttt{alert}, \texttt{alert\_evidence} và yêu cầu chuyển giao trong \texttt{delivery\_outbox} trong cùng một giao dịch CSDL. Tiếp đó, \texttt{Outbox Relay} đẩy sự kiện sang \texttt{POST} \path{/api/v1/fleet/battery-events} với mã \texttt{delivery\_id} cố định và lặp lại khi mất kết nối hoặc chưa nhận phản hồi ACK. Phía \texttt{Fleet Service} kiểm tra chống trùng theo \texttt{delivery\_id}: nếu trùng nội dung thì trả ACK mà không tạo bản ghi mới, nếu khác nội dung thì ghi nhận xung đột; khi lưu mới thành công mới trả ACK và phát thông báo tới \textbf{Quản lý đội xe}. Sau khi Quản lý xác nhận đã đọc và chọn hướng xử lý (theo dõi tiếp, điều chỉnh lịch hoặc mở phiếu bảo trì), hệ thống lưu tách biệt từng trạng thái và hiển thị thông tin xác nhận hướng xử lý cho cả \textbf{Quản lý đội xe} và \textbf{Tài xế} phụ trách theo đúng BR-06.
+Luồng tại Hình~\ref{fig:seq-5-12} hiện thực trọn vẹn quy trình giám sát thời gian thực và bảo toàn sự kiện (FR-09 đến FR-12, BR-06, BR-11, NFR-01, NFR-03). Mỗi mẫu đo từ \textit{Fleet \& Route Replay} đi qua Kafka vào \texttt{Battery Worker} để kiểm định hồ sơ đo, khử trùng theo \texttt{(run\_id, event\_id)} và suy luận bằng tổ hợp IFD. Nếu thỏa chính sách cảnh báo, \texttt{Battery Worker} lưu đồng thời bản ghi \texttt{alert}, \texttt{alert\_evidence} và yêu cầu chuyển giao trong \texttt{delivery\_outbox} trong cùng một giao dịch CSDL. Tiếp đó, \texttt{Outbox Relay} đẩy sự kiện sang \texttt{POST} \path{/api/v1/fleet/battery-events} với mã \texttt{delivery\_id} cố định và lặp lại khi mất kết nối hoặc chưa nhận phản hồi ACK. Phía \texttt{Fleet Service} kiểm tra chống trùng theo \texttt{delivery\_id}: nếu trùng nội dung thì trả \texttt{200 ACK} mà không tạo bản ghi mới; nếu cùng \texttt{delivery\_id} nhưng khác \texttt{payload\_hash} thì ghi nhận xung đột và trả \texttt{409 Conflict}, lúc này tiến trình \texttt{Outbox Relay} dừng thử lại ngay lập tức và chuyển bản ghi sang trạng thái \texttt{REJECTED} để tránh vòng lặp vô hạn; khi lưu mới thành công mới trả \texttt{200 ACK} và phát thông báo tới \textbf{Quản lý đội xe}. Sau khi Quản lý xác nhận đã đọc và chọn hướng xử lý (theo dõi tiếp, điều chỉnh lịch hoặc mở phiếu bảo trì), hệ thống lưu tách biệt từng trạng thái và hiển thị thông tin xác nhận hướng xử lý cho cả \textbf{Quản lý đội xe} và \textbf{Tài xế} phụ trách theo đúng BR-06.
 
 \begin{sidewaysfigure}
     \centering
@@ -1012,35 +1014,13 @@ Từ mô hình ý niệm Hình~\ref{fig:erd-5-14}, lược đồ chuyển đổi
 
 Ở mức ý niệm (Hình~\ref{fig:erd-5-15}), hai kiểu thực thể yếu là \texttt{ĐĂNG KÝ SỰ KIỆN} (định danh phụ thuộc vào \texttt{PHIÊN PHÁT LẠI} qua khóa bộ phận \textit{Mã sự kiện}) và \texttt{LẦN THỬ CHUYỂN GIAO} (định danh phụ thuộc vào \texttt{HỘP THƯ CHUYỂN GIAO} qua khóa bộ phận \textit{Số lần thử}). Mối liên kết nhiều -- nhiều \texttt{BẰNG CHỨNG CẢNH BÁO} giữa \texttt{KẾT QUẢ DỰ ĐOÁN} và \texttt{CẢNH BÁO PIN} được ánh xạ thành bảng liên kết \texttt{alert\_evidence} để bảo đảm truy vết đầy đủ nhiều mẫu đo gây kích hoạt cảnh báo. Kiểu thực thể \texttt{NHẬT KÝ KIỂM TOÁN} (\texttt{audit\_log}) được thiết kế theo mô hình tham chiếu đa hình (\texttt{resource\_type}, \texttt{resource\_id}) nhằm ghi vết đồng bộ mọi thay đổi cấu hình trên toàn phân hệ. Bảng đặc tả chi tiết thuộc tính, ràng buộc và khóa (PK, FK) cho toàn bộ 18 kiểu thực thể/quan hệ đi cặp với Hình~\ref{fig:erd-5-15} được trình bày tại Phụ lục~\ref{app:dac-ta-thuc-the}.
 
-\IfFileExists{Images/erd_5_15_pin.jpg}{%
-    \begin{sidewaysfigure}
-        \centering
-        \captionsetup{aboveskip=6pt, belowskip=0pt}
-        \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_15_pin.jpg}
-        \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
-        \label{fig:erd-5-15}
-    \end{sidewaysfigure}
-}{%
-    \IfFileExists{Images/erd_5_15_pin.png}{%
-        \begin{sidewaysfigure}
-            \centering
-            \captionsetup{aboveskip=6pt, belowskip=0pt}
-            \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_15_pin.png}
-            \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
-            \label{fig:erd-5-15}
-        \end{sidewaysfigure}
-    }{%
-        \begin{figure}[H]
-            \centering
-            \fbox{\parbox[c][3.6cm][c]{0.92\textwidth}{\centering
-                \textbf{[Khung chờ ảnh: {\normalfont\ttfamily Images/erd\_5\_15\_pin.jpg} hoặc {\normalfont\ttfamily .png}]}\\[4pt]
-                \small\color{gray}Chép ảnh lược đồ ERD Phân hệ Pin vào thư mục {\ttfamily Report\_LaTeX/Images/} và biên dịch lại để hiển thị tự động theo khổ ngang toàn trang.
-            }}
-            \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
-            \label{fig:erd-5-15}
-        \end{figure}
-    }%
-}
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_15_pin.jpg}
+    \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
+    \label{fig:erd-5-15}
+\end{sidewaysfigure}
 
 {\setlength{\tabcolsep}{4.5pt}\small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
@@ -1121,7 +1101,9 @@ Từ mô hình ý niệm Hình~\ref{fig:erd-5-14}, lược đồ chuyển đổi
     \endfoot
     \bottomrule
     \endlastfoot
-    \texttt{telemetry}, \texttt{vehicle\_gps\_log} & TimescaleDB \texttt{create\_hypertable} (chu kỳ phân mảnh \texttt{1 day}) kết hợp chỉ mục \texttt{(vehicle\_id, battery\_id, run\_id, measured\_at DESC)}. & Truy vấn mẫu hợp lệ mới nhất theo thời điểm sự kiện, không bị bản tin đến muộn ghi đè (BR-11, NFR-01, NFR-02). \\
+    \texttt{telemetry} & TimescaleDB \texttt{create\_hypertable} (chu kỳ phân mảnh \texttt{1 day}) kết hợp chỉ mục \texttt{(vehicle\_id, battery\_id, run\_id, measured\_at DESC)}. & Truy vấn mẫu đo pin hợp lệ mới nhất theo thời điểm sự kiện, không bị bản tin đến muộn ghi đè (BR-11, NFR-01, NFR-02). \\
+    \addlinespace[5pt]
+    \texttt{vehicle\_gps\_log} & TimescaleDB \texttt{create\_hypertable} (chu kỳ phân mảnh \texttt{1 day}) với khóa chính tổng hợp và chỉ mục \texttt{(vehicle\_id, event\_time, event\_id)}. & Lưu chuỗi tọa độ GPS mật độ cao theo thời gian, truy vấn vị trí mới nhất theo \texttt{event\_time} (BR-11, NFR-01). \\
     \addlinespace[5pt]
     \texttt{event\_registry} & Khóa chính tổng hợp \texttt{(run\_id, event\_id)} kết hợp kiểm tra so khớp \texttt{payload\_hash}. & Chống ghi trùng bản tin logic và phát hiện xung đột nội dung (FR-09, BR-11, NFR-03). \\
     \addlinespace[5pt]
@@ -1134,6 +1116,8 @@ Từ mô hình ý niệm Hình~\ref{fig:erd-5-14}, lược đồ chuyển đổi
     \texttt{shift}, \texttt{trip} & Ràng buộc loại trừ (\texttt{EXCLUDE USING gist}) trên khoảng thời gian \texttt{[start\_time, end\_time)} theo \texttt{vehicle\_id} và \texttt{driver\_id}. & Chặn xung đột lịch ca và phân công chuyến ở mức CSDL khi hai Quản lý xác nhận cùng lúc (BR-01, BR-05, NFR-06). \\
 \end{longtable}
 }
+
+\noindent\textbf{Ranh giới mô hình hóa cấp tế bào pin (CELL) và cấp bộ pin (PACK):} Trong phạm vi hiện thực giai đoạn Đồ án Chuyên ngành, hai phân hệ làm việc trên hai cấp biểu diễn rõ ràng nhưng liên thông theo định danh. Cụ thể, Phân hệ Pin thực hiện đánh giá bất thường ngắn hạn IFD ở cấp \textbf{tế bào pin (CELL)} theo hồ sơ chuẩn \texttt{DEMO-CELL-V1} dựa trên cặp đặc trưng điện áp -- nhiệt độ, trong khi Phân hệ Đội xe theo dõi SoC/SoH và tính toán dự báo năng lượng theo đơn vị kWh ở cấp \textbf{bộ pin (PACK)} thông qua bảng \texttt{ev\_fleet.pack\_snapshot} (cấu hình mẫu $E_{\text{full}} = 34\text{ kWh}$). Sự phân tách này giữ tính nhất quán cho từng bài toán lõi (phát hiện lỗi điện hóa cấp tế bào và lập kế hoạch năng lượng cấp phương tiện); việc ánh xạ vật lý liên thông hai cấp CELL--PACK trên dữ liệu thực tế ngoài hiện trường thuộc lộ trình mở rộng ở Giai đoạn 2 (Đồ án Tốt nghiệp).
 
 \FloatBarrier
 \subsection{Thiết kế mô hình AI}
@@ -1238,7 +1222,7 @@ Giao tiếp giữa tầng trình diễn và hai dịch vụ nghiệp vụ tuân 
     \endlastfoot
     \textbf{Xác thực dùng chung} & \texttt{POST} \path{/api/v1/auth/login}, \texttt{POST} \path{/api/v1/auth/logout}, \texttt{GET} \path{/api/v1/auth/me} & Tất cả vai trò & Cấp/hủy phiên xác thực, trả thông tin tài khoản, vai trò và phạm vi phân công. \\
     \addlinespace[5pt]
-    \textbf{Tài sản \& Liên kết} & \texttt{GET/POST/PUT} \path{/api/v1/vehicles}, \path{/api/v1/batteries}, \texttt{GET} \path{/api/v1/vehicles/{id}/battery-history} & Quản lý (CRUD), Khác (Xem theo phạm vi) & Quản lý hồ sơ xe, pin, tra cứu lịch sử liên kết xe -- pin (FR-01, BR-09). \\
+    \textbf{Tài sản \& Liên kết} & \texttt{GET/POST/PUT} \path{/api/v1/vehicles}, \path{/api/v1/batteries}, \texttt{GET} \path{/api/v1/vehicles/{id}/battery-history} & Quản lý (CRUD), Tài xế \& KTV (Xem theo phạm vi) & Quản lý hồ sơ xe, pin, tra cứu lịch sử liên kết xe -- pin (FR-01, BR-09). \\
     \addlinespace[5pt]
     \textbf{Nhiệm vụ, Ca \& Điều phối} & \texttt{POST} \path{/api/v1/missions}, \path{/api/v1/shifts}, \path{/api/v1/dispatch/recommend}, \path{/api/v1/dispatch/confirm} & Quản lý đội xe & Tạo nhiệm vụ/ca chống trùng (409), gợi ý phân công AI và xác nhận có kiểm tra lại toàn bộ BR-01 đến BR-05 (FR-02 đến FR-08). \\
     \addlinespace[5pt]
@@ -1257,7 +1241,7 @@ Giao tiếp giữa tầng trình diễn và hai dịch vụ nghiệp vụ tuân 
 Hai giao diện tích hợp nội bộ giữa Phân hệ Đội xe và Phân hệ Pin được đặc tả tách biệt tại Bảng~\ref{tab:api-tich-hop} nhằm bảo đảm an toàn xác thực dịch vụ và ngữ nghĩa chống trùng.
 
 {\setlength{\tabcolsep}{4.5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
     \caption{Đặc tả hợp đồng API tích hợp liên phân hệ}
     \label{tab:api-tich-hop} \\
     \toprule
@@ -1274,9 +1258,9 @@ Hai giao diện tích hợp nội bộ giữa Phân hệ Đội xe và Phân h�
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Đọc đánh giá pin nội bộ}\newline \texttt{GET} \path{/api/v1/internal/battery-assessments} & Đội xe $\rightarrow$ Pin.\newline Bắt buộc \path{X-Service-Token} và kiểm tra phạm vi tài nguyên (NFR-04). & Truy vấn: \path{vehicle_id}, \path{battery_id}, \path{run_id}.\newline Phản hồi: \path{data_status} (\texttt{fresh} / \texttt{stale} / \texttt{missing} / \texttt{invalid}), \path{short_term_label}, \path{soc_pct}, \path{measured_at}, \path{long_term_context} (nếu có căn cứ), \path{model_version_id}. & Nếu thiếu xác thực dịch vụ trả \texttt{401/403}; nếu dữ liệu cũ/thiếu trả rõ cờ \texttt{stale} / \texttt{missing} để Đội xe loại hoặc cảnh báo thay vì mặc định bình thường (BR-03, NFR-02). \\
+    \textbf{Đọc đánh giá pin nội bộ}\newline \texttt{GET} \path{/api/v1/internal/battery-assessments} & Đội xe $\rightarrow$ Pin.\newline Bắt buộc \texttt{HTTP Bearer} (\path{service_identity}) có phân quyền phạm vi (NFR-04). & Truy vấn: \path{vehicle_id}, \path{battery_id}, \path{run_id}.\newline Phản hồi: \path{data_status} (\texttt{fresh} / \texttt{stale} / \texttt{missing} / \texttt{invalid}), \path{short_term_label}, \path{soc_pct}, \path{measured_at}, \path{long_term_context} (nếu có căn cứ), \path{model_version_id}. & Nếu thiếu xác thực dịch vụ trả \texttt{401/403}; nếu dữ liệu cũ/thiếu trả rõ cờ \texttt{stale} / \texttt{missing} để Đội xe loại hoặc cảnh báo thay vì mặc định bình thường (BR-03, NFR-02). \\
     \addlinespace[6pt]
-    \textbf{Đẩy cảnh báo qua Outbox}\newline \texttt{POST} \path{/api/v1/fleet/battery-events} & Pin (\texttt{Outbox Relay}) $\rightarrow$ Đội xe.\newline Bắt buộc \path{X-Service-Token} và mã chữ ký nội dung. & Payload: \path{delivery_id}, \path{alert_id}, \path{prediction_id}, \path{vehicle_id}, \path{battery_id}, \path{profile_id}, \path{run_id}, \path{severity}, \path{evidence_summary}, \path{occurred_at}. & Đội xe chỉ trả \texttt{200 ACK} \textbf{sau khi commit thành công} vào \path{fleet_battery_alert}. Nhận lại cùng \path{delivery_id} và cùng \path{payload_hash} thì trả \texttt{200} lũy đẳng; khác \path{payload_hash} trả \texttt{409} và ghi nhận xung đột (BR-06, NFR-03). \\
+    \textbf{Đẩy cảnh báo qua Outbox}\newline \texttt{POST} \path{/api/v1/fleet/battery-events} & Pin (\texttt{Outbox Relay}) $\rightarrow$ Đội xe.\newline Bắt buộc \texttt{HTTP Bearer} (\path{service_identity}) và mã băm kiểm tra nội dung. & Payload: \path{delivery_id}, \path{alert_id}, \path{prediction_id}, \path{vehicle_id}, \path{battery_id}, \path{profile_id}, \path{run_id}, \path{severity}, \path{evidence_summary}, \path{occurred_at}. & Đội xe chỉ trả \texttt{200 ACK} \textbf{sau khi commit thành công} vào \path{fleet_battery_alert}. Nhận lại cùng \path{delivery_id} và cùng \path{payload_hash} thì trả \texttt{200} lũy đẳng; khác \path{payload_hash} trả \texttt{409} và ghi nhận xung đột (BR-06, NFR-03). \\
 \end{longtable}
 }
 
@@ -1323,33 +1307,7 @@ Giao diện web được xây dựng theo định hướng vận hành công ngh
 \end{longtable}
 }
 
-\IfFileExists{Images/ui_5_17_dashboard.jpg}{%
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=0.95\textwidth, height=0.55\textheight, keepaspectratio]{Images/ui_5_17_dashboard.jpg}
-        \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
-        \label{fig:ui-5-17}
-    \end{figure}
-}{%
-    \IfFileExists{Images/ui_5_17_dashboard.png}{%
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.95\textwidth, height=0.55\textheight, keepaspectratio]{Images/ui_5_17_dashboard.png}
-            \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
-            \label{fig:ui-5-17}
-        \end{figure}
-    }{%
-        \begin{figure}[H]
-            \centering
-            \fbox{\parbox[c][3.2cm][c]{0.92\textwidth}{\centering
-                \textbf{[Khung chờ ảnh minh họa giao diện: {\normalfont\ttfamily Images/ui\_5\_17\_dashboard.jpg} hoặc {\normalfont\ttfamily .png}]}\\[4pt]
-                \small\color{gray}Chụp ảnh thiết kế/giao diện thực tế (Bản đồ giám sát, Điều phối AI, Cảnh báo pin) và lưu vào thư mục {\ttfamily Report\_LaTeX/Images/} để hiển thị tự động.
-            }}
-            \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
-            \label{fig:ui-5-17}
-        \end{figure}
-    }%
-}
+Ảnh chụp giao diện vận hành thực tế xây dựng từ đặc tả thiết kế trên (luồng điều phối chuyến đi kèm kiểm tra tình trạng pin và dừng sạc giả lập) được minh họa trực tiếp tại Chương~\ref{chap:hien-thuc-kiem-thu} (Hình~\ref{fig:ui-fleet-preview}).
 
 \subsection{Thiết kế test case}
 \label{subsec:thiet-ke-test-case}
@@ -1440,7 +1398,7 @@ Kế hoạch kiểm thử được xây dựng theo phương pháp kiểm thử 
     \addlinespace[4pt]
     \texttt{TC-P11} & Ngắt tạm kết nối tới \texttt{Fleet Service} rồi khôi phục trong lúc Outbox đang gửi cảnh báo. & FR-12, NFR-03 & \texttt{delivery\_attempt} ghi nhận lần lỗi, tự động gửi lại giữ nguyên \texttt{delivery\_id} và đạt 0 cảnh báo thất lạc. \\
     \addlinespace[4pt]
-    \texttt{TC-P12} & Gọi \texttt{GET} \path{/api/v1/internal/battery-assessments} thiếu \texttt{X-Service-Token} hoặc sai phạm vi tài nguyên. & FR-11, NFR-04 & Trả \texttt{401}/\texttt{403}, không để lộ bất kỳ trường dữ liệu pin nào. \\
+    \texttt{TC-P12} & Gọi \texttt{GET} \path{/api/v1/internal/battery-assessments} thiếu \texttt{HTTP Bearer} (\texttt{service\_identity}) hoặc sai phạm vi tài nguyên. & FR-11, NFR-04 & Trả \texttt{401}/\texttt{403}, không để lộ bất kỳ trường dữ liệu pin nào. \\
     \addlinespace[4pt]
     \texttt{TC-P13} & Chạy lại thí nghiệm đối sánh IFD cùng phiên bản dữ liệu, cách chia tập và \texttt{random\_seed}. & NFR-08, RQ1 & Tái lập chính xác các chỉ số Precision, Recall, F1-score và ma trận nhầm lẫn. \\
 \end{longtable}
@@ -1472,7 +1430,7 @@ Kế hoạch kiểm thử được xây dựng theo phương pháp kiểm thử 
     \addlinespace[5pt]
     \textbf{\texttt{t3} -- Lưu bền vững CSDL} & Thời điểm \texttt{telemetry}, \texttt{prediction} (và \texttt{alert}/\texttt{outbox} nếu có) được commit xong vào PostgreSQL/TimescaleDB. & $t_3 - t_0$: mục tiêu $p_{95} \leq 2\text{ giây}$ ở tải 100 xe $\times$ 1 sự kiện/giây trong 15 phút (NFR-01). \\
     \addlinespace[5pt]
-    \textbf{\texttt{t4} -- Chuyển giao \& Hiển thị} & Thời điểm \texttt{Fleet Service} xác nhận lưu cảnh báo (ACK) và dữ liệu sẵn sàng trên bảng điều khiển. & Báo cáo đầy đủ phân vị $p_{50}, p_{95}, p_{99}$, số mẫu và cấu hình máy đo (NFR-01, NFR-03). \\
+    \textbf{\texttt{t4} -- Chuyển giao Outbox} & Thời điểm \texttt{Fleet Service} ghi nhận cảnh báo và trả \texttt{200 ACK} ($t_4 - t_3$ là độ trễ chuyển giao Outbox); độ trễ hiển thị lên trình duyệt phụ thuộc thêm vào chu kỳ làm mới (\textit{polling} 1~giây) phía Front-end. & Báo cáo đầy đủ độ trễ chuyển giao Outbox, phân vị $p_{50}, p_{95}, p_{99}$, số mẫu và cấu hình máy đo (NFR-01, NFR-03). \\
 \end{longtable}
 }
 
@@ -1502,7 +1460,7 @@ Kế hoạch kiểm thử được xây dựng theo phương pháp kiểm thử 
     \endlastfoot
     \textbf{Giới hạn an toàn kỹ thuật pin (BMS)} & Kết quả phân loại IFD và cảnh báo pin chỉ đóng vai trò tín hiệu hỗ trợ ra quyết định kiểm tra kỹ thuật; tuyệt đối không thay thế cơ chế ngắt bảo vệ phần cứng của hệ thống BMS trên xe. \\
     \addlinespace[5pt]
-    \textbf{Bảo mật, phân quyền \& lưu vết} & Mật khẩu tài khoản được băm một chiều (bcrypt/Argon2); mọi kết nối API dùng chuẩn xác thực phiên/token; mọi thao tác thay đổi trạng thái nghiệp vụ, tháo/lắp pin và phân quyền đều lưu bất biến người thực hiện cùng dấu thời gian (NFR-04, NFR-05). \\
+    \textbf{Bảo mật, phân quyền \& lưu vết} & Mật khẩu người dùng được băm một chiều bằng \texttt{Argon2id}; phiên đăng nhập web lưu phía máy chủ (\texttt{app\_session}) qua cookie \texttt{HttpOnly}, bảo vệ chống CSRF bằng \texttt{X-CSRF-Token}, kiểm tra \texttt{Origin} và chống dò mật khẩu qua \texttt{login\_throttle}; giao tiếp liên dịch vụ xác thực bằng \texttt{HTTP Bearer} có phân quyền phạm vi (\texttt{service\_identity}); mọi thao tác thay đổi trạng thái nghiệp vụ, tháo/lắp pin và phân quyền đều lưu bất biến người thực hiện cùng dấu thời gian (NFR-04, NFR-05). \\
     \addlinespace[5pt]
     \textbf{Bản đồ và dịch vụ bên thứ ba (OpenStreetMap / Leaflet)} & Giao diện bản đồ sử dụng thư viện mã nguồn mở Leaflet (giấy phép BSD-2-Clause) và lớp bản đồ nền OpenStreetMap (giấy phép ODbL) có hiển thị đầy đủ dòng ghi nhận nguồn (\textit{attribution}) theo quy định và giới hạn tần suất tải ô bản đồ. \\
     \addlinespace[5pt]

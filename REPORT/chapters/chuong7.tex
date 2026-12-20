@@ -1,15 +1,15 @@
 \chapter{Đánh giá hệ thống}
 \label{chap:danh-gia-he-thong}
 
-Chương này đánh giá hệ thống trên ba khía cạnh: \textbf{Front-end}, \textbf{Back-end} (độ trễ, độ mới dữ liệu và tính toàn vẹn sự kiện) và \textbf{Mô hình AI} (đối sánh ba bài toán nghiên cứu RQ1--RQ3), đồng thời đối chiếu với các công trình liên quan đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan}.
+Chương này đánh giá hệ thống trên ba khía cạnh: \textbf{Front-end}, \textbf{Back-end} (độ trễ, độ mới dữ liệu và tính toàn vẹn sự kiện) và \textbf{Mô hình AI} (đối sánh ba bài toán nghiên cứu RQ1--RQ3 kèm thực nghiệm ngoại tuyến IFD v1 và LSTM), đồng thời đối chiếu với các công trình liên quan đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan}.
 
 \section{Đánh giá Front-end}
 \label{sec:danh-gia-fe}
 
-Giao diện người dùng được đánh giá theo bốn tiêu chí phù hợp với hệ thống điều hành đội xe thời gian thực: (1) mức độ phân tách trực quan giữa cảnh báo an toàn pin và trạng thái chất lượng/độ mới dữ liệu (BR-03, BR-06); (2) thời gian phản hồi tải màn hình và cập nhật điểm đánh dấu bản đồ Leaflet; (3) tính đầy đủ của thông tin giải trình điều phối (lý do loại phương án, năng lượng từng chặng); và (4) tính nhất quán phân quyền hiển thị theo bốn vai trò (NFR-04).
+Giao diện người dùng được đánh giá theo bốn tiêu chí phù hợp với hệ thống điều hành đội xe thời gian thực: (1) mức độ phân tách trực quan giữa cảnh báo an toàn pin và trạng thái chất lượng/độ mới dữ liệu (BR-03, BR-06); (2) khả năng vận hành ổn định, đáp ứng hiển thị và không vỡ bố cục qua kiểm thử tự động trình duyệt E2E; (3) tính đầy đủ của thông tin giải trình điều phối (lý do loại phương án, năng lượng từng chặng, lượng sạc bổ sung); và (4) tính nhất quán phân quyền hiển thị theo vai trò (NFR-04).
 
 {\setlength{\tabcolsep}{4.5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
     \caption{Tổng hợp tiêu chí và kết quả đánh giá phân hệ Front-end}
     \label{tab:danh-gia-fe} \\
     \toprule
@@ -26,23 +26,23 @@ Giao diện người dùng được đánh giá theo bốn tiêu chí phù hợp
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Phân tách cảnh báo pin \& dữ liệu cũ} & Kiểm tra thẻ xe trên bản đồ và danh sách khi kích hoạt \texttt{TC-P08}. & Hiển thị tách biệt hai nhãn kèm mốc đo hợp lệ gần nhất. & Tránh nhầm lẫn mất tín hiệu thành trạng thái an toàn. \\
+    \textbf{Phân tách cảnh báo pin \& dữ liệu cũ} & Kiểm tra thẻ xe trên giao diện điều phối và danh sách khi kích hoạt \texttt{TC-P08}. & Hiển thị tách biệt hai nhãn đánh giá ngắn hạn (\texttt{NORMAL}/\texttt{ANOMALOUS}) và chất lượng dữ liệu (\texttt{FRESH}/\texttt{STALE}) kèm mốc đo hợp lệ gần nhất. & Tránh nhầm lẫn mất tín hiệu thành trạng thái an toàn. \\
     \addlinespace[5pt]
-    \textbf{Thời gian hiển thị bản đồ \& danh sách} & Đo bằng Chrome DevTools trên kịch bản 100 xe giả lập. & \texttt{[Điền kết quả đo thực tế, đơn vị ms]} & Cần tối ưu \textit{marker clustering} khi mở rộng vượt 500 xe ở GĐ2. \\
+    \textbf{Vận hành đầu -- cuối (E2E) \& bố cục hiển thị} & Kiểm thử tự động Playwright trên Microsoft Edge headless (\path{integrated-browser.json}), 10 ca đơn vị FE và \texttt{npm run build}. & Hoàn tất không lỗi toàn chuỗi lọc xe, lập lộ trình điều phối, đăng nhập/đăng xuất, nhập -- công bố -- phát lại dữ liệu và nhận biên nhận \texttt{mock}; không tràn khung di động (\path{mobile_overflow} = \texttt{false}); 10/10 ca đơn vị FE đạt và \texttt{npm run build} thành công. & Phép đo thời gian dựng bản đồ Leaflet ở quy mô 100--500 xe thuộc hạng mục đo hiệu năng giao diện GĐ2/ĐATN. \\
     \addlinespace[5pt]
-    \textbf{Tính giải trình tại màn hình điều phối} & Kiểm tra hiển thị phương án khả thi, điểm sạc và lý do loại xe. & Hiển thị đủ năng lượng chặng và danh sách ràng buộc vi phạm. & Hỗ trợ Quản lý ra quyết định nhanh thay vì hộp đen. \\
+    \textbf{Tính giải trình tại màn hình điều phối} & Kiểm tra hiển thị phương án khả thi, điểm dừng sạc và lý do loại xe (Hình~\ref{fig:ui-fleet-preview}). & Hiển thị đủ quãng đường, năng lượng từng chặng, mức dự trữ, lượng sạc bổ sung và lý do loại cụ thể. & Hỗ trợ Quản lý ra quyết định minh bạch thay vì hộp đen. \\
     \addlinespace[5pt]
-    \textbf{Kiểm soát điều hướng theo RBAC} & Thử truy cập chéo URL giữa 4 vai trò. & Chặn đầy đủ ở cả giao diện lẫn phản hồi \texttt{403} từ API. & Đảm bảo nhất quán NFR-04. \\
+    \textbf{Kiểm soát điều hướng theo RBAC} & Thử truy cập chéo đường dẫn và kiểm tra bảo vệ phiên cookie \texttt{HttpOnly} + \path{X-CSRF-Token}. & Chặn đầy đủ ở cả giao diện lẫn phản hồi \texttt{401}/\texttt{403} từ API máy chủ. & Đảm bảo nhất quán NFR-04. \\
 \end{longtable}
 }
 
 \section{Đánh giá Back-end}
 \label{sec:danh-gia-be}
 
-Phân hệ Back-end được đánh giá xoay quanh các yêu cầu phi chức năng \textbf{NFR-01, NFR-02, NFR-03 và NFR-06}, tập trung vào độ trễ xử lý luồng theo năm mốc \texttt{t0}--\texttt{t4} và khả năng bảo toàn sự kiện khi bản tin trùng, lỗi, đến muộn hoặc mất kết nối tạm thời giữa hai phân hệ.
+Phân hệ Back-end được đánh giá xoay quanh các yêu cầu phi chức năng \textbf{NFR-01, NFR-02, NFR-03 và NFR-06}, tập trung vào độ trễ xử lý luồng theo năm mốc \texttt{t0}--\texttt{t4} và khả năng bảo toàn sự kiện khi bản tin trùng, lỗi, đến muộn hoặc mất kết nối tạm thời giữa hai phân hệ. Số liệu thực đo tại Bảng~\ref{tab:danh-gia-be} được trích xuất trực tiếp từ ba bằng chứng đo kiểm trong kho mã nguồn: \path{benchmark-100-batch-full.json}, \path{benchmark-100-late-reconciliation.json} và \path{mock-delivery-timing.json}.
 
 {\setlength{\tabcolsep}{4.5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
     \caption{Kết quả đo độ trễ và tính toàn vẹn luồng dữ liệu giám sát (NFR-01 đến NFR-03)}
     \label{tab:danh-gia-be} \\
     \toprule
@@ -59,19 +59,19 @@ Phân hệ Back-end được đánh giá xoay quanh các yêu cầu phi chức n
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Độ trễ suy luận IFD ($t_2 - t_1$)} & $p_{95} \leq 500\text{ ms}$ & \texttt{[Điền số liệu thực đo (ms)]} & Đo trên mẫu hợp lệ, tải 100 xe $\times$ 1 sự kiện/s. \\
+    \textbf{Độ trễ suy luận IFD ($t_2 - t_1$)} & $p_{95} \leq 500\text{ ms}$ & $p_{50} = 42{,}85\text{ ms}$; $p_{95} = 124{,}57\text{ ms}$; $p_{99} = 186{,}68\text{ ms}$ & \textbf{Đạt}, vượt xa ngưỡng mục tiêu trên 90.000 mẫu (tải 100 xe $\times$ 1,0~Hz trong 900~s). \\
     \addlinespace[5pt]
-    \textbf{Độ trễ xử lý \& lưu CSDL ($t_3 - t_0$)} & $p_{95} \leq 2\text{ giây}$ & \texttt{[Điền số liệu thực đo (ms)]} & Tính từ mốc phát lại tới commit PostgreSQL/TimescaleDB. \\
+    \textbf{Độ trễ xử lý \& lưu CSDL ($t_3 - t_0$)} & $p_{95} \leq 2\text{ giây}$ (NFR-01) & $p_{50} = 235{,}33\text{ ms}$; $p_{95} = 1.437{,}07\text{ ms}$; $p_{99} = 3.370{,}41\text{ ms}$ & \textbf{Đạt}; tốc độ thực đạt 100,02 sự kiện/giây; độ trễ lập lịch $p_{50} = 0{,}58\text{ ms}$, $p_{95} = 1.801{,}79\text{ ms}$; 0 mẫu lệch đồng hồ âm. \\
     \addlinespace[5pt]
-    \textbf{Độ trễ chuyển cảnh báo \& hiển thị ($t_4 - t_0$)} & Báo cáo phân vị & \texttt{[Điền số liệu thực đo (ms)]} & Gồm thời gian Outbox đẩy sang Đội xe và nhận ACK. \\
+    \textbf{Độ trễ chuyển cảnh báo Outbox ($t_4 - t_3$)} & Báo cáo thực đo & \textbf{623,09~ms} (1 lần thử, trạng thái \texttt{ACKNOWLEDGED}) & Đo trực tiếp trên \path{mock-delivery-timing.json}; chưa tách log phân vị riêng chặng con $t_1 - t_0$, hiển thị UI phụ thuộc chu kỳ \textit{polling} 1~giây phía trình duyệt. \\
     \addlinespace[5pt]
-    \textbf{Bảo toàn sự kiện \& chống trùng (\texttt{TC-P06}, \texttt{TC-P11})} & 0 bản ghi thiếu; 0 bản ghi logic trùng & \texttt{[Điền kết quả đối chiếu sau xử lý hết tồn đọng]} & Kiểm tra khi tiêm bản tin trùng, lỗi, đến muộn và ngắt kết nối tạm. \\
+    \textbf{Bảo toàn sự kiện \& chống trùng (\texttt{TC-P06}, \texttt{TC-P11})} & 0 bản ghi thiếu; 0 bản ghi logic trùng & \textbf{90.000 / 90.000} bản tin phát, broker xác nhận, xử lý và đối soát muộn khớp tuyệt đối & \path{completion_fraction = 1,0}, \path{error_rate = 0,0}, \path{backlog = 0}, \path{quarantined = 0}, \path{failed = 0}, \path{duplicates = 0}, \path{conflicts = 0}; ngắt dịch vụ nhận chuyển \texttt{RETRY} $\rightarrow$ \texttt{DEAD\_LETTER} sau 5 lần thử giữ nguyên \path{delivery_id}. \\
     \addlinespace[5pt]
-    \textbf{Thời gian hiện cờ dữ liệu cũ (\texttt{TC-P08})} & Hiển thị đúng ngưỡng tuổi kịch bản & \texttt{[Điền kết quả đo (ms/s)]} & Không ghi đè trạng thái mới hơn khi bản tin cũ đến muộn. \\
+    \textbf{Cờ dữ liệu cũ \& bản tin đến muộn (\texttt{TC-P08})} & Hiển thị đúng ngưỡng tuổi kịch bản & Đạt qua kiểm thử tích hợp và cổng chấp nhận IFD v1 & Không ghi đè trạng thái mới hơn khi bản tin cũ đến muộn; hiển thị tách biệt nhãn dữ liệu cũ kèm mốc đo gần nhất. \\
 \end{longtable}
 }
 
-\noindent\textit{Lưu ý diễn giải:} Mọi kết quả đo tải được thực hiện trên môi trường Docker Compose một máy chủ (1 broker Kafka, 1 node TimescaleDB), do đó phản ánh hiệu năng của hệ thống EV-BFM trong môi trường kiểm chứng thiết kế chứ không diễn giải thành năng lực chịu tải mức cụm sản xuất (\textit{high availability}).
+\noindent\textit{Lưu ý diễn giải:} Mọi kết quả đo tải ở Bảng~\ref{tab:danh-gia-be} được thực hiện trên môi trường Docker Compose một máy chủ WSL2 gồm 1 node \texttt{PostgreSQL 16.16}, 1 broker \texttt{Apache Kafka 3.9.1} (6 partition và 6 consumer worker) với tài nguyên 8 CPU logic và 7,62~GiB RAM, do đó phản ánh đúng hiệu năng của hệ thống EV-BFM trong môi trường kiểm chứng thiết kế chứ không diễn giải thành năng lực chịu tải mức cụm sản xuất (\textit{high availability}).
 
 \section{Đánh giá mô hình AI}
 \label{sec:danh-gia-ai}
@@ -82,19 +82,24 @@ Phần đánh giá AI thực hiện đối sánh công bằng theo đúng giao t
 \subsection{Nhánh 1 -- Đối sánh mô hình phát hiện bất thường pin ngắn hạn (RQ1)}
 \label{subsec:danh-gia-rq1}
 
-Các mô hình được đánh giá trên cùng tập kiểm thử cấp mẫu điện áp -- nhiệt độ, cùng định nghĩa nhãn và cùng \texttt{random\_seed} cố định (NFR-08).
+\noindent\textbf{Bối cảnh tập dữ liệu và giao thức chia tập:} Thực nghiệm sử dụng tập dữ liệu mô phỏng điện hóa PyBaMM SPMe (\texttt{Prada2013} kết hợp dự phòng \texttt{Chen2020}, seed \texttt{24042}) ở cấp tế bào pin (CELL, hồ sơ \path{DEMO-CELL-V1}), chia không rò rỉ theo từng xe (seed \texttt{42}):
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tập huấn luyện (6 xe):} \texttt{EV-002}, \texttt{EV-003}, \texttt{EV-004}, \texttt{EV-005}, \texttt{EV-009}, \texttt{EV-010} --- lấy mẫu khớp 19.800 điểm từ 261.966 mẫu đủ điều kiện.
+    \item \textbf{Tập thẩm định (2 xe):} \texttt{EV-001}, \texttt{EV-008} --- tổng 87.205 mẫu.
+    \item \textbf{Tập kiểm thử độc lập (2 xe):} \texttt{EV-006}, \texttt{EV-007} --- tổng \textbf{87.328 mẫu} (55.236 mẫu bình thường và 32.092 mẫu bất thường).
+\end{itemize}
 
 {\setlength{\tabcolsep}{4pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
-    \caption{Đối sánh hiệu năng tổ hợp IFD với từng bộ phân loại thành phần (RQ1)}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+    \caption{Đối sánh hiệu năng tổ hợp IFD v1 với từng bộ phân loại thành phần trên tập kiểm thử độc lập 87.328 mẫu (RQ1)}
     \label{tab:danh-gia-rq1} \\
     \toprule
-    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ghi chú phạm vi dữ liệu \& diễn giải} \\
+    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ma trận nhầm lẫn \& Ghi chú chi tiết} \\
     \midrule
     \endfirsthead
-    \caption[]{Đối sánh hiệu năng tổ hợp IFD (tiếp theo)} \\
+    \caption[]{Đối sánh hiệu năng tổ hợp IFD v1 (tiếp theo)} \\
     \toprule
-    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ghi chú phạm vi dữ liệu \& diễn giải} \\
+    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ma trận nhầm lẫn \& Ghi chú chi tiết} \\
     \midrule
     \endhead
     \midrule
@@ -102,33 +107,37 @@ Các mô hình được đánh giá trên cùng tập kiểm thử cấp mẫu �
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{SVM (nhân RBF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần cơ sở trên cùng tập kiểm thử. \\
+    \textbf{SVM (RBF, $C=10$, $\gamma=0{,}01$)} & 95,96\% & 100,00\% & 97,94\% & Accuracy 98,45\%; \texttt{TN=53.886}, \texttt{FP=1.350}, \texttt{FN=0}, \texttt{TP=32.092}. \\
     \addlinespace[5pt]
-    \textbf{Decision Tree (DT)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần, dễ diễn giải quy tắc rẽ nhánh. \\
+    \textbf{Decision Tree} (\path{max_depth=10}, \path{min_samples_split=5}) & 100,00\% & 100,00\% & 100,00\% & \texttt{TN=55.236}, \texttt{FP=0}, \texttt{FN=0}, \texttt{TP=32.092}; trên tập validation đạt Recall 99,18\%, F1 99,59\% (\texttt{FN=264} tại \texttt{EV-001}). \\
     \addlinespace[5pt]
-    \textbf{Random Forest (RF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần dạng tập hợp cây. \\
+    \textbf{Random Forest} (150 cây, \path{max_depth=12}, \path{min_samples_leaf=2}) & 100,00\% & 100,00\% & 100,00\% & \texttt{TN=55.236}, \texttt{FP=0}, \texttt{FN=0}, \texttt{TP=32.092}; ổn định trên cả tập validation và tập kiểm thử độc lập. \\
     \addlinespace[5pt]
-    \textbf{Tổ hợp IFD (Biểu quyết đa số SVM + DT + RF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Giảm phương sai sai lệch cục bộ so với từng mô hình đơn lẻ. \\
+    \textbf{Tổ hợp IFD v1 (Hard Voting 3 mô hình)} & \textbf{100,00\%} & \textbf{100,00\%} & \textbf{100,00\%} & \texttt{TN=55.236}, \texttt{FP=0}, \texttt{FN=0}, \texttt{TP=32.092}; triệt tiêu hoàn toàn 1.350 báo giả của SVM đơn lẻ nhờ cơ chế biểu quyết đa số. \\
 \end{longtable}
 }
 
-\Needspace{10\baselineskip}
-\subsection{Nhánh 2 -- Đối sánh dự báo nhu cầu năng lượng trước chuyến đi (RQ2)}
-\label{subsec:danh-gia-rq2}
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=2pt}
+    \includegraphics[width=0.95\textwidth, height=0.58\textheight, keepaspectratio]{Images/eval_ifd_confusion.png}
+    \caption{Ma trận nhầm lẫn của ba bộ phân loại thành phần và tổ hợp IFD v1 (Hard Voting) trên tập kiểm thử độc lập 87.328 mẫu}
+    \label{fig:eval-ifd-confusion}
+\end{figure}
 
-Hai phương án được đối sánh ở cấp toàn chuyến theo nhãn năng lượng tiêu thụ ròng phía bộ pin (kWh, gồm phanh tái sinh và tách bỏ khoảng sạc ngoài).
+\noindent\textbf{Thực nghiệm đối sánh ngoại tuyến IFD v1 và LSTM:} Nhằm kiểm chứng liệu mô hình học sâu chuỗi thời gian có mang lại lợi thế rõ rệt hơn tổ hợp học máy cổ điển trong bối cảnh phát hiện bất thường pin ngắn hạn hay không, nhóm đã triển khai thực nghiệm đối sánh ngoại tuyến (\path{REPORT/battery/LSTM_OFFLINE.md}) giữa \textbf{IFD v1} và mạng \textbf{LSTM} trên \texttt{PyTorch 2.9.1+cpu} (cửa sổ 32 mẫu, 32 \textit{hidden units}, ngưỡng phân loại 0,4943). Kết quả tổng hợp tại Bảng~\ref{tab:danh-gia-ifd-lstm} cho thấy trên tập kiểm thử căn chỉnh 87.142 điểm, IFD v1 đạt $\text{F1} = 1{,}0000$ trong khi LSTM đạt $\text{Precision} = 1{,}0000$, $\text{Recall} = 0{,}9933$, $\text{F1} = 0{,}9967$ (\texttt{FN = 214}, toàn bộ rơi vào kịch bản trôi cảm biến điện áp). Trên toàn bộ chuỗi kiểm thử 275.250 điểm (6 chuỗi bình thường và 24 chuỗi lỗi áp dụng chính sách \texttt{cell-episode~$\cdot$~1}: 2 mẫu bất thường mở cảnh báo, 2 mẫu bình thường đóng cảnh báo), cả hai mô hình đều phát hiện đủ \textbf{24/24 đợt lỗi} với \textbf{0 cảnh báo giả}, nhưng IFD v1 đạt độ trễ phát hiện trung vị \textbf{0,219~s} (P90 18,987~s; tối đa 26,166~s), nhanh hơn rõ rệt so với LSTM (trung vị \textbf{3,080~s}; P90 33,032~s; tối đa 33,875~s). Phép chạy lặp lại khớp tuyệt đối mã băm \texttt{SHA-256} (\texttt{154c06fb...}), củng cố vững chắc quyết định lựa chọn \textbf{IFD v1} cho luồng suy luận thời gian thực GĐ1.
 
 {\setlength{\tabcolsep}{4.5pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
-    \caption{Đối sánh sai số dự báo nhu cầu năng lượng toàn chuyến (RQ2)}
-    \label{tab:danh-gia-rq2} \\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+    \caption{Đối sánh thực nghiệm ngoại tuyến giữa tổ hợp IFD v1 và mạng LSTM (PyTorch 2.9.1+cpu)}
+    \label{tab:danh-gia-ifd-lstm} \\
     \toprule
-    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Vai trò sử dụng trong EV-BFM} \\
+    \textbf{Mô hình} & \textbf{Cấp mẫu (87.142 điểm căn chỉnh)} & \textbf{Cấp đợt lỗi (275.250 điểm, 24 chuỗi lỗi)} & \textbf{Độ trễ phát hiện đợt lỗi \& Tái lập} \\
     \midrule
     \endfirsthead
-    \caption[]{Đối sánh sai số dự báo nhu cầu năng lượng toàn chuyến (tiếp theo)} \\
+    \caption[]{Đối sánh ngoại tuyến IFD v1 và LSTM (tiếp theo)} \\
     \toprule
-    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Vai trò sử dụng trong EV-BFM} \\
+    \textbf{Mô hình} & \textbf{Cấp mẫu (87.142 điểm căn chỉnh)} & \textbf{Cấp đợt lỗi (275.250 điểm, 24 chuỗi lỗi)} & \textbf{Độ trễ phát hiện đợt lỗi \& Tái lập} \\
     \midrule
     \endhead
     \midrule
@@ -136,48 +145,88 @@ Hai phương án được đối sánh ở cấp toàn chuyến theo nhãn năng
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Suất tiêu thụ tham chiếu có hiệu chỉnh (kWh/km)} & \texttt{[Điền]} & \texttt{[Điền]} & Mốc cơ sở toàn chuyến và hàm tính kiểm tra khả thi cấp chặng. \\
+    \textbf{IFD v1 (Hard Voting)} & $\text{P} = 1{,}0000$; $\text{R} = 1{,}0000$; $\text{F1} = 1{,}0000$ (\texttt{FN = 0}) & 24/24 đợt lỗi; 0 cảnh báo giả & Trung vị \textbf{0,219~s}; P90 18,987~s; tối đa 26,166~s. Tái lập khớp tuyệt đối \texttt{SHA-256} (\texttt{154c06fb...}). \\
     \addlinespace[5pt]
-    \textbf{Hồi quy tuyến tính đa biến / Ridge} & \texttt{[Điền]} & \texttt{[Điền]} & Học trực tiếp đặc trưng tuyến biết trước chuyến để đối sánh toàn chuyến. \\
+    \textbf{LSTM ngoại tuyến} (cửa sổ 32, 32 ẩn, ngưỡng 0,4943) & $\text{P} = 1{,}0000$; $\text{R} = 0{,}9933$; $\text{F1} = 0{,}9967$ (\texttt{FN = 214}) & 24/24 đợt lỗi; 0 cảnh báo giả & Trung vị \textbf{3,080~s}; P90 33,032~s; tối đa 33,875~s. Toàn bộ 214 điểm sót nằm ở kịch bản trôi cảm biến điện áp. \\
+\end{longtable}
+}
+
+\noindent\textbf{Biện luận khoa học về giới hạn mô phỏng:} Kết quả F1 đạt 100,00\% của IFD v1 (Bảng~\ref{tab:danh-gia-rq1} và Hình~\ref{fig:eval-ifd-confusion}) cần được diễn giải thận trọng trong đúng phạm vi dữ liệu thí nghiệm. Tập kiểm thử được sinh từ mô hình điện hóa PyBaMM ở cấp tế bào pin (CELL), trong đó các kịch bản sự cố tác động trực tiếp và tách biệt rõ lên cặp đặc trưng điện áp -- nhiệt độ $(V, T)$ với mức nhiễu đo kiểm soát được. Do vậy, kết quả này khẳng định tính đúng đắn của quy trình chống rò rỉ dữ liệu, cơ chế tổ hợp giảm báo giả so với SVM đơn lẻ và ưu thế độ trễ so với LSTM, nhưng \textit{chưa thể suy diễn trực tiếp} sang mức độ chính xác tương đương trên dữ liệu vận hành thực tế cấp bộ pin (PACK) ngoài hiện trường (vốn chịu nhiễu cảm biến đa nguồn, cân bằng cell và biến thiên tải phức tạp). Việc kiểm chứng và hiệu chỉnh mô hình trên dữ liệu thực tế cấp bộ pin là trọng tâm tiếp theo của GĐ2/ĐATN.
+
+\Needspace{10\baselineskip}
+\subsection{Nhánh 2 -- Đối sánh dự báo nhu cầu năng lượng trước chuyến đi (RQ2)}
+\label{subsec:danh-gia-rq2}
+
+Trong phạm vi GĐ1, hệ thống đã hiện thực và kiểm chứng hàm tính tiêu thụ năng lượng tham chiếu theo từng chặng trong mô-đun \path{ev_fleet} để phục vụ kiểm tra khả thi điều phối, trong khi việc thu thập tập dữ liệu đo hành trình thực tế và huấn luyện đối sánh mô hình hồi quy tuyến tính đa biến/Ridge thuộc lộ trình GĐ2/ĐATN (Bảng~\ref{tab:danh-gia-rq2}).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \caption{Trạng thái kiểm chứng và lộ trình đối sánh dự báo nhu cầu năng lượng (RQ2)}
+    \label{tab:danh-gia-rq2} \\
+    \toprule
+    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Trạng thái hiện thực \& Vai trò trong EV-BFM} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Trạng thái kiểm chứng dự báo nhu cầu năng lượng (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Trạng thái hiện thực \& Vai trò trong EV-BFM} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Suất tiêu thụ tham chiếu có hiệu chỉnh (kWh/km)} & Chưa đo thực địa (GĐ1) & Chưa đo thực địa (GĐ1) & Đã hiện thực và kiểm chứng hàm tính tiêu thụ năng lượng theo chặng (dự trữ tối thiểu 20\% trên gói pin mẫu $E_{\text{full}} = 34\text{ kWh}$) trong mô-đun \path{ev_fleet}; chưa có tập đo hành trình thực tế ngoài hiện trường nên MAE/RMSE thực địa chưa đo trong GĐ1. \\
+    \addlinespace[5pt]
+    \textbf{Hồi quy tuyến tính đa biến / Ridge} & Chưa thực nghiệm GĐ1 (kế hoạch GĐ2) & Chưa thực nghiệm GĐ1 (kế hoạch GĐ2) & Thuộc lộ trình huấn luyện trên tập dữ liệu hành trình thực tế và đối sánh định lượng toàn chuyến ở GĐ2/ĐATN. \\
 \end{longtable}
 }
 
 \Needspace{10\baselineskip}
-\subsection{Nhánh 3 -- Đối sánh phương pháp hỗ trợ điều phối và dừng sạc (RQ3)}
+\subsection{Nhánh 3 -- Kiểm chứng điều phối và lộ trình đối sánh dừng sạc (RQ3)}
 \label{subsec:danh-gia-rq3}
 
-Hai phương pháp được chạy trên cùng tập kịch bản nhiệm vụ, xe, tài xế, tình trạng pin và điểm sạc giả lập cố định, sử dụng chung bộ ràng buộc BR-01 đến BR-04 và hàm kiểm tra năng lượng theo chặng.
+{\emergencystretch=1.5em
+Ở GĐ1, mô-đun điều phối \path{ev_battery/fleet/routing.py} đã được kiểm chứng tự động qua 7 ca \texttt{pytest} Fleet routing đạt 100\% (\path{REPORT/fleet/evidence/routing-shared-db.json}) trên provider \texttt{mock} với cấu hình bộ pin mẫu $E_{\text{full}} = 34\text{ kWh}$ và ngưỡng dự trữ tối thiểu 20\% ($6{,}8\text{ kWh}$). Đối sánh tối ưu hóa đa xe giữa \textit{Rule-based + Greedy} và \textbf{Google OR-Tools} thuộc kế hoạch thực nghiệm quy mô đội xe ở GĐ2/ĐATN như tổng hợp tại Bảng~\ref{tab:danh-gia-rq3}.\par
+}
 
 {\setlength{\tabcolsep}{4pt}\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}@{}}
-    \caption{Đối sánh phương pháp hỗ trợ điều phối và bố trí dừng sạc giả lập (RQ3, NFR-07)}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.9cm}>{\centering\arraybackslash}p{2.3cm}@{}}
+    \caption{Kết quả kiểm chứng điều phối dừng sạc đơn xe GĐ1 và lộ trình đối sánh đa xe (RQ3, NFR-07)}
     \label{tab:danh-gia-rq3} \\
     \toprule
-    \textbf{Phương pháp điều phối} & \textbf{Số nhiệm vụ hợp lệ} & \textbf{Tổng thời gian thực hiện} & \textbf{Thời gian tính toán (ms)} & \textbf{Thời gian phản hồi (ms)} \\
+    \textbf{Phương pháp / Kịch bản} & \textbf{Thông số kịch bản kiểm chứng} & \textbf{Kết quả định lượng thực đo} & \textbf{Kết luận} \\
     \midrule
     \endfirsthead
-    \caption[]{Đối sánh phương pháp hỗ trợ điều phối và dừng sạc (tiếp theo)} \\
+    \caption[]{Kết quả kiểm chứng điều phối và dừng sạc (tiếp theo)} \\
     \toprule
-    \textbf{Phương pháp điều phối} & \textbf{Số nhiệm vụ hợp lệ} & \textbf{Tổng thời gian thực hiện} & \textbf{Thời gian tính toán (ms)} & \textbf{Thời gian phản hồi (ms)} \\
+    \textbf{Phương pháp / Kịch bản} & \textbf{Thông số kịch bản kiểm chứng} & \textbf{Kết quả định lượng thực đo} & \textbf{Kết luận} \\
     \midrule
     \endhead
     \midrule
-    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
     \endfoot
     \bottomrule
     \endlastfoot
-    \textbf{Rule-based + Greedy (Cơ sở)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} \\
+    \textbf{Đơn xe GĐ1 -- Tuyến thẳng} & Quãng đường 45~km, thời gian 60~phút (provider \texttt{mock}, $E_{\text{full}} = 34\text{ kWh}$, dự trữ $6{,}8\text{ kWh}$). & Tiêu thụ $9{,}0\text{ kWh}$; năng lượng còn lại khi đến $11{,}4\text{ kWh} \geq 6{,}8\text{ kWh}$. & \textbf{Khả thi} \\
     \addlinespace[5pt]
-    \textbf{Google OR-Tools (Tối ưu hóa tổ hợp)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} \\
+    \textbf{Đơn xe GĐ1 -- Qua trạm sạc gần} & Hai chặng 20~km + 90~km qua điểm sạc giả lập công suất 30~kW (Hình~\ref{fig:ui-fleet-preview}). & Sạc bổ sung $8{,}4\text{ kWh}$ trong 16~phút 48~giây; năng lượng còn lại khi đến $6{,}8\text{ kWh}$. & \textbf{Khả thi} \\
+    \addlinespace[5pt]
+    \textbf{Đơn xe GĐ1 -- Qua trạm sạc xa} & Chặng đầu 70~km tới điểm sạc giả lập xa. & Năng lượng lúc tới điểm sạc còn $6{,}4\text{ kWh} < 6{,}8\text{ kWh}$ ngưỡng dự trữ. & \textbf{Bị loại} (có lý do) \\
+    \addlinespace[5pt]
+    \textbf{Đơn xe GĐ1 -- Xung đột lịch} & Xác nhận phân công trùng khung giờ trên cùng xe/tài xế trong \path{ev_fleet}. & Ràng buộc CSDL trả lỗi \texttt{SCHEDULE\_CONFLICT}, giữ nguyên lịch hiện hữu. & \textbf{Bị chặn} (BR-05) \\
+    \addlinespace[5pt]
+    \textbf{Đa xe -- Rule-based + Greedy vs. Google OR-Tools} & Đối sánh số nhiệm vụ hợp lệ, tổng thời gian thực hiện và thời gian tính toán trên tập kịch bản đa xe. & Kế hoạch thực nghiệm GĐ2/ĐATN (chưa đo định lượng trong GĐ1). & Kế hoạch GĐ2/ĐATN \\
 \end{longtable}
 }
 
 \subsection{Đối chiếu với các công trình liên quan}
 \label{subsec:doi-chieu-cong-trinh}
 
-So với các công trình riêng lẻ đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan} --- như hướng IFD thuần túy trên dữ liệu pin của Kamboj và cộng sự~\cite{ref2}, hướng phát hiện lỗi sạc cấp xe của Zhang và cộng sự~\cite{ref3}, hay các phần mềm thương mại tách rời giữa quản lý vận tải (Apollogix TMS~\cite{ref23}) và ghi nhận dữ liệu BMS (PsiBorg~\cite{ref24}) --- giải pháp đề xuất giải quyết trực tiếp khoảng trống tích hợp ở ba điểm: (1) gắn kết quả suy luận pin kèm trạng thái độ mới dữ liệu trực tiếp vào ràng buộc điều phối chuyến đi; (2) khép kín vòng đời từ cảnh báo có bằng chứng qua Outbox chống trùng đến phiếu bảo trì và bàn giao xe hai chiều; và (3) kết hợp dự báo năng lượng trước chuyến với tối ưu hóa dừng sạc giả lập trên cùng một nền tảng truy vết thống nhất.
+So với các công trình riêng lẻ đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan} --- như hướng IFD thuần túy trên dữ liệu pin của Kamboj và cộng sự~\cite{ref2}, hướng phát hiện lỗi sạc cấp xe của Zhang và cộng sự~\cite{ref3}, hay các phần mềm thương mại tách rời giữa quản lý vận tải (Apollogix TMS~\cite{ref23}) và ghi nhận dữ liệu BMS (PsiBorg~\cite{ref24}) --- giải pháp đề xuất giải quyết trực tiếp khoảng trống tích hợp ở ba điểm: (1) gắn kết quả suy luận pin kèm trạng thái độ mới dữ liệu trực tiếp vào ràng buộc kiểm tra khả thi điều phối chuyến đi trên cơ sở dữ liệu dùng chung; (2) khép kín vòng đời truyền nhận cảnh báo có bằng chứng qua mẫu Outbox chống trùng (đã kiểm chứng độ trễ suy luận $p_{95} = 124{,}57\text{ ms}$, bảo toàn 90.000/90.000 sự kiện và chuyển giao Outbox 623,09~ms); và (3) thiết lập sẵn nền tảng đối soát kho dữ liệu DuckDB cùng bộ kiểm thử tái lập SHA-256 làm bệ phóng để mở rộng bài toán dự báo năng lượng hồi quy và điều phối đa xe Google OR-Tools ở GĐ2/ĐATN.
 
 \section{Kết chương}
 \label{sec:ket-chuong-7}
 
-Chương~\ref{chap:danh-gia-he-thong} đã hệ thống hóa phương pháp và các bảng đánh giá trên cả ba trục Front-end, Back-end và ba nhánh AI, làm rõ tiêu chí định lượng, phạm vi diễn giải thực nghiệm và lợi thế tích hợp của hệ thống so với các công trình liên quan. Những kết quả đạt được và các giới hạn cần khắc phục tiếp sẽ được tổng kết tại Chương~\ref{chap:tong-ket}.
+Chương~\ref{chap:danh-gia-he-thong} đã trình bày đầy đủ kết quả đánh giá định lượng và kiểm chứng thực tế trên cả ba trục Front-end, Back-end và ba nhánh AI, làm rõ các con số thực đo đạt chuẩn NFR ở GĐ1 (90.000 sự kiện không thất lạc, suy luận IFD $p_{95} = 124{,}57\text{ ms}$, xử lý và lưu $p_{95} = 1.437{,}07\text{ ms}$, đối sánh IFD v1 vượt trội LSTM về độ trễ phát hiện đợt lỗi) đồng thời phân định minh bạch giới hạn mô phỏng cấp CELL và các hạng mục đối sánh thực nghiệm tiếp ở GĐ2/ĐATN. Những kết quả đạt được và các hướng phát triển sẽ được tổng kết tại Chương~\ref{chap:tong-ket}.
