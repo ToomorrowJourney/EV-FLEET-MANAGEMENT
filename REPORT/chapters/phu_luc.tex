@@ -1,0 +1,180 @@
+\chapter{Hướng dẫn khởi chạy môi trường hệ thống EV-BFM (Docker Compose)}
+\label{app:huong-dan-khoi-chay}
+
+Phụ lục này tóm tắt các bước cấu hình và khởi chạy nhanh toàn bộ hệ thống EV-BFM trên một máy chủ thử nghiệm bằng Docker Compose nhằm phục vụ kiểm chứng và tái lập kết quả (NFR-08).
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Yêu cầu tiên quyết:} Docker Engine $\geq 24.0$, Docker Compose v2, dung lượng RAM tối thiểu 8~GB.
+    \item \textbf{Các bước khởi chạy:}
+    \begin{itemize}[leftmargin=*]
+        \item Sao chép tệp cấu hình mẫu \texttt{.env.example} thành \texttt{.env} và thiết lập các biến môi trường kết nối PostgreSQL/TimescaleDB, Apache Kafka cùng khóa xác thực dịch vụ nội bộ \path{X_SERVICE_TOKEN}.
+        \item Khởi chạy đồng bộ toàn bộ dịch vụ bằng lệnh:
+        \begin{center}
+            \texttt{docker compose -f infra/docker-compose.yml up -d -{}-build}
+        \end{center}
+        \item Chạy kịch bản khởi tạo lược đồ cơ sở dữ liệu (\texttt{alembic upgrade head}) và nạp dữ liệu danh mục ban đầu gồm 4 tài khoản mẫu theo bốn vai trò RBAC, danh mục xe/pin mẫu và tập điểm sạc giả lập cố định.
+        \item Truy cập giao diện web tại \url{http://localhost:5173} và tài liệu Swagger/OpenAPI của hai dịch vụ nghiệp vụ tại đường dẫn \path{/docs}.
+    \end{itemize}
+\end{enumerate}
+
+\chapter{Ma trận truy vết nhanh Yêu cầu -- Ca sử dụng -- Ca kiểm thử}
+\label{app:ma-tran-truy-vet}
+
+Bảng~\ref{tab:ma-tran-truy-vet} tổng hợp ánh xạ khép kín giữa 23 yêu cầu chức năng (Chương~\ref{chap:he-thong-de-xuat}), 11 quy tắc nghiệp vụ, 17 ca sử dụng (Mục~\ref{subsec:mo-hinh-tuong-tac}) và 25 ca kiểm thử chức năng -- tích hợp (Mục~\ref{subsec:thiet-ke-test-case}).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+    \caption{Ma trận truy vết nhanh Yêu cầu -- Quy tắc -- Ca sử dụng -- Ca kiểm thử}
+    \label{tab:ma-tran-truy-vet} \\
+    \toprule
+    \textbf{Nhóm chức năng} & \textbf{Yêu cầu chức năng} & \textbf{Quy tắc nghiệp vụ} & \textbf{Ca sử dụng} & \textbf{Ca kiểm thử} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Ma trận truy vết nhanh (tiếp theo)} \\
+    \toprule
+    \textbf{Nhóm chức năng} & \textbf{Yêu cầu chức năng} & \textbf{Quy tắc nghiệp vụ} & \textbf{Ca sử dụng} & \textbf{Ca kiểm thử} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    Hồ sơ xe, pin, nhiệm vụ \& ca & FR-01 đến FR-04 & BR-01, BR-08, BR-09 & \texttt{UC-F01}, \texttt{UC-F02}, \texttt{UC-F07} & \texttt{TC-F01} đến \texttt{TC-F03} \\
+    \addlinespace[5pt]
+    Dự báo năng lượng \& điều phối & FR-05 đến FR-08 & BR-01 đến BR-05 & \texttt{UC-F03} & \texttt{TC-F04} đến \texttt{TC-F06} \\
+    \addlinespace[5pt]
+    Giám sát pin, IFD \& cảnh báo & FR-09 đến FR-12 & BR-03, BR-06, BR-11 & \texttt{UC-F04}, \texttt{UC-P03} đến \texttt{UC-P06} & \texttt{TC-F07}, \texttt{TC-F08}, \texttt{TC-P05} đến \texttt{TC-P12} \\
+    \addlinespace[5pt]
+    Phản ánh, bảo trì \& bàn giao & FR-13 đến FR-17 & BR-06 đến BR-10 & \texttt{UC-F05}, \texttt{UC-F08} đến \texttt{UC-F10} & \texttt{TC-F09} đến \texttt{TC-F11} \\
+    \addlinespace[5pt]
+    Tài khoản, phân quyền \& báo cáo & FR-18 đến FR-20 & BR-08, BR-10, BR-11 & \texttt{UC-F06}, \texttt{UC-F11} & \texttt{TC-F12} \\
+    \addlinespace[5pt]
+    Quản trị nguồn, phát lại \& tái lập & FR-21 đến FR-23 & BR-11 & \texttt{UC-P01} đến \texttt{UC-P06} & \texttt{TC-P01} đến \texttt{TC-P04}, \texttt{TC-P13} \\
+\end{longtable}
+}
+
+\chapter{Đặc tả chi tiết các kiểu thực thể mức ý niệm (đi cặp với lược đồ EER/ERD)}
+\label{app:dac-ta-thuc-the}
+
+Phụ lục này cung cấp đặc tả chi tiết toàn bộ 37 kiểu thực thể và mối liên kết mức ý niệm (tên kiểu thực thể, danh sách thuộc tính, ràng buộc và ghi chú khóa PK, FK, Unique) đi cặp trực tiếp với hai lược đồ EER/ERD chuẩn Chen tại Mục~\ref{subsec:thiet-ke-csdl} (Hình~\ref{fig:erd-5-14} và Hình~\ref{fig:erd-5-15}).
+
+\section[Đặc tả 19 kiểu thực thể Phân hệ Quản lý đội xe và Xác thực]{Đặc tả 19 kiểu thực thể Phân hệ Quản lý đội xe và Xác thực (đi cặp với Hình~\ref{fig:erd-5-14})}
+\label{sec:app-thuc-the-doi-xe}
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{5.65cm}@{}}
+    \caption{Đặc tả chi tiết 19 kiểu thực thể mức ý niệm Phân hệ Quản lý đội xe và Xác thực dùng chung}
+    \label{tab:dac-ta-thuc-the-doi-xe} \\
+    \toprule
+    \textbf{Kiểu thực thể} & \textbf{Thuộc tính (PK, FK, Unique)} & \textbf{Ràng buộc và ghi chú nghiệp vụ} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đặc tả 19 kiểu thực thể Phân hệ Quản lý đội xe và Xác thực (tiếp theo)} \\
+    \toprule
+    \textbf{Kiểu thực thể} & \textbf{Thuộc tính (PK, FK, Unique)} & \textbf{Ràng buộc và ghi chú nghiệp vụ} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{TÀI KHOẢN NGƯỜI DÙNG} ({\footnotesize\texttt{user\_account}}) & \texttt{user\_id} (PK), \texttt{username} (Unique, NOT NULL), \texttt{password\_hash} (NOT NULL), \texttt{full\_name}, \texttt{role\_code} (NOT NULL), \texttt{is\_active}, \texttt{managed\_by} (FK $\rightarrow$ \texttt{user\_account}), \texttt{created\_at}. & Thực thể cha chuyên biệt hóa toàn phần và rời nhau (\textit{Total, Disjoint -- d}) theo \texttt{role\_code} $\in$ \{\texttt{ADMIN}, \texttt{FLEET\_MANAGER}, \texttt{DRIVER}, \texttt{TECHNICIAN}\}; FR-18, FR-19. \\
+    \addlinespace[4pt]
+    \textbf{QUẢN TRỊ VIÊN} ({\footnotesize\texttt{admin\_profile}}) & \texttt{user\_id} (PK, FK $\rightarrow$ \texttt{user\_account}), \texttt{admin\_level} (NOT NULL), \texttt{permission\_scope}. & Thực thể con của \texttt{user\_account} (1:1 dùng chung PK); quản trị tài khoản, phân quyền và cấu hình dữ liệu pin. \\
+    \addlinespace[4pt]
+    \textbf{QUẢN LÝ ĐỘI XE} ({\footnotesize\texttt{fleet\_manager\_profile}}) & \texttt{user\_id} (PK, FK $\rightarrow$ \texttt{user\_account}), \texttt{assigned\_region}, \texttt{fleet\_group\_code}. & Thực thể con của \texttt{user\_account} (1:1 dùng chung PK); chịu trách nhiệm điều phối, duyệt phân công và đóng phiếu bảo trì. \\
+    \addlinespace[4pt]
+    \textbf{TÀI XẾ} ({\footnotesize\texttt{driver\_profile}}) & \texttt{user\_id} (PK, FK $\rightarrow$ \texttt{user\_account}), \texttt{license\_no} (Unique, NOT NULL), \texttt{license\_class}, \texttt{availability\_status}. & Thực thể con của \texttt{user\_account} (1:1 dùng chung PK); chỉ được phân công khi \texttt{availability\_status} sẵn sàng (BR-01, BR-08). \\
+    \addlinespace[4pt]
+    \textbf{KỸ THUẬT VIÊN} ({\footnotesize\texttt{technician\_profile}}) & \texttt{user\_id} (PK, FK $\rightarrow$ \texttt{user\_account}), \texttt{specialty}, \texttt{workshop\_cert\_no}. & Thực thể con của \texttt{user\_account} (1:1 dùng chung PK); chỉ thao tác trên phiếu bảo trì được phân công (BR-08). \\
+    \addlinespace[4pt]
+    \textbf{NHẬT KÝ KIỂM TOÁN} ({\footnotesize\texttt{fleet\_audit\_log}}) & \texttt{audit\_id} (PK), \texttt{actor\_id} (FK $\rightarrow$ \texttt{user\_account}), \texttt{action\_type} (NOT NULL), \texttt{resource\_type}, \texttt{resource\_id}, \texttt{change\_payload}, \texttt{created\_at}. & Lưu bất biến (chỉ thêm, không sửa/xóa) theo tham chiếu đa hình; đảm bảo truy vết thao tác phân quyền, phân công và bảo trì (NFR-05). \\
+    \addlinespace[4pt]
+    \textbf{PHƯƠNG TIỆN} ({\footnotesize\texttt{vehicle}}) & \texttt{vehicle\_id} (PK), \texttt{license\_plate} (Unique, NOT NULL), \texttt{model\_name}, \texttt{operational\_status} (NOT NULL), \texttt{nominal\_consumption\_kwh\_km}, \texttt{has\_restriction}. & \texttt{operational\_status} $\in$ \{\texttt{SAN\_SANG}, \texttt{DANG\_CHAY}, \texttt{CHO\_BAO\_TRI}, \texttt{DANG\_BAO\_TRI}, \texttt{HAN\_CHE}\}; chỉ giao chuyến khi \texttt{SAN\_SANG} và \texttt{has\_restriction = false} (BR-02). \\
+    \addlinespace[4pt]
+    \textbf{BỘ PIN} ({\footnotesize\texttt{battery\_pack}}) & \texttt{battery\_id} (PK), \texttt{profile\_id} (FK logic $\rightarrow$ \texttt{battery\_profile}), \texttt{nominal\_energy\_kwh} ($>0$), \texttt{current\_full\_energy\_kwh}, \texttt{ref\_capacity\_ah} ($>0$), \texttt{technical\_status}. & Chỉ lắp đặt khi \texttt{technical\_status} đạt chuẩn kỹ thuật và tương thích \texttt{profile\_id} của xe (BR-09). \\
+    \addlinespace[4pt]
+    \textbf{LIÊN KẾT XE - PIN} ({\footnotesize\texttt{vehicle\_battery\_link}}) & \texttt{link\_id} (PK), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{battery\_id} (FK $\rightarrow$ \texttt{battery\_pack}), \texttt{ticket\_id} (FK $\rightarrow$ \texttt{maintenance\_ticket}, nullable), \texttt{actor\_id} (FK $\rightarrow$ \texttt{user\_account}), \texttt{installed\_at} (NOT NULL), \texttt{removed\_at}, \texttt{is\_active}. & Hai \textit{partial unique index} trên \texttt{vehicle\_id} và \texttt{battery\_id} khi \texttt{is\_active = true} đảm bảo tại mỗi thời điểm 1 xe gắn tối đa 1 pin và ngược lại (BR-09, NFR-06). \\
+    \addlinespace[4pt]
+    \textbf{ĐIỂM SẠC GIẢ LẬP} ({\footnotesize\texttt{charging\_point}}) & \texttt{station\_id} (PK), \texttt{station\_name} (NOT NULL), \texttt{latitude}, \texttt{longitude}, \texttt{effective\_power\_kw} ($>0$). & Cấu hình cố định trước kịch bản, giả định luôn sẵn chỗ; dùng tính thời lượng sạc $T_{\text{sạc}} = E_{\text{sạc}} / P_{\text{sạc}}$ (BR-04). \\
+    \addlinespace[4pt]
+    \textbf{CA LÀM VIỆC} ({\footnotesize\texttt{shift}}) & \texttt{shift\_id} (PK), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{driver\_id} (FK $\rightarrow$ \texttt{driver\_profile}), \texttt{start\_time}, \texttt{end\_time}, \texttt{status}. & Ràng buộc \texttt{end\_time > start\_time} và \texttt{EXCLUDE USING gist} chặn chồng lấn thời gian trên cùng \texttt{vehicle\_id} hoặc \texttt{driver\_id} (BR-01, NFR-06). \\
+    \addlinespace[4pt]
+    \textbf{NHIỆM VỤ VẬN TẢI} ({\footnotesize\texttt{transport\_mission}}) & \texttt{mission\_id} (PK), \texttt{created\_by} (FK $\rightarrow$ \texttt{fleet\_manager\_profile}), \texttt{pickup\_loc}, \texttt{dropoff\_loc}, \texttt{window\_start}, \texttt{window\_end}, \texttt{distance\_km} ($>0$), \texttt{est\_duration\_min}, \texttt{route\_features\_json}, \texttt{status}. & Chỉ lưu đặc trưng biết hoặc ước lượng trước chuyến (chống rò rỉ dữ liệu cho RQ2); \texttt{window\_end > window\_start} (FR-02). \\
+    \addlinespace[4pt]
+    \textbf{CHUYẾN ĐI} ({\footnotesize\texttt{trip}}) & \texttt{trip\_id} (PK), \texttt{mission\_id} (FK $\rightarrow$ \texttt{transport\_mission}), \texttt{shift\_id} (FK $\rightarrow$ \texttt{shift}), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{driver\_id} (FK $\rightarrow$ \texttt{driver\_profile}), \texttt{approved\_by} (FK $\rightarrow$ \texttt{fleet\_manager\_profile}), \texttt{dispatch\_method}, \texttt{est\_energy\_kwh}, \texttt{trip\_status}, \texttt{confirmed\_at}, \texttt{checkin\_at}. & Xác nhận trong giao dịch có khóa đồng thời kiểm tra lại toàn bộ BR-01 đến BR-05 (FR-08, NFR-06). \\
+    \addlinespace[4pt]
+    \textbf{CHẶNG CHUYẾN ĐI} ({\footnotesize\texttt{trip\_leg}} -- \textit{Thực thể yếu}) & \texttt{trip\_id} (PK, FK $\rightarrow$ \texttt{trip}), \texttt{leg\_seq} (PK bộ phận, $\geq 1$), \texttt{station\_id} (FK $\rightarrow$ \texttt{charging\_point}, nullable), \texttt{est\_leg\_energy\_kwh}, \texttt{arrival\_energy\_kwh}, \texttt{charge\_added\_kwh} ($\geq 0$), \texttt{departure\_energy\_kwh}, \texttt{eta\_arrival}, \texttt{eta\_departure}. & Định danh phụ thuộc vào \texttt{trip}; kiểm tra \texttt{arrival\_energy\_kwh} $\geq E_{\text{dự\_trữ}}$ tại mọi mốc kể cả khi đến điểm sạc (BR-04). \\
+    \addlinespace[4pt]
+    \textbf{NHẬT KÝ GPS XE} ({\footnotesize\texttt{vehicle\_gps\_log}}) & \texttt{vehicle\_id} (PK, FK $\rightarrow$ \texttt{vehicle}), \texttt{event\_time} (PK, NOT NULL), \texttt{event\_id} (PK), \texttt{latitude}, \texttt{longitude}, \texttt{speed\_kmh}, \texttt{received\_at}. & Tổ chức dạng TimescaleDB \textit{hypertable} phân mảnh theo \texttt{event\_time}; trạng thái mới nhất xác định theo \texttt{event\_time} (BR-11). \\
+    \addlinespace[4pt]
+    \textbf{CẢNH BÁO PIN ĐỘI XE} ({\footnotesize\texttt{fleet\_battery\_alert}}) & \texttt{fleet\_alert\_id} (PK), \texttt{delivery\_id} (Unique, NOT NULL), \texttt{payload\_hash} (NOT NULL), \texttt{source\_alert\_id}, \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{trip\_id} (FK $\rightarrow$ \texttt{trip}, nullable), \texttt{trip\_status\_snapshot}, \texttt{severity}, \texttt{ack\_read\_by}, \texttt{ack\_read\_at}, \texttt{decision\_code}, \texttt{decided\_by}, \texttt{decided\_at}. & \texttt{UNIQUE(delivery\_id)} chống ghi trùng Outbox (NFR-03); lưu tách biệt xác nhận tiếp nhận, xác nhận đã đọc và hướng xử lý (BR-06). \\
+    \addlinespace[4pt]
+    \textbf{PHẢN ÁNH SỰ CỐ} ({\footnotesize\texttt{driver\_incident}}) & \texttt{incident\_id} (PK), \texttt{driver\_id} (FK $\rightarrow$ \texttt{driver\_profile}), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}), \texttt{trip\_id} (FK $\rightarrow$ \texttt{trip}, nullable), \texttt{description} (NOT NULL), \texttt{reported\_at}, \texttt{decision\_code}, \texttt{decided\_by}, \texttt{decided\_at}. & Tài xế chỉ gửi cho xe thuộc phạm vi phân công; lưu hướng xử lý của Quản lý để hiển thị phản hồi cho Tài xế (FR-13, BR-06, BR-08). \\
+    \addlinespace[4pt]
+    \textbf{PHIẾU BẢO TRÌ} ({\footnotesize\texttt{maintenance\_ticket}}) & \texttt{ticket\_id} (PK), \texttt{vehicle\_id} (FK $\rightarrow$ \texttt{vehicle}),\newline \texttt{technician\_id} (FK $\rightarrow$ \texttt{technician\_profile}), \texttt{opened\_by} (FK $\rightarrow$ \texttt{fleet\_manager\_profile}), \texttt{fleet\_alert\_id} (FK, nullable), \texttt{incident\_id} (FK, nullable), \texttt{source\_type}, \texttt{source\_id}, \texttt{status}, \texttt{inspection\_result}, \texttt{return\_requested\_at}, \texttt{closed\_by}, \texttt{closed\_at}. & \textit{Partial unique index} trên \texttt{(source\_type, source\_id)} khi phiếu đang mở đảm bảo tối đa 1 phiếu mở/nguồn sự cố (BR-07, NFR-06); đóng phiếu đòi hỏi đủ kết quả, pin hợp lệ và đề nghị trả xe (BR-10). \\
+    \addlinespace[4pt]
+    \textbf{XÁC NHẬN BÀN GIAO} ({\footnotesize\texttt{handover\_record}} -- \textit{Thực thể yếu}) & \texttt{ticket\_id} (PK, FK $\rightarrow$ \texttt{maintenance\_ticket}), \texttt{step\_seq} (PK bộ phận $\in \{1, 2, 3\}$), \texttt{step\_type} (NOT NULL), \texttt{actor\_id} (FK $\rightarrow$ \texttt{user\_account}), \texttt{confirmed\_at} (NOT NULL), \texttt{note}. & Định danh phụ thuộc vào \texttt{maintenance\_ticket}; cưỡng chế đúng trình tự 3 mốc: (1) Tài xế giao xe $\rightarrow$ (2) Kỹ thuật viên tiếp nhận $\rightarrow$ (3) Tài xế nhận lại xe sau khi duyệt đóng (FR-15, BR-08, BR-10). \\
+\end{longtable}
+}
+
+\section[Đặc tả 18 kiểu thực thể Phân hệ Quản lý và giám sát pin]{Đặc tả 18 kiểu thực thể Phân hệ Quản lý và giám sát pin (đi cặp với Hình~\ref{fig:erd-5-15})}
+\label{sec:app-thuc-the-pin}
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{5.65cm}@{}}
+    \caption{Đặc tả chi tiết 18 kiểu thực thể/quan hệ mức ý niệm Phân hệ Quản lý và giám sát pin thời gian thực}
+    \label{tab:dac-ta-thuc-the-pin} \\
+    \toprule
+    \textbf{Kiểu thực thể / Quan hệ} & \textbf{Thuộc tính (PK, FK, Unique)} & \textbf{Ràng buộc và ghi chú nghiệp vụ} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đặc tả 18 kiểu thực thể Phân hệ Quản lý và giám sát pin (tiếp theo)} \\
+    \toprule
+    \textbf{Kiểu thực thể / Quan hệ} & \textbf{Thuộc tính (PK, FK, Unique)} & \textbf{Ràng buộc và ghi chú nghiệp vụ} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{HỒ SƠ PIN} ({\footnotesize\texttt{battery\_profile}}) & \texttt{profile\_id} (PK), \texttt{measurement\_level} (NOT NULL), \texttt{chemistry}, \texttt{units\_json} (NOT NULL), \texttt{sample\_schema\_json}, \texttt{validation\_rules\_json}. & Khai báo cấp đo (\texttt{cell}/\texttt{pack}), đơn vị đo và quy tắc kiểm định tương thích cho nguồn dữ liệu và mô hình (FR-21, BR-11). \\
+    \addlinespace[4pt]
+    \textbf{NGUỒN DỮ LIỆU} ({\footnotesize\texttt{data\_source}}) & \texttt{source\_id} (PK), \texttt{profile\_id} (FK $\rightarrow$ \texttt{battery\_profile}), \texttt{source\_type}, \texttt{field\_mapping\_json} (NOT NULL), \texttt{status}. & Định nghĩa ánh xạ cột đầu vào sang lược đồ chuẩn của \texttt{battery\_profile} (FR-21). \\
+    \addlinespace[4pt]
+    \textbf{PHIÊN BẢN DỮ LIỆU} ({\footnotesize\texttt{dataset\_version}}) & \texttt{dataset\_version\_id} (PK), \texttt{source\_id} (FK $\rightarrow$ \texttt{data\_source}), \texttt{checksum} (NOT NULL), \texttt{file\_path} (NOT NULL), \texttt{table\_schema\_json}, \texttt{publish\_status}. & Lưu bất biến sau khi công bố; chỉ chuyển sang \texttt{PUBLISHED} khi \texttt{quality\_report} đạt chuẩn (FR-21, NFR-08). \\
+    \addlinespace[4pt]
+    \textbf{BÁO CÁO CHẤT LƯỢNG} ({\footnotesize\texttt{quality\_report}}) & \texttt{report\_id} (PK), \texttt{dataset\_version\_id} (Unique, FK $\rightarrow$ \texttt{dataset\_version}), \texttt{row\_count}, \texttt{error\_stats\_json}, \texttt{checked\_rules\_json}. & Gắn 1:1 với \texttt{dataset\_version}; ghi rõ số dòng hợp lệ và thống kê nguyên nhân lỗi (FR-21). \\
+    \addlinespace[4pt]
+    \textbf{TÁC VỤ NỀN} ({\footnotesize\texttt{background\_job}}) & \texttt{job\_id} (PK), \texttt{dataset\_version\_id} (FK, nullable), \texttt{job\_type} (NOT NULL), \texttt{params\_json}, \texttt{status}, \texttt{error\_message}, \texttt{created\_by}. & Theo dõi tiến trình nhập/kiểm định tệp bất đồng bộ và lưu thông báo lỗi khi thất bại (FR-21). \\
+    \addlinespace[4pt]
+    \textbf{PHIÊN BẢN MÔ HÌNH} ({\footnotesize\texttt{model\_version}}) & \texttt{model\_version\_id} (PK), \texttt{profile\_id} (FK $\rightarrow$ \texttt{battery\_profile}), \texttt{artifact\_checksum} (NOT NULL), \texttt{feature\_set\_json}, \texttt{library\_versions\_json}, \texttt{training\_meta\_json}. & Đóng gói bất biến mô hình tổ hợp IFD cùng \texttt{random\_seed} và siêu tham số phục vụ tái lập (FR-23, NFR-08). \\
+    \addlinespace[4pt]
+    \textbf{PHIÊN BẢN CHÍNH SÁCH} ({\footnotesize\texttt{policy\_version}}) & \texttt{policy\_version\_id} (PK), \texttt{profile\_id} (FK $\rightarrow$ \texttt{battery\_profile}), \texttt{trigger\_rules\_json}, \texttt{grouping\_rules\_json}, \texttt{close\_rules\_json}. & Quy định ngưỡng/điều kiện phát cảnh báo, gom đợt nhiều mẫu bất thường và đóng cảnh báo (FR-12, FR-23). \\
+    \addlinespace[4pt]
+    \textbf{CẤU HÌNH MẶC ĐỊNH} ({\footnotesize\texttt{runtime\_binding}}) & \texttt{binding\_id} (PK), \texttt{profile\_id} (Unique, FK $\rightarrow$ \texttt{battery\_profile}), \texttt{model\_version\_id} (FK $\rightarrow$ \texttt{model\_version}), \texttt{policy\_version\_id} (FK $\rightarrow$ \texttt{policy\_version}), \texttt{version\_no}, \texttt{updated\_at}. & Ràng buộc 1:1 theo \texttt{profile\_id}; mô hình và chính sách gắn kết bắt buộc cùng tương thích \texttt{profile\_id} (FR-23). \\
+    \addlinespace[4pt]
+    \textbf{PHIÊN PHÁT LẠI} ({\footnotesize\texttt{replay\_run}}) & \texttt{run\_id} (PK), \texttt{dataset\_version\_id} (FK), \texttt{model\_version\_id} (FK), \texttt{policy\_version\_id} (FK), \texttt{replay\_speed} ($>0$), \texttt{started\_at}, \texttt{ended\_at}, \texttt{status}, \texttt{created\_by}. & Khóa cứng bộ ba (bộ dữ liệu -- mô hình -- chính sách) ngay lúc khởi chạy; dừng bộ phát vẫn xử lý hết tồn đọng (FR-22, FR-23). \\
+    \addlinespace[4pt]
+    \textbf{ĐĂNG KÝ SỰ KIỆN} ({\footnotesize\texttt{event\_registry}} -- \textit{Thực thể yếu}) & \texttt{run\_id} (PK, FK $\rightarrow$ \texttt{replay\_run}), \texttt{event\_id} (PK bộ phận), \texttt{payload\_hash} (NOT NULL), \texttt{processing\_status}, \texttt{received\_at}. & Định danh phụ thuộc \texttt{replay\_run}; khóa tổng hợp \texttt{(run\_id, event\_id)} khử bản tin trùng và phát hiện xung đột theo \texttt{payload\_hash} (BR-11, NFR-03). \\
+    \addlinespace[4pt]
+    \textbf{DỮ LIỆU ĐO PIN} ({\footnotesize\texttt{telemetry}}) & \texttt{telemetry\_id} (PK), \texttt{measured\_at} (PK, NOT NULL), \texttt{run\_id}, \texttt{event\_id} (FK $\rightarrow$ \texttt{event\_registry}), \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{voltage\_v}, \texttt{current\_a}, \texttt{temperature\_c}, \texttt{soc\_pct}. & TimescaleDB \textit{hypertable} phân mảnh theo \texttt{measured\_at}; chỉ lưu mẫu hợp lệ sau kiểm định, giữ nguyên bản tin đến muộn trong lịch sử (BR-11). \\
+    \addlinespace[4pt]
+    \textbf{BẢN GHI CÁCH LY} ({\footnotesize\texttt{quarantine\_record}}) & \texttt{quarantine\_id} (PK), \texttt{run\_id}, \texttt{event\_id} (FK $\rightarrow$ \texttt{event\_registry}), \texttt{raw\_payload\_json}, \texttt{error\_code} (NOT NULL), \texttt{quarantine\_reason}, \texttt{created\_at}. & Lưu mẫu thiếu trường bắt buộc/sai đơn vị/sai cấu trúc kèm lý do để Quản trị viên tra cứu (FR-09, BR-11). \\
+    \addlinespace[4pt]
+    \textbf{KẾT QUẢ DỰ ĐOÁN} ({\footnotesize\texttt{prediction}}) & \texttt{prediction\_id} (PK), \texttt{run\_id}, \texttt{event\_id} (FK $\rightarrow$ \texttt{event\_registry}), \texttt{model\_version\_id} (FK $\rightarrow$ \texttt{model\_version}), \texttt{eval\_attempt}, \texttt{predicted\_label}, \texttt{model\_votes\_json}, \texttt{eval\_status}, \texttt{evaluated\_at}. & Lưu tách biệt nhãn ngắn hạn với trạng thái chất lượng dữ liệu; ghi \textit{chưa xác định} khi lỗi suy luận (FR-10, BR-03). \\
+    \addlinespace[4pt]
+    \textbf{CẢNH BÁO PIN} ({\footnotesize\texttt{alert}}) & \texttt{alert\_id} (PK), \texttt{policy\_version\_id} (FK $\rightarrow$ \texttt{policy\_version}), \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{severity}, \texttt{status}, \texttt{first\_seen\_at}, \texttt{last\_seen\_at}. & Quản lý vòng đời cảnh báo theo chính sách gom đợt; truy ngược được về chính sách và tập bằng chứng (FR-12). \\
+    \addlinespace[4pt]
+    \textbf{BẰNG CHỨNG CẢNH BÁO} ({\footnotesize\texttt{alert\_evidence}} -- \textit{Quan hệ N:M}) & \texttt{alert\_id} (PK, FK $\rightarrow$ \texttt{alert}), \texttt{prediction\_id} (PK, FK $\rightarrow$ \texttt{prediction}). & Liên kết nhiều -- nhiều giữa \texttt{alert} và \texttt{prediction}, đảm bảo truy vết đầy đủ mọi mẫu đo gây kích hoạt cảnh báo (FR-12, NFR-05). \\
+    \addlinespace[4pt]
+    \textbf{HỘP THƯ CHUYỂN GIAO} ({\footnotesize\texttt{delivery\_outbox}}) & \texttt{delivery\_id} (PK), \texttt{alert\_id} (FK $\rightarrow$ \texttt{alert}), \texttt{payload\_json} (NOT NULL), \texttt{status}, \texttt{created\_at}, \texttt{next\_retry\_at}. & Ghi đồng thời trong giao dịch tạo cảnh báo; giữ cố định \texttt{delivery\_id} khi gửi lại sang Đội xe để đảm bảo lũy đẳng (BR-06, NFR-03). \\
+    \addlinespace[4pt]
+    \textbf{LẦN THỬ CHUYỂN GIAO} ({\footnotesize\texttt{delivery\_attempt}} -- \textit{Thực thể yếu}) & \texttt{delivery\_id} (PK, FK $\rightarrow$ \texttt{delivery\_outbox}), \texttt{attempt\_no} (PK bộ phận, $\geq 1$), \texttt{sent\_at}, \texttt{http\_status\_code}, \texttt{error\_message}. & Định danh phụ thuộc \texttt{delivery\_outbox}; ghi nhận lịch sử từng lần gọi HTTP để kiểm toán chuyển giao (FR-12, NFR-03). \\
+    \addlinespace[4pt]
+    \textbf{NHẬT KÝ KIỂM TOÁN} ({\footnotesize\texttt{audit\_log}}) & \texttt{audit\_id} (PK), \texttt{actor\_id} (NOT NULL), \texttt{action\_type}, \texttt{resource\_type}, \texttt{resource\_id}, \texttt{change\_summary\_json}, \texttt{created\_at}. & Ghi vết bất biến theo mô hình đa hình mọi thao tác cấu hình nguồn, công bố dữ liệu, đổi mô hình và chạy phiên phát lại (NFR-05). \\
+\end{longtable}
+}

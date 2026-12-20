@@ -1,0 +1,29 @@
+\chapter{Tổng kết}
+\label{chap:tong-ket}
+
+\section{Kết quả đạt được}
+\label{sec:ket-qua-dat-duoc}
+
+Đối chiếu trực tiếp với hệ thống mục tiêu đã xác lập tại Mục~\ref{sec:muc-tieu} (Chương~\ref{chap:gioi-thieu}) cùng bộ đặc tả tại Chương~\ref{chap:he-thong-de-xuat} và Chương~\ref{chap:phan-tich-thiet-ke}, hệ thống \textbf{EV-Battery Fleet Manager (EV-BFM)} đã đạt được các kết quả trọng tâm sau:
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Đối chiếu với Mục tiêu tổng quát (Mục~\ref{subsec:muc-tieu-tong-quat}):} Nhóm đã khảo sát có hệ thống các công trình nghiên cứu và phần mềm thương mại tham khảo (Chương~\ref{chap:cong-trinh-lien-quan}), định hình hoàn chỉnh hệ thống EV-BFM kết nối thống nhất hai phân hệ nghiệp vụ (\textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}) với \textbf{Phân hệ AI hỗ trợ ra quyết định}. Thiết kế hợp nhất đã liên kết xuyên suốt từ giám sát viễn trắc pin, phát hiện bất thường ngắn hạn, dự báo nhu cầu năng lượng trước chuyến, kiểm tra năng lượng -- dừng sạc theo chặng đến phân công và bảo trì khép kín trên cùng một nền tảng triển khai Docker Compose.
+    \item \textbf{Đối chiếu với năm Mục tiêu hệ thống (Mục~\ref{subsec:muc-tieu-he-thong}):}
+    \begin{itemize}[leftmargin=*]
+        \item \textit{Nhất quán vòng đời tài sản và phân quyền theo vai trò (Mục tiêu a, e):} Đặc tả đầy đủ 11 quy tắc nghiệp vụ (BR-01 đến BR-11), 19 User Stories, 23 yêu cầu chức năng (FR-01 đến FR-23), 8 yêu cầu phi chức năng (NFR-01 đến NFR-08) và 7 nhóm yêu cầu dữ liệu; thiết kế mô hình ý niệm EER/ERD chuẩn Chen (Hình~\ref{fig:erd-5-14}, Hình~\ref{fig:erd-5-15}, đặc tả 37 kiểu thực thể tại Phụ lục~\ref{app:dac-ta-thuc-the}) ánh xạ sang \textbf{37 bảng cơ sở dữ liệu quan hệ} trên PostgreSQL/TimescaleDB (19 bảng Phân hệ Đội xe \& Xác thực dùng chung với phân cấp Total--Disjoint cho 4 vai trò RBAC, và 18 bảng Phân hệ Pin).
+        \item \textit{Điều phối khả thi về năng lượng, giám sát kịp thời và bảo trì khép kín (Mục tiêu b, c, d):} Hoàn thiện 6 biểu đồ hoạt động, 2 sơ đồ ca sử dụng UML 2.5 (17 đặc tả ca sử dụng), kiến trúc phân tách miền (Hình~\ref{fig:arch-5-9}), 2 lược đồ tuần tự liên phân hệ (Hình~\ref{fig:seq-5-11}, Hình~\ref{fig:seq-5-12}), hợp đồng API tích hợp (\texttt{GET} \path{/api/v1/internal/battery-assessments} và Outbox \texttt{POST} \path{/api/v1/fleet/battery-events}), đường ống xử lý luồng Kafka -- TimescaleDB -- Outbox chống trùng/cách ly mẫu lỗi, cùng bộ 25 ca kiểm thử chức năng và 5 mốc đo độ trễ \texttt{t0}--\texttt{t4}.
+    \end{itemize}
+    \item \textbf{Đối chiếu với ba Vấn đề nghiên cứu (Mục~\ref{subsec:muc-tieu-nghien-cuu} và RQ1--RQ3 tại Mục~\ref{subsec:cac-van-de-nghien-cuu}):} Thiết lập hoàn chỉnh thiết kế mô hình, ma trận ánh xạ hai trục tình trạng pin (Bảng~\ref{tab:hai-truc-pin}) và giao thức đánh giá chống rò rỉ dữ liệu tái lập được (NFR-08) cho cả ba bài toán: (i) đối sánh tổ hợp IFD (K-means ngoại tuyến + biểu quyết đa số SVM, DT, RF) với từng bộ phân loại thành phần ở cấp mẫu (RQ1); (ii) đối sánh hồi quy đa biến/Ridge với suất tiêu thụ tham chiếu có hiệu chỉnh cho dự báo năng lượng trước chuyến (RQ2); và (iii) đối sánh lọc theo luật/tham lam với tối ưu hóa tổ hợp có ràng buộc trên Google OR-Tools cho điều phối xe và dừng sạc giả lập (RQ3).
+\end{enumerate}
+
+\section{Hạn chế hiện tại và hướng phát triển}
+\label{sec:huong-phat-trien}
+
+Trong giới hạn thời lượng và phạm vi hiện tại, hệ thống EV-BFM còn bốn hạn chế chính và được chuyển hóa trực tiếp thành các hạng mục trọng tâm cho \textbf{Giai đoạn 2 (Đồ án Tốt nghiệp --- 15 tuần)}:
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Phạm vi dữ liệu và sức khỏe pin dài hạn:} Hiện tại EV-BFM tập trung suy luận ngắn hạn IFD trên từng mẫu điện áp -- nhiệt độ và hiển thị bối cảnh sức khỏe dài hạn khi có nguồn phù hợp. Giai đoạn 2 sẽ mở rộng mô hình chuỗi thời gian đánh giá suy giảm dung lượng (SoH/RUL) dài hạn trên tập dữ liệu chu kỳ đa điều kiện (kết hợp PyBaMM và dữ liệu sạc thực tế) và hiệu chỉnh chính sách gom đợt cảnh báo.
+    \item \textbf{Mô hình hóa trạm sạc và dự báo năng lượng cấp chặng:} Điểm sạc hiện giả lập công suất cố định và luôn sẵn chỗ; kiểm tra cấp chặng dùng suất tiêu thụ hiệu chỉnh. Giai đoạn 2 sẽ nâng cấp bài toán điều phối xét thêm dung lượng trụ sạc, hàng đợi thời gian thực và thu thập/mô phỏng dữ liệu có nhãn năng lượng ở cấp chặng cho mô hình hồi quy nâng cao (như XGBoost/LightGBM có kiểm soát quá khớp).
+    \item \textbf{Đo tải, chịu lỗi và quan sát hệ thống (\textit{Observability}):} Hệ thống hiện triển khai trên một máy chủ Docker Compose (1 broker Kafka). Giai đoạn 2 sẽ hoàn thiện bộ đo kiểm tải tự động dài hạn, bổ sung giám sát hệ thống (Prometheus/Grafana) để theo dõi độ trễ \texttt{t0}--\texttt{t4}, hàng đợi tồn đọng và kiểm thử kịch bản chịu lỗi mạng sâu hơn.
+    \item \textbf{Hoàn thiện giao diện vận hành và nghiệm thu toàn diện:} Tối ưu hiệu năng hiển thị bản đồ ở quy mô đội xe lớn hơn (\textit{marker clustering}, WebSocket/SSE đẩy cập nhật trực tiếp), hoàn thiện báo cáo xuất tệp và thực hiện kiểm thử chấp nhận toàn trình trước khi bảo vệ Đồ án Tốt nghiệp.
+\end{enumerate}

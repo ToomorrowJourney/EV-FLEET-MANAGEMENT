@@ -9,5 +9,8 @@ build/
 *.lof
 *.lot
 *.out
-/frontmatter/thong-tin.local.tex
-/source/toi-2.4.3-original.md
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb

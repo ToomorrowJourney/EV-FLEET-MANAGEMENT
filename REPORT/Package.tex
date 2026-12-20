@@ -1,0 +1,207 @@
+%% ============================================ %%
+%% -------- Cấu hình Layout & Lề trang -------- %%
+%% ============================================ %%
+\usepackage{wallpaper}   % Chèn khung bìa (frame.png)
+\usepackage{fancyhdr}    % Tùy chỉnh header và footer
+\usepackage{lastpage}    % Hỗ trợ \pageref{LastPage} nếu cần
+\usepackage{setspace}    % Giãn dòng chuẩn báo cáo (1.3 ~ 1.5 trong Word)
+\onehalfspacing
+
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=3cm,
+    right=2cm,
+    top=2cm,
+    bottom=2cm,
+    includehead,
+    includefoot,
+    headheight=42pt, % Đủ không gian cho Logo BK + 2 dòng Khoa/Trường + khoảng hở gạch ngang
+    headsep=12pt,
+    footskip=22pt
+}
+
+%% ============================================ %%
+%% -------- Tiếng Việt & Kiểu chữ ------------- %%
+%% ============================================ %%
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{indentfirst}
+
+\usepackage[normalem]{ulem}
+\usepackage[makeroom]{cancel}
+\usepackage{xcolor}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\definecolor{bkblue}{RGB}{0, 51, 153}
+
+%% ============================================ %%
+%% -------- Tiêu đề Chương & Mục lục ---------- %%
+%% ============================================ %%
+\usepackage{titlesec}
+\usepackage{needspace}
+\titleformat{\chapter}[display]
+    {\normalfont\LARGE\bfseries\color{black}\filright}
+    {\chaptertitlename\ \thechapter}{8pt}{\LARGE\MakeUppercase}
+\titlespacing{\chapter}{0pt}{8pt}{20pt}
+
+\usepackage{tocloft}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsecnumwidth}{2.5em}
+\setlength{\cftsubsecnumwidth}{3.2em}
+\setlength{\cftsubsubsecnumwidth}{4.0em}
+
+\setcounter{secnumdepth}{3} % Đánh số đến mức 1.1.1.1 (subsubsection)
+\setcounter{tocdepth}{3}    % Hiển thị Mục lục đến mức subsection/subsubsection
+
+% Tên các mục chuẩn tiếng Việt theo Template báo cáo ĐACN
+\addto\captionsvietnamese{%
+    \renewcommand{\chaptername}{Chương}%
+    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\listfigurename}{Danh mục hình}%
+    \renewcommand{\listtablename}{Danh mục bảng}%
+    \renewcommand{\bibname}{Tài liệu tham khảo}%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+    \renewcommand{\appendixname}{Phụ lục}%
+}
+
+%% ============================================ %%
+%% -------- Toán học & Định lý ---------------- %%
+%% ============================================ %%
+\usepackage{amsmath, amssymb, amsthm, amscd}
+\usepackage{mathptmx}   % Font toán học kiểu Times (tương thích amssymb/amsthm)
+\usepackage{tgtermes}   % TeX Gyre Termes — chuẩn Times New Roman hỗ trợ đầy đủ tiếng Việt T5
+\usepackage{bm}
+\newtheorem{theorem}{\textbf{Định lý}}[chapter]
+\newtheorem{property}{\textbf{Tính chất}}[chapter]
+\newtheorem{proposition}{\textbf{Mệnh đề}}[chapter]
+\newtheorem{corollary}[proposition]{\textbf{Hệ quả}}
+\newtheorem{lemma}[proposition]{\textbf{Bổ đề}}
+\newtheorem{exer}{\textbf{Bài toán}}[chapter]
+
+%% ============================================ %%
+%% -------- Hình ảnh & Sơ đồ ------------------ %%
+%% ============================================ %%
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\graphicspath{ {./Images/} }
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, backgrounds, automata, positioning, calc}
+
+\captionsetup[figure]{labelfont={small,bf}, textfont={small,it}, aboveskip=6pt, belowskip=4pt}
+\captionsetup[table]{labelfont={small,bf}, textfont={small,it}, aboveskip=6pt, belowskip=4pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+%% ============================================ %%
+%% -------- Bảng biểu & Danh sách ------------- %%
+%% ============================================ %%
+\usepackage{enumitem}
+\usepackage{rotating}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{diagbox}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+
+% Bỏ chú thích 3 dòng dưới nếu biên dịch bằng -shell-escape và muốn dùng minted
+% \usepackage{minted}
+% \setminted{breaklines=true, breakanywhere=true}
+% \usemintedstyle{vs}
+
+%% ============================================ %%
+%% -------- Mã nguồn (Listings) --------------- %%
+%% ============================================ %%
+\usepackage{listings}
+\definecolor{vscBackground}{rgb}{0.15, 0.16, 0.17}
+\definecolor{vscText}{rgb}{0.87, 0.87, 0.87}
+\definecolor{vscKeyword}{rgb}{0.82, 0.41, 0.12}
+\definecolor{vscString}{rgb}{0.58, 0.87, 0.53}
+\definecolor{vscComment}{rgb}{0.47, 0.53, 0.6}
+
+\lstset{
+    basicstyle=\ttfamily\small\color{vscText},
+    backgroundcolor=\color{vscBackground},
+    keywordstyle=\color{vscKeyword}\bfseries,
+    stringstyle=\color{vscString},
+    commentstyle=\color{vscComment}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    numbersep=10pt,
+    tabsize=4,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray}
+}
+
+%% ============================================ %%
+%% -------- Header & Footer ------------------- %%
+%% ============================================ %%
+\fancypagestyle{main}{%
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0.8pt}
+    \renewcommand{\footrulewidth}{0.8pt}
+    \fancyhead[L]{%
+        \vbox{%
+            \hbox{%
+                \renewcommand{\arraystretch}{1.05}%
+                \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+                    \raisebox{\dimexpr -0.5\height + 0.5ex \relax}{\includegraphics[width=9.5mm, height=9.5mm]{Images/hcmut.png}} &
+                    \begin{tabular}[c]{@{}l@{}}
+                        \textbf{Trường Đại học Bách khoa -- ĐHQG TP.HCM}\\
+                        \small Khoa Khoa học \& Kỹ thuật Máy tính
+                    \end{tabular}
+                \end{tabular}%
+            }%
+            \vskip 5pt
+        }%
+    }
+    \fancyfoot[L]{\scriptsize \ttfamily Báo cáo Đồ án Chuyên ngành -- HK261}
+    \fancyfoot[R]{\scriptsize \ttfamily Trang \thepage}
+}
+
+% Áp dụng cùng kiểu footer gọn cho phần đầu (không header)
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.8pt}
+    \fancyfoot[L]{\scriptsize \ttfamily Báo cáo Đồ án Chuyên ngành -- HK261}
+    \fancyfoot[R]{\scriptsize \ttfamily Trang \thepage}
+}
+
+% Bật header cho toàn bộ nội dung chính (bao gồm cả trang mở đầu chương)
+\makeatletter
+\newcommand{\enablemainheader}{%
+    \pagestyle{main}%
+    \let\ps@plain\ps@main
+}
+% Cho phép ngắt trang sạch giữa các đề mục khung khi chưa điền nội dung văn bản
+\newcommand{\sectionbreak}{%
+    \par\@nobreakfalse\everypar{}\penalty 0\relax
+}
+\makeatother
+
+\pagestyle{plain}
+
+%% ============================================ %%
+%% -------- Siêu liên kết (đặt cuối cùng) ----- %%
+%% ============================================ %%
+\usepackage[unicode, colorlinks=true, linkcolor=bkblue, filecolor=bkblue, urlcolor=bkblue, citecolor=bkblue]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-\do\_\do\/\do\.\do\*}
+\hypersetup{
+    pdftitle={Báo cáo Đồ án Chuyên ngành - Xây dựng Hệ thống Quản lý Đội xe Điện Thời gian thực Hỗ trợ bởi AI},
+    pdfauthor={Bùi Quế Lâm, Lê Vũ Minh Hiếu},
+}

@@ -1,0 +1,1520 @@
+\chapter{Phân tích và Thiết kế}
+\label{chap:phan-tich-thiet-ke}
+
+Chương này cụ thể hóa bộ yêu cầu ở Chương~\ref{chap:he-thong-de-xuat} thành mô hình quy trình nghiệp vụ, mô hình tương tác và phương án thiết kế hệ thống. Phần phân tích làm rõ trách nhiệm của từng vai trò trong điều phối, giám sát pin và bảo trì; trên cơ sở đó, đề tài xây dựng kiến trúc tích hợp, thiết kế dữ liệu, mô hình AI, giao diện và bộ ca kiểm thử tương ứng.
+
+\section{Phân tích}
+\label{sec:phan-tich}
+
+\subsection{Mô hình hóa quy trình nghiệp vụ}
+\label{subsec:mo-hinh-quy-trinh}
+
+Từ các quy trình và yêu cầu tại Chương~\ref{chap:he-thong-de-xuat}, mục này dùng biểu đồ hoạt động (\textit{Activity Diagram}) mô tả sáu quy trình cốt lõi của hệ thống. Ba quy trình đầu thuộc luồng vận hành đội xe (lập lịch và phân công chuyến đi; xử lý cảnh báo pin và phản ánh sự cố; bảo trì và bàn giao xe). Ba quy trình sau thuộc luồng quản trị dữ liệu và đánh giá pin (kiểm tra, công bố bộ dữ liệu pin; vận hành phiên phát lại dữ liệu pin; tiếp nhận viễn trắc, đánh giá bất thường pin và chuyển giao cảnh báo). Mỗi biểu đồ chia làn hoạt động (\textit{swimlane}) theo các vai trò và thành phần tham gia (\textbf{Giao diện}, \textbf{Hệ thống} hoặc phân hệ tích hợp) để phân định rõ trách nhiệm và trình tự thực thi.
+
+\subsubsection{Lập lịch và phân công chuyến đi}
+\label{subsubsec:act-phan-cong}
+
+Quy trình tại Hình~\ref{fig:act-5-1} bắt đầu khi Quản lý đội xe chọn nhiệm vụ vận tải và yêu cầu gợi ý phân công. Hệ thống sàng lọc xe và tài xế theo lịch làm việc, trạng thái khai thác, tình trạng pin và độ mới dữ liệu giám sát. Các phương án qua lọc được kiểm tra năng lượng, mức dự trữ và mốc thời gian theo từng chặng; nếu có ghé điểm sạc giả lập, hệ thống kiểm tra xe còn đủ dự trữ lúc tới điểm sạc trước khi cộng lượng điện nạp và thời lượng dừng. Trường hợp chưa tìm được phương án khả thi, giao diện hiển thị rõ lý do để Quản lý điều chỉnh kế hoạch.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.84\textheight, keepaspectratio]{Images/act_5_1.jpg}
+    \caption{Biểu đồ hoạt động lập lịch và phân công chuyến đi}
+    \label{fig:act-5-1}
+\end{figure}
+
+Khi Quản lý chọn và xác nhận phương án, hệ thống kiểm tra lại toàn bộ điều kiện bắt buộc tại thời điểm xác nhận. Nếu còn thỏa mãn, hệ thống lưu phân công, người xác nhận, thời điểm và gửi lịch chuyến cho tài xế; nếu điều kiện đã thay đổi, giao diện nêu rõ lý do từ chối và giữ nguyên lịch hiện có.
+
+\subsubsection{Tiếp nhận và xử lý cảnh báo pin, phản ánh sự cố}
+\label{subsubsec:act-canh-bao}
+
+Hình~\ref{fig:act-5-2} mô tả hai nguồn đầu vào sự cố. Với phản ánh sự cố, Tài xế gửi nội dung cho xe mình phụ trách và hệ thống lưu phản ánh hợp lệ. Với cảnh báo pin, hệ thống kiểm tra mã chuyển giao: cảnh báo mới được lưu kèm thông tin chuyến đang chạy (nếu có), sau đó hệ thống trả xác nhận tiếp nhận và thông báo cho Quản lý. Nếu nhận lại cùng mã và cùng nội dung, hệ thống trả lại xác nhận đã lưu; nếu cùng mã nhưng khác nội dung, hệ thống ghi nhận xung đột.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth, height=0.71\textheight, keepaspectratio]{Images/act_5_2.jpg}
+    \caption{Biểu đồ hoạt động tiếp nhận và xử lý cảnh báo pin, phản ánh sự cố}
+    \label{fig:act-5-2}
+\end{figure}
+
+Giao diện hiển thị hồ sơ theo phạm vi quyền và tách riêng trạng thái chất lượng dữ liệu với cảnh báo pin. Sau khi xem nội dung và căn cứ, Quản lý xác nhận đã đọc cảnh báo và chọn hướng xử lý (tiếp tục theo dõi, điều chỉnh kế hoạch hoặc yêu cầu kiểm tra kỹ thuật); hệ thống lưu tách biệt xác nhận đã đọc và quyết định xử lý kèm người thực hiện, thời điểm, rồi hiển thị thông tin xác nhận hướng xử lý cho cả Quản lý và Tài xế phụ trách.
+
+\subsubsection{Bảo trì và bàn giao xe}
+\label{subsubsec:act-bao-tri}
+
+Quy trình tại Hình~\ref{fig:act-5-3} bắt đầu khi Quản lý mở phiếu bảo trì từ cảnh báo, phản ánh hoặc yêu cầu kiểm tra chủ động và giao cho Kỹ thuật viên. Nếu nguồn sự cố đã có phiếu đang mở, hệ thống mở lại phiếu hiện có để tiếp tục xử lý. Với phiếu mới, xe chuyển sang trạng thái \textit{chờ bảo trì} và bị chặn phân công chuyến mới; xe chuyển sang \textit{đang bảo trì} sau khi Tài xế xác nhận giao xe và Kỹ thuật viên xác nhận tiếp nhận tại xưởng.
+
+\begin{figure}[p]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=0pt}
+    \includegraphics[width=1.0\textwidth, height=0.965\textheight, keepaspectratio]{Images/act_5_3.jpg}
+    \caption{Biểu đồ hoạt động bảo trì và bàn giao xe}
+    \label{fig:act-5-3}
+\end{figure}
+
+Kỹ thuật viên tiến hành kiểm tra, ghi kết quả, cập nhật lịch sử liên kết xe -- pin (nếu tháo, lắp hoặc thay pin) và chỉ đề nghị trả xe khi đã có kết quả kiểm tra cùng bộ pin hợp lệ; hệ thống ghi nhận đề nghị này và gửi thông báo hoàn tất bảo trì cho Quản lý. Quản lý rà soát hồ sơ để duyệt đóng phiếu: nếu chưa đủ điều kiện, hệ thống báo phần thiếu và giữ phiếu mở; nếu đạt, hệ thống đóng phiếu, lưu căn cứ xử lý và kiểm tra hạn chế khai thác còn hiệu lực. Trường hợp vẫn còn hạn chế, giao diện hiển thị rõ trạng thái hạn chế để Quản lý theo dõi; ngược lại, hệ thống chuyển xe sang trạng thái \textit{sẵn sàng} và thông báo cho Tài xế đến nhận lại xe, sau đó lưu xác nhận nhận lại xe và cập nhật trạng thái bàn giao của xe.
+
+\clearpage
+\subsubsection{Kiểm tra và công bố bộ dữ liệu pin}
+\label{subsubsec:act-cong-bo-du-lieu}
+
+Hình~\ref{fig:act-5-4} trình bày quy trình chuẩn bị dữ liệu pin trước khi phát lại. Quản trị viên cấu hình hoặc chọn nguồn đo, chọn hồ sơ đo và tải tệp dữ liệu lên giao diện. Hệ thống đối chiếu cấu hình nguồn và bộ dữ liệu với hồ sơ đo (ánh xạ trường, cấp đo, đơn vị, trường bắt buộc) rồi lưu báo cáo kiểm định kèm lý do lỗi nếu có.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth, height=0.60\textheight, keepaspectratio]{Images/act_5_4.jpg}
+    \caption{Biểu đồ hoạt động kiểm tra và công bố bộ dữ liệu pin}
+    \label{fig:act-5-4}
+\end{figure}
+
+Nếu chưa đạt yêu cầu, giao diện báo lý do để Quản trị viên chỉnh tệp hoặc cấu hình nguồn rồi kiểm tra lại. Khi đạt kiểm định, Quản trị viên xem báo cáo và xác nhận công bố phiên bản bộ dữ liệu để sử dụng cho các phiên phát lại.
+
+\clearpage
+\subsubsection{Vận hành phiên phát lại dữ liệu pin}
+\label{subsubsec:act-phat-lai}
+
+Theo Hình~\ref{fig:act-5-5}, Quản trị viên chọn bộ dữ liệu pin đã công bố cùng cấu hình suy luận IFD để gửi yêu cầu khởi tạo phiên phát lại. Hệ thống kiểm tra quyền truy cập và tính tương thích giữa hồ sơ đo, mô hình, chính sách và bộ dữ liệu: nếu chưa tương thích thì giao diện hiển thị lý do để Quản trị viên điều chỉnh cấu hình hoặc hủy phiên; nếu hợp lệ thì hệ thống chốt cấu hình phiên và bắt đầu chạy lại luồng sự kiện.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=2pt}
+    \includegraphics[width=0.90\textwidth, height=0.58\textheight, keepaspectratio]{Images/act_5_5.jpg}
+    \caption{Biểu đồ hoạt động vận hành phiên phát lại dữ liệu pin}
+    \label{fig:act-5-5}
+\end{figure}
+
+Trong phiên chạy, giao diện cập nhật liên tục tiến độ và bộ đếm sự kiện (đã phát, xử lý, cách ly, tồn đọng) để Quản trị viên theo dõi. Khi Quản trị viên chủ động yêu cầu dừng bộ phát, hệ thống ngừng phát sự kiện mới nhưng vẫn hoàn tất xử lý phần sự kiện đã chuyển sang luồng đánh giá; ngược lại, hệ thống tiếp tục phát hết bộ dữ liệu. Sau khi xử lý xong tồn đọng, hệ thống cập nhật tổng kết phiên để Quản trị viên tra cứu kết quả đánh giá, bản ghi cách ly và lịch sử chuyển giao cảnh báo.
+
+\clearpage
+\subsubsection{Tiếp nhận viễn trắc, đánh giá bất thường pin và chuyển giao cảnh báo}
+\label{subsubsec:act-danh-gia-canh-bao}
+
+Hình~\ref{fig:act-5-6} mô tả luồng xử lý từng gói dữ liệu đo pin gửi vào hệ thống (liên tục với cờ trực tiếp hoặc phát lại). Khi tiếp nhận sự kiện, hệ thống kiểm tra chống trùng theo cặp định danh phiên và sự kiện (\texttt{run\_id}, \texttt{event\_id}); nếu phát hiện sự kiện trùng cùng nội dung thì bỏ qua, còn nếu xung đột nội dung thì ghi nhận xung đột và kết thúc xử lý mẫu đó. Với sự kiện không trùng, hệ thống kiểm định mẫu theo hồ sơ pin; mẫu không hợp lệ được lưu vào danh sách cách ly kèm lý do lỗi.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=2pt}
+    \includegraphics[width=0.90\textwidth, height=0.53\textheight, keepaspectratio]{Images/act_5_6.jpg}
+    \caption{Biểu đồ hoạt động tiếp nhận viễn trắc, đánh giá bất thường pin và chuyển giao cảnh báo}
+    \label{fig:act-5-6}
+\end{figure}
+
+Mỗi mẫu hợp lệ sau kiểm định được đưa qua mô hình IFD để phân loại bất thường ngắn hạn và lưu kết quả đánh giá. Nếu bất thường chưa thỏa chính sách cảnh báo thì luồng xử lý kết thúc; ngược lại, hệ thống lưu cảnh báo cùng bản ghi chuyển giao và gửi sang Phân hệ Quản lý đội xe qua API nội bộ kèm mã chuyển giao ổn định (\texttt{delivery\_id}) theo luồng Hình~\ref{fig:act-5-2}. Phân hệ Quản lý đội xe kiểm tra chống trùng theo \texttt{delivery\_id}, lưu cảnh báo, thông báo tức thời cho Quản lý rồi trả phản hồi xác nhận để hệ thống cập nhật trạng thái chuyển giao (\textit{Đã xác nhận}, \textit{Chờ gửi lại} hoặc \textit{Từ chối}).
+
+\clearpage
+\subsection{Mô hình hóa tương tác}
+\label{subsec:mo-hinh-tuong-tac}
+
+Để làm rõ ranh giới chức năng và mối tương tác giữa bốn nhóm người dùng (Quản lý đội xe, Tài xế, Kỹ thuật viên, Quản trị viên) với hai phân hệ nghiệp vụ, hệ thống được mô hình hóa bằng hai sơ đồ Use Case: Hình~\ref{fig:uc-5-7} thể hiện 11 ca sử dụng thuộc \textbf{Phân hệ Quản lý đội xe và Quản trị tài khoản chung} (\texttt{UC-F01} đến \texttt{UC-F11}), còn Hình~\ref{fig:uc-5-8} thể hiện 6 ca sử dụng thuộc \textbf{Phân hệ Dữ liệu và phát hiện bất thường pin} (\texttt{UC-P01} đến \texttt{UC-P06}). Hai cơ chế tích hợp nội bộ giữa hai phân hệ (đọc kết quả đánh giá pin qua API nội bộ và đẩy cảnh báo pin qua hộp thư Outbox) không tách thành tác nhân ngoài trên sơ đồ Use Case mà được đặc tả trong lược đồ tuần tự (Mục~\ref{subsec:thiet-ke-luoc-do-tuan-tu}) và hợp đồng API tích hợp (Mục~\ref{subsec:thiet-ke-api}). Các bước xử lý nội bộ như kiểm tra cấu trúc bản tin, chống trùng lặp, suy luận IFD hay ước lượng năng lượng được đặc tả ngay trong luồng thực thi của từng ca sử dụng thay vì tách thành các ca sử dụng độc lập.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=2pt}
+    \includegraphics[width=0.88\textwidth, height=0.62\textheight, keepaspectratio]{Images/uc_5_7_doi_xe.jpg}
+    \caption{Sơ đồ Use Case của phân hệ quản lý đội xe và tài khoản chung (\texttt{UC-F01} đến \texttt{UC-F11})}
+    \label{fig:uc-5-7}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=2pt}
+    \includegraphics[width=0.78\textwidth, height=0.60\textheight, keepaspectratio]{Images/uc_5_8_pin.jpg}
+    \caption{Sơ đồ Use Case của phân hệ dữ liệu và phát hiện bất thường pin (\texttt{UC-P01} đến \texttt{UC-P06})}
+    \label{fig:uc-5-8}
+\end{figure}
+
+\clearpage
+\subsubsection{Đặc tả các ca sử dụng Phân hệ Quản lý đội xe và Tài khoản chung}
+\label{subsubsec:uc-doi-xe}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F01} -- Quản lý hồ sơ xe, bộ pin và lịch sử liên kết}
+    \label{tab:uc-f01}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản lý đội xe đã đăng nhập với quyền hợp lệ. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý chọn danh mục xe hoặc bộ pin và nhập thông tin tạo mới/cập nhật (mã định danh, trạng thái khai thác, thông số tương thích, năng lượng danh định/toàn dải hiện tại). \newline 2. Hệ thống kiểm tra trường bắt buộc, tính duy nhất của mã xe/mã pin và tính hợp lệ của thông số. \newline 3. Hệ thống lưu hồ sơ, giữ nguyên lịch sử liên kết hiện có và ghi nhận người thực hiện, thời điểm. \newline 4. Quản lý tra cứu bộ pin đang gắn trên xe và lịch sử tháo/lắp theo mốc thời gian. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu mã xe/mã pin bị trùng hoặc thiếu thông số năng lượng bắt buộc, hệ thống từ chối lưu và thông báo rõ trường lỗi. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Hồ sơ xe và bộ pin được lưu nhất quán, sẵn sàng dùng cho lập lịch và đối chiếu liên kết xe -- pin. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-01, FR-01, BR-09. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F02} -- Quản lý nhiệm vụ vận tải và ca làm việc}
+    \label{tab:uc-f02}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản lý đội xe đã đăng nhập; danh mục xe và tài xế đã có trong hệ thống. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý tạo hoặc cập nhật nhiệm vụ vận tải (điểm nhận, điểm giao, khung giờ phục vụ và các đặc trưng tuyến biết trước chuyến). \newline 2. Quản lý lập hoặc chỉnh sửa ca làm việc cho xe và tài xế theo khung thời gian khai thác. \newline 3. Hệ thống kiểm tra hợp lệ khung giờ, không chồng lấn ca trên cùng xe hoặc cùng tài xế và đủ thời gian chuyển tiếp nếu nối nhiều chuyến. \newline 4. Hệ thống lưu nhiệm vụ và ca làm việc. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 3, nếu khung giờ sai logic hoặc phát sinh xung đột lịch của cùng xe/tài xế, hệ thống từ chối lưu và chỉ rõ ca bị chồng lấn. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Nhiệm vụ vận tải và ca làm việc sẵn sàng làm đầu vào cho quy trình gợi ý điều phối. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-02, FR-02, FR-03, BR-01. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F03} -- Xem gợi ý điều phối và xác nhận phân công}
+    \label{tab:uc-f03}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe (chính), Tài xế (nhận lịch). \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Có nhiệm vụ vận tải chưa phân công, ca làm việc phù hợp và cấu hình điểm sạc giả lập. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý chọn nhiệm vụ vận tải và yêu cầu hệ thống gợi ý phương án phân công. \newline 2. Hệ thống truy vấn tình trạng pin mới nhất từ phân hệ pin, sàng lọc xe/tài xế theo lịch làm việc, trạng thái khai thác, tình trạng pin và chất lượng dữ liệu. \newline 3. Hệ thống ước lượng năng lượng tiêu thụ, kiểm tra năng lượng khả dụng, mức dự trữ và mốc thời gian theo từng chặng (kể cả dừng sạc giả lập nếu cần) rồi trình các phương án khả thi. \newline 4. Quản lý chọn phương án và nhấn xác nhận phân công. \newline 5. Hệ thống kiểm tra lại toàn bộ điều kiện bắt buộc tại thời điểm xác nhận, lưu phân công kèm người duyệt, thời điểm và gửi lịch chuyến cho Tài xế. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 3, nếu không có phương án khả thi (thiếu dữ liệu pin, vi phạm năng lượng hoặc khung giờ), giao diện hiển thị rõ ràng buộc chưa đạt. Tại bước 5, nếu phát sinh xung đột đồng thời hoặc xe vừa chuyển sang \textit{chờ bảo trì}, hệ thống từ chối xác nhận, giữ nguyên lịch cũ và nêu lý do. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Lịch phân công được lưu nhất quán và hiển thị trong danh sách chuyến của Tài xế phụ trách. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-03, FR-05 đến FR-08, BR-01 đến BR-05, NFR-06, NFR-07. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F04} -- Giám sát đội xe và xem xét cảnh báo, sự cố}
+    \label{tab:uc-f04}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản lý đã đăng nhập; hệ thống có dữ liệu GPS, trạng thái chuyến, cảnh báo pin hoặc phản ánh của tài xế. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý mở bảng điều khiển giám sát để xem vị trí GPS, tiến độ chuyến, SoC, đánh giá pin ngắn hạn, bối cảnh sức khỏe dài hạn (khi có) và trạng thái chất lượng dữ liệu. \newline 2. Quản lý chọn một cảnh báo pin hoặc phản ánh sự cố để xem chi tiết căn cứ (mốc đo, phiên bản mô hình/quy tắc, chuyến đang chạy nếu có). \newline 3. Quản lý xác nhận đã đọc cảnh báo và chọn hướng xử lý (tiếp tục theo dõi, điều chỉnh kế hoạch hoặc yêu cầu kiểm tra kỹ thuật). \newline 4. Hệ thống lưu tách biệt xác nhận đã đọc với quyết định xử lý kèm người thực hiện, thời điểm và hiển thị thông tin xác nhận hướng xử lý cho Quản lý cùng Tài xế phụ trách. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 1, nếu dữ liệu giám sát cũ, thiếu hoặc lỗi, giao diện hiển thị cờ chất lượng dữ liệu tách riêng khỏi cảnh báo pin và ghi \textit{chưa xác định} cho phần thiếu căn cứ. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Xác nhận đã đọc và hướng xử lý được lưu vết đầy đủ, sẵn sàng liên kết sang phiếu bảo trì nếu cần. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-04, FR-11, FR-12, FR-13, BR-03, BR-06, NFR-02, NFR-05. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F05} -- Mở, phân công và duyệt đóng phiếu bảo trì}
+    \label{tab:uc-f05}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Có cảnh báo pin, phản ánh sự cố hoặc nhu cầu kiểm tra chủ động (khi mở); hoặc Kỹ thuật viên đã hoàn tất kiểm tra và gửi đề nghị trả xe (khi đóng). \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý tạo phiếu bảo trì gắn với nguồn sự cố/lý do chủ động và phân công cho Kỹ thuật viên. \newline 2. Hệ thống lưu phiếu, chuyển xe sang trạng thái \textit{chờ bảo trì}, chặn phân công chuyến mới và thông báo cho Kỹ thuật viên, Tài xế. \newline 3. Sau khi nhận thông báo hoàn tất bảo trì từ đề nghị trả xe của Kỹ thuật viên, Quản lý rà soát kết quả kiểm tra và tình trạng bộ pin gắn trên xe. \newline 4. Quản lý duyệt đóng phiếu; hệ thống lưu căn cứ xử lý, người duyệt, thời điểm, kiểm tra hạn chế khai thác còn hiệu lực và nếu không còn hạn chế thì chuyển xe về \textit{sẵn sàng} cùng thông báo cho Tài xế đến nhận lại xe. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 1, nếu nguồn sự cố đã có phiếu đang mở, hệ thống mở lại phiếu hiện có để tiếp tục xử lý thay vì tạo trùng. Tại bước 4, nếu thiếu kết quả kiểm tra, thiếu pin hợp lệ hoặc chưa có đề nghị trả xe, hệ thống báo rõ phần thiếu và giữ phiếu mở; nếu phiếu đã đóng nhưng xe vẫn còn hạn chế khai thác, giao diện hiển thị cảnh báo hạn chế và chưa chuyển xe sang \textit{sẵn sàng}. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Vòng đời phiếu bảo trì và trạng thái khai thác của xe được cập nhật đúng trình tự, toàn bộ lịch sử được giữ nguyên để tra cứu. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-05, US-06, FR-14, FR-17, BR-02, BR-07, BR-09, BR-10, NFR-06. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F06} -- Xem báo cáo vận hành và bảo trì}
+    \label{tab:uc-f06}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản lý đội xe. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản lý đã đăng nhập và có dữ liệu vận hành, cảnh báo hoặc bảo trì trong khoảng thời gian tra cứu. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản lý chọn khoảng thời gian và tiêu chí lọc báo cáo. \newline 2. Hệ thống tổng hợp số chuyến đi, cảnh báo pin, phiếu bảo trì và các chỉ số năng lượng. \newline 3. Quản lý đối chiếu số liệu tổng hợp về các bản ghi nguồn trong phạm vi quyền. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu không có bản ghi phát sinh trong khoảng thời gian chọn, hệ thống hiển thị trạng thái rỗng. Hệ thống luôn tách bạch năng lượng đo thực tế với giá trị ước lượng/mô phỏng. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Quản lý nắm được bức tranh vận hành và đối chiếu được căn cứ số liệu. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-07, FR-20, BR-10, BR-11, NFR-05. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F07} -- Xem ca, chuyến được giao và cập nhật tiến độ}
+    \label{tab:uc-f07}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Tài xế. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Tài xế đã đăng nhập và được phân công ca/chuyến đi. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Tài xế xem danh sách ca, chuyến đi, lộ trình, điểm dừng sạc dự kiến và thông tin pin kèm thời điểm cập nhật. \newline 2. Tài xế xác nhận nhận xe trước khi khởi hành. \newline 3. Trong quá trình thực hiện, Tài xế cập nhật các mốc tiến độ chuyến đi theo đúng trình tự. \newline 4. Hệ thống lưu trạng thái kèm người thực hiện, thời điểm và đồng bộ lên màn hình Quản lý. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Nếu Tài xế thao tác trên chuyến ngoài phạm vi phân công hoặc cập nhật sai trình tự trạng thái, hệ thống từ chối và giữ nguyên trạng thái hiện có. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Tiến độ chuyến đi được cập nhật chính xác và có dấu vết thời gian. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-08, US-09, FR-04, BR-08, NFR-04. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F08} -- Gửi phản ánh sự cố và nhận thông báo hướng xử lý}
+    \label{tab:uc-f08}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Tài xế. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Tài xế đã đăng nhập và đang phụ trách xe/ca tương ứng. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Khi phát hiện dấu hiệu bất thường trên xe phụ trách, Tài xế nhập mô tả phản ánh sự cố gắn với xe và ca/chuyến hiện tại. \newline 2. Hệ thống lưu phản ánh kèm người gửi, thời điểm và đưa vào hàng đợi xử lý của Quản lý. \newline 3. Sau khi Quản lý xem xét cảnh báo pin hoặc phản ánh sự cố và lưu hướng xử lý, hệ thống hiển thị thông tin xác nhận hướng xử lý cho Tài xế phụ trách. \newline 4. Tài xế xem thông tin xác nhận hướng xử lý để phối hợp điều chỉnh vận hành hoặc chuẩn bị bàn giao xe khi có yêu cầu kiểm tra. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Nếu Tài xế gửi phản ánh cho xe không thuộc phạm vi phân công hoặc bỏ trống mô tả bắt buộc, hệ thống từ chối lưu. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Phản ánh sự cố được lưu vết và chuyển tới Quản lý đội xe; Tài xế nắm được thông tin xác nhận hướng xử lý cho xe phụ trách. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-10, FR-12, FR-13, BR-06, BR-08. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F09} -- Xác nhận bàn giao và nhận lại xe bảo trì}
+    \label{tab:uc-f09}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Tài xế. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Có phiếu bảo trì ở trạng thái \textit{chờ bảo trì} gắn với xe của Tài xế (khi giao xe); hoặc Quản lý đã duyệt đóng phiếu, xe hết hạn chế khai thác và hệ thống đã gửi thông báo nhận lại xe (khi nhận lại xe). \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Tài xế mở phiếu bảo trì liên quan và xác nhận bàn giao xe cho xưởng. \newline 2. Hệ thống ghi người thực hiện, thời điểm bàn giao và thông báo cho Kỹ thuật viên tiếp nhận. \newline 3. Sau khi Quản lý duyệt đóng phiếu, xe chuyển sang \textit{sẵn sàng} và có thông báo nhận lại xe, Tài xế kiểm tra và xác nhận nhận lại xe. \newline 4. Hệ thống lưu xác nhận nhận lại xe kèm người thực hiện, thời điểm và cập nhật trạng thái xe. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Nếu Tài xế xác nhận sai phiếu hoặc xác nhận nhận lại khi phiếu chưa được duyệt đóng hoặc xe còn hạn chế khai thác, hệ thống từ chối và giữ nguyên trạng thái. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Các mốc bàn giao hai chiều phía Tài xế được lưu đầy đủ theo đúng trình tự. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-11, FR-15, BR-08, BR-10. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F10} -- Xử lý phiếu bảo trì, tháo/lắp pin và đề nghị trả xe}
+    \label{tab:uc-f10}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Kỹ thuật viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Kỹ thuật viên được giao phiếu bảo trì và Tài xế đã xác nhận bàn giao xe. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Kỹ thuật viên xem phiếu bảo trì cùng hồ sơ xe, pin, cảnh báo hoặc phản ánh liên quan. \newline 2. Kỹ thuật viên xác nhận tiếp nhận xe tại xưởng; hệ thống chuyển xe sang trạng thái \textit{đang bảo trì}. \newline 3. Kỹ thuật viên ghi kết quả kiểm tra, biện pháp xử lý và số đo xác minh (nếu có). \newline 4. Nếu cần tháo, lắp hoặc thay pin, Kỹ thuật viên thực hiện thao tác; hệ thống đóng liên kết cũ, kiểm tra tính tương thích/trạng thái kỹ thuật/tính duy nhất của bộ pin mới và cập nhật lịch sử liên kết xe -- pin. \newline 5. Khi đã có kết quả kiểm tra và xe gắn bộ pin hợp lệ, Kỹ thuật viên gửi đề nghị trả xe. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu Tài xế chưa xác nhận giao xe, hệ thống chặn tiếp nhận. Tại bước 4, nếu bộ pin mới không tương thích, chưa đạt kỹ thuật hoặc đang gắn trên xe khác, hệ thống từ chối. Tại bước 5, nếu thiếu kết quả kiểm tra hoặc xe chưa gắn pin hợp lệ, hệ thống chặn đề nghị trả xe. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Hồ sơ kiểm tra kỹ thuật và lịch sử liên kết xe -- pin được cập nhật nhất quán; hệ thống lưu đề nghị trả xe và gửi thông báo cho Quản lý xem xét duyệt đóng phiếu. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-12, US-13, US-14, FR-15, FR-16, BR-07 đến BR-10, NFR-06. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-F11} -- Quản lý tài khoản, vai trò và phân quyền}
+    \label{tab:uc-f11}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản trị viên đã đăng nhập với vai trò quản trị hệ thống. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên xem danh sách, tạo mới hoặc cập nhật thông tin tài khoản người dùng. \newline 2. Quản trị viên gán, thay đổi vai trò (Quản lý đội xe, Tài xế, Kỹ thuật viên, Quản trị viên) hoặc thu hồi quyền truy cập. \newline 3. Hệ thống kiểm tra tính duy nhất của tên đăng nhập, lưu thay đổi kèm người thực hiện, thời điểm và áp dụng ngay chính sách phân quyền mới. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Nếu tên đăng nhập trùng hoặc yêu cầu đến từ tài khoản không có quyền quản trị, hệ thống từ chối thực hiện. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Danh sách tài khoản và quyền truy cập trên toàn hệ thống (cả hai phân hệ) được cập nhật tức thời. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-15, US-16, FR-18, FR-19, NFR-04. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\Needspace{22\baselineskip}
+\subsubsection{Đặc tả các ca sử dụng Phân hệ Dữ liệu và phát hiện bất thường pin}
+\label{subsubsec:uc-pin}
+
+Nhóm 6 ca sử dụng dưới đây thể hiện toàn bộ thao tác tương tác trực tiếp của Quản trị viên trên Phân hệ Pin (\texttt{UC-P01} đến \texttt{UC-P06}), được đối chiếu trực tiếp với hệ thống mã yêu cầu tổng của Chương~\ref{chap:he-thong-de-xuat} (US-17 đến US-19, FR-09 đến FR-12, FR-21 đến FR-23); hai luồng giao tiếp dịch vụ nội bộ giữa hai phân hệ được đặc tả chi tiết tại Mục~\ref{subsec:thiet-ke-luoc-do-tuan-tu} và Bảng~\ref{tab:api-tich-hop}.
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P01} -- Cấu hình nguồn dữ liệu pin}
+    \label{tab:uc-p01}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản trị viên đã đăng nhập và có hồ sơ pin (\textit{battery profile}) để tham chiếu. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên chọn nguồn dữ liệu và nhập cấu hình ánh xạ trường, đơn vị, cấp đo. \newline 2. Hệ thống kiểm tra các trường bắt buộc và khả năng tương thích với hồ sơ pin. \newline 3. Quản trị viên xác nhận cấu hình. \newline 4. Hệ thống lưu cấu hình và ghi nhật ký kiểm toán. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu thiếu trường bắt buộc hoặc sai cấp đo, hệ thống nêu rõ lý do và từ chối lưu. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Nguồn dữ liệu hợp lệ sẵn sàng được chọn khi nhập bộ dữ liệu. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-17, FR-21, BR-11. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P02} -- Chuẩn bị và công bố bộ dữ liệu pin}
+    \label{tab:uc-p02}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Nguồn dữ liệu và cấu hình ánh xạ đã được thiết lập. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên chọn nguồn và tải tệp dữ liệu lên hệ thống. \newline 2. Hệ thống tiếp nhận tệp, kiểm tra cấu trúc/đơn vị/chất lượng bất đồng bộ và tạo báo cáo chất lượng. \newline 3. Quản trị viên xem báo cáo kiểm định và yêu cầu công bố phiên bản. \newline 4. Hệ thống công bố phiên bản bộ dữ liệu đạt điều kiện. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2 hoặc bước 4, nếu tệp thiếu cột bắt buộc, sai đơn vị hoặc không đạt ngưỡng kiểm tra, hệ thống ghi rõ lý do lỗi và giữ phiên bản ở trạng thái chưa công bố. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Phiên bản bộ dữ liệu đạt kiểm tra được lưu bất biến kèm mã băm (\textit{checksum}), nguồn và báo cáo chất lượng. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-17, FR-21, BR-11. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P03} -- Vận hành phiên phát lại dữ liệu pin}
+    \label{tab:uc-p03}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Có bộ dữ liệu đã công bố và cấu hình mô hình IFD, chính sách cảnh báo tương thích. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên chọn phiên bản bộ dữ liệu, ánh xạ xe -- pin và tốc độ phát lại. \newline 2. Hệ thống khóa cấu hình phiên và khởi chạy bộ phát vào Kafka. \newline 3. Hệ thống kiểm tra từng sự kiện, chống trùng theo \texttt{(run\_id, event\_id)}, suy luận bằng IFD và lưu kết quả/cảnh báo. \newline 4. Quản trị viên theo dõi tiến độ và có thể yêu cầu dừng bộ phát. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 3, sự kiện lỗi cấu trúc/thiếu đặc trưng được cách ly kèm lý do; sự kiện trùng không tạo bản ghi logic lặp (khác nội dung thì ghi xung đột); lỗi suy luận lưu trạng thái \textit{chưa xác định}. Khi dừng tại bước 4, các sự kiện đã gửi vào Kafka vẫn được xử lý trọn vẹn. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Trạng thái phiên cùng bộ đếm đã phát, đã xử lý, bị cách ly và tồn đọng được lưu đầy đủ. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-18, FR-09, FR-10, FR-22, BR-11, NFR-01 đến NFR-03. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P04} -- Giám sát đường ống và dữ liệu cách ly}
+    \label{tab:uc-p04}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản trị viên có quyền theo dõi trạng thái xử lý đường ống. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên chọn phiên phát lại hoặc nguồn cần kiểm tra. \newline 2. Hệ thống hiển thị trạng thái worker, bộ đếm đã phát, đã xử lý, cách ly và tồn đọng. \newline 3. Quản trị viên mở chi tiết bản ghi cách ly. \newline 4. Hệ thống hiển thị dữ liệu gốc và lý do cách ly. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu thành phần giám sát chưa có số liệu, giao diện hiển thị trạng thái chưa có dữ liệu. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Quản trị viên khoanh vùng được điểm tồn đọng hoặc nguyên nhân sự kiện không đi qua bước suy luận. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-18, FR-22, NFR-04. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P05} -- Quản lý cấu hình suy luận IFD}
+    \label{tab:uc-p05}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Có phiên bản mô hình IFD và chính sách cảnh báo đã đăng ký cho hồ sơ pin tương ứng. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên xem danh sách cấu hình sẵn có và chọn phiên bản mô hình, chính sách cho phiên mới. \newline 2. Hệ thống kiểm tra tính tương thích về cấp đo và tập đặc trưng. \newline 3. Quản trị viên xác nhận lựa chọn. \newline 4. Hệ thống lưu cấu hình cho phiên sắp chạy. \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu cấu hình không tương thích, hệ thống từ chối và báo lý do. Khi thực hiện hoàn tác/phục hồi cấu hình mặc định (tính năng mở rộng), hệ thống kiểm tra cấu hình đích, ghi nhật ký và chỉ áp dụng cho phiên mới. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Phiên mới sử dụng cấu hình vừa chọn; các phiên đang chạy giữ nguyên cấu hình đã khóa lúc khởi tạo. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-19, FR-23, NFR-08. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{6pt}\small
+    \caption{Đặc tả \texttt{UC-P06} -- Tra cứu kết quả đánh giá và cảnh báo pin}
+    \label{tab:uc-p06}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.5cm}@{}}
+        \toprule
+        \textbf{Thuộc tính} & \textbf{Đặc tả} \\
+        \midrule
+    \textbf{Tác nhân} & Quản trị viên. \\
+    \addlinespace[4pt]
+    \textbf{Tiền điều kiện} & Quản trị viên có quyền truy xuất dữ liệu phân hệ pin. \\
+    \addlinespace[4pt]
+    \textbf{Luồng chính} & 1. Quản trị viên lọc theo xe/pin và khoảng thời gian. \newline 2. Hệ thống hiển thị danh sách số đo, kết quả đánh giá cùng trạng thái chất lượng dữ liệu. \newline 3. Quản trị viên mở một kết quả hoặc cảnh báo cụ thể. \newline 4. Hệ thống hiển thị đầy đủ dữ liệu đầu vào, nguồn, phiên bản mô hình và lịch sử chuyển giao (nếu có). \\
+    \addlinespace[4pt]
+    \textbf{Luồng thay thế} & Tại bước 2, nếu dữ liệu cũ, thiếu hoặc lỗi, hệ thống thể hiện trạng thái tương ứng kèm mốc dữ liệu hợp lệ gần nhất. \\
+    \addlinespace[4pt]
+    \textbf{Hậu điều kiện} & Quản trị viên truy vết được trọn vẹn bằng chứng từ mẫu đo đến cảnh báo. \\
+    \addlinespace[4pt]
+    \textbf{Truy vết} & US-19, FR-11, FR-23, NFR-05. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\sectionbreak
+\section{Giải pháp công nghệ}
+\label{sec:giai-phap-cong-nghe}
+
+Lựa chọn công nghệ cho hệ thống EV-BFM dựa trên năm tiêu chí: đáp ứng đầy đủ các yêu cầu chức năng và phi chức năng ở Chương~\ref{chap:he-thong-de-xuat}; tương thích mượt mà với hệ sinh thái Python cho học máy và tối ưu hóa tổ hợp; hỗ trợ xử lý luồng bất đồng bộ và bảo toàn sự kiện; duy trì khả năng truy vết dữ liệu giữa hai phân hệ; và phù hợp năng lực phát triển, vận hành của nhóm.
+
+Trên cơ sở đó, hai phân hệ thống nhất sử dụng một ngăn xếp công nghệ đồng bộ gồm \textbf{React (TypeScript)} kết hợp \textbf{Leaflet} cho giao diện, \textbf{FastAPI} cho các dịch vụ API và nghiệp vụ, \textbf{Apache Kafka} cho kênh truyền tải viễn trắc, \textbf{PostgreSQL kết hợp TimescaleDB} cho lưu trữ dữ liệu quan hệ và chuỗi thời gian, \textbf{Docker Compose} cho đóng gói triển khai, cùng hệ sinh thái \textbf{Python (\texttt{scikit-learn}, Google OR-Tools)} cho ba nhánh AI.
+
+\Needspace{7\baselineskip}
+\subsection{Front-end}
+\label{subsec:frontend}
+
+\subsubsection{Yêu cầu đối với giao diện}
+
+Giao diện web phục vụ đồng thời bốn vai trò với phạm vi hiển thị tách biệt theo phân quyền:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Quản lý đội xe:} Quản lý hồ sơ xe/pin, nhiệm vụ, ca làm việc; xem bản đồ vị trí GPS, tiến độ chuyến, trạng thái pin và gợi ý điều phối kèm điểm dừng sạc; xử lý cảnh báo/phản ánh, quản lý phiếu bảo trì và xem báo cáo.
+    \item \textbf{Tài xế:} Xem ca và chuyến được phân công, xác nhận nhận xe, cập nhật tiến độ, gửi phản ánh sự cố, xem thông báo hướng xử lý từ quản lý và xác nhận bàn giao/nhận lại xe.
+    \item \textbf{Kỹ thuật viên:} Xem phiếu bảo trì được giao, xác nhận tiếp nhận xe tại xưởng, ghi kết quả kiểm tra, cập nhật thao tác tháo/lắp pin và đề nghị trả xe.
+    \item \textbf{Quản trị viên:} Quản lý tài khoản, vai trò, phân quyền; cấu hình nguồn dữ liệu pin, kiểm tra và công bố bộ dữ liệu, điều khiển phiên phát lại, giám sát đường ống, chọn cấu hình IFD và tra cứu lịch sử đánh giá.
+\end{itemize}
+
+Giao diện phải thể hiện rõ bốn trạng thái (\textit{đang tải}, \textit{không có dữ liệu}, \textit{xử lý thất bại}, \textit{dữ liệu cũ/không còn mới}), tách biệt rõ thông báo chất lượng dữ liệu với cảnh báo pin, đồng thời yêu cầu xác nhận trước các thao tác quan trọng (xác nhận phân công, duyệt đóng phiếu, dừng phiên phát lại, đổi phiên bản cấu hình).
+
+\Needspace{10\baselineskip}
+\subsubsection{Đối sánh và lựa chọn}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+    \caption{Đối sánh lựa chọn framework Front-end} \label{tab:doi-sanh-fe} \\
+    \toprule
+    \textbf{Tiêu chí} & \textbf{React (TypeScript)} & \textbf{Vue} & \textbf{Angular} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh lựa chọn framework Front-end (tiếp theo)} \\
+    \toprule
+    \textbf{Tiêu chí} & \textbf{React (TypeScript)} & \textbf{Vue} & \textbf{Angular} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Tổ chức giao diện} & Theo thành phần độc lập (\textit{component-based}), linh hoạt ghép màn hình theo vai trò. & Theo thành phần đơn tệp (\textit{SFC}), cấu trúc gọn. & Theo kiến trúc framework trọn gói, nhiều tầng cấu hình. \\
+    \addlinespace[6pt]
+    \textbf{Hệ sinh thái bảng dữ liệu, biểu đồ \& bản đồ} & Rất phong phú (biểu đồ telemetry, bảng lọc phân trang, tích hợp tốt với Leaflet). & Tốt, đáp ứng đủ phạm vi màn hình cơ bản. & Đầy đủ nhưng cấu trúc nặng hơn mức cần thiết của EV-BFM. \\
+    \addlinespace[6pt]
+    \textbf{Mức độ phù hợp với nhóm} & Phù hợp định hướng và kinh nghiệm phát triển của cả hai thành viên. & Phương án thay thế. & Phương án thay thế. \\
+    \addlinespace[6pt]
+    \textbf{Quyết định} & \textbf{Lựa chọn cho toàn hệ thống.} & Không lựa chọn. & Không lựa chọn. \\
+\end{longtable}
+}
+
+Nhóm chọn \textbf{React kết hợp TypeScript} để dùng chung các thành phần giao diện giữa hai phân hệ (thanh điều hướng theo vai trò, bộ lọc thời gian, bảng phân trang, biểu đồ điện áp -- nhiệt độ -- SoC, thẻ trạng thái pin, hộp thoại xác nhận). Đối với bản đồ theo dõi vị trí đội xe và tuyến đường có điểm sạc giả lập, nhóm chọn \textbf{Leaflet} trên nền bản đồ mở \textbf{OpenStreetMap} vì nhẹ, tích hợp trực tiếp vào React và không phụ thuộc khóa API thương mại có giới hạn chi phí trong môi trường thử nghiệm.
+
+\subsubsection{Phương thức giao tiếp với Back-end}
+
+Giao diện giao tiếp với các dịch vụ FastAPI qua \textbf{HTTP REST/JSON}. Các màn hình giám sát thời gian thực (bảng điều khiển đội xe, tiến độ phiên phát lại, trạng thái đường ống) sử dụng cơ chế truy vấn định kỳ (\textit{polling}) với chu kỳ đề xuất \textbf{1 giây} khi tab trình duyệt đang hoạt động; các truy vấn được gom theo màn hình hoặc nhóm xe nhằm tránh gửi yêu cầu rời rạc cho từng thông số. Chu kỳ cập nhật là tham số cấu hình và sẽ được ghi nhận rõ trong điều kiện đo kiểm ở chương đánh giá. Mọi kiểm tra phân quyền thực tế đều thực thi tại backend; thông tin vai trò ở frontend chỉ phục vụ điều hướng hiển thị.
+
+\Needspace{14\baselineskip}
+\subsection{Back-end}
+\label{subsec:backend}
+
+\subsubsection{Framework API -- FastAPI}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{8.5cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+    \caption{Đối sánh lựa chọn framework Back-end} \label{tab:doi-sanh-be} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Tiêu chí đối sánh trong đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh lựa chọn framework Back-end (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Tiêu chí đối sánh trong đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{FastAPI} & Kết hợp trực tiếp với mã xử lý dữ liệu, \texttt{scikit-learn} và Google OR-Tools trên cùng hệ sinh thái Python; kiểm tra kiểu dữ liệu tự động qua Pydantic; tự sinh tài liệu OpenAPI giúp hai phân hệ thống nhất hợp đồng API nhanh. & \textbf{Lựa chọn cho cả hai phân hệ.} \\
+    \addlinespace[6pt]
+    \textbf{Flask} & Nhẹ nhưng cần bổ sung nhiều thư viện rời cho kiểm tra lược đồ, bất đồng bộ và sinh tài liệu OpenAPI. & Không lựa chọn. \\
+    \addlinespace[6pt]
+    \textbf{Django / DRF} & Mạnh về quản trị đồng bộ kiểu ORM truyền thống nhưng cồng kềnh hơn khi tách các dịch vụ API và worker nền bất đồng bộ. & Không lựa chọn. \\
+\end{longtable}
+}
+
+Cả hai phân hệ đều tổ chức theo kiến trúc mô-đun nhiều lớp (router tiếp nhận yêu cầu, lớp dịch vụ nghiệp vụ, lớp truy cập dữ liệu) kết hợp các \textbf{worker độc lập} chạy nền cho tác vụ kéo dài (nhập/kiểm tra tệp dữ liệu, phát lại telemetry, tiêu thụ Kafka và chuyển giao cảnh báo Outbox). Cơ chế xác thực và phân quyền (RBAC) được dùng chung để tránh tách rời danh tính người dùng giữa hai phân hệ.
+
+\subsubsection{Kênh truyền tải luồng dữ liệu -- Apache Kafka}
+
+\textbf{Apache Kafka}~\cite{ref19} được chọn làm lớp trung gian truyền tải luồng viễn trắc giữa bộ phát lại (\textit{Fleet \& Route Replay}) và các bộ xử lý, thay cho phương án gọi HTTP trực tiếp hoặc hàng đợi đơn giản. Kafka giúp tách tốc độ phát dữ liệu khỏi tốc độ xử lý, theo dõi chính xác vị trí tiêu thụ (\textit{offset}) và kiểm thử kịch bản phục hồi khi consumer gián đoạn. Trong hệ thống EV-BFM, các sự kiện thuộc cùng xe/pin trong một phiên phát lại dùng chung khóa phân vùng để giữ thứ tự trong phạm vi \textit{partition} (thứ tự không giả định trên toàn bộ \textit{topic}). Kafka chỉ phục vụ luồng dữ liệu nền, không thay thế API cho thao tác người dùng.
+
+\Needspace{11\baselineskip}
+\subsubsection{Lưu trữ dữ liệu -- PostgreSQL kết hợp TimescaleDB}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+    \caption{Đối sánh lựa chọn hệ quản trị cơ sở dữ liệu} \label{tab:doi-sanh-db} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Tiêu chí xem xét} & \textbf{Lý do lựa chọn / không lựa chọn} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh lựa chọn hệ quản trị cơ sở dữ liệu (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Tiêu chí xem xét} & \textbf{Lý do lựa chọn / không lựa chọn} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{PostgreSQL thuần} & Lưu dữ liệu quan hệ, ràng buộc toàn vẹn, giao dịch ACID (phân công, phiếu bảo trì, outbox, chống trùng). & Đáp ứng tốt dữ liệu nghiệp vụ; là nền tảng lõi. \\
+    \addlinespace[6pt]
+    \textbf{PostgreSQL + TimescaleDB}~\cite{ref20} & Tổ chức \textit{hypertable} cho dữ liệu telemetry/GPS theo thời gian ngay trong cùng nền tảng PostgreSQL, giữ nguyên khả năng truy vấn SQL và liên kết khóa tham chiếu với metadata. & \textbf{Lựa chọn cho toàn hệ thống.} \\
+    \addlinespace[6pt]
+    \textbf{InfluxDB + CSDL quan hệ riêng} & Phải vận hành đồng thời hai hệ lưu trữ khác nhau và tự đồng bộ khóa tham chiếu xe/pin/phiên. & Không lựa chọn để kiểm soát độ phức tạp kiến trúc của EV-BFM. \\
+\end{longtable}
+}
+
+Lưu ý kỹ thuật: việc sử dụng TimescaleDB nhằm thống nhất kiến trúc truy vấn và phân mảnh theo thời gian, không mặc định khẳng định hiệu năng vượt trội trước khi đo kiểm thực tế trên tải thử nghiệm của đề tài.
+
+\subsubsection{Tổ chức môi trường triển khai -- Docker Compose}
+
+\textbf{Docker Compose} được chọn để khai báo và khởi chạy đồng bộ toàn bộ hệ thống EV-BFM trên một máy chủ thử nghiệm, bao gồm giao diện React, dịch vụ API hai phân hệ, các worker nền, Apache Kafka và PostgreSQL/TimescaleDB kèm mạng nội bộ và vùng lưu trữ bền vững (\textit{volume}). Phiên bản image và thư viện được cố định để bảo đảm khả năng tái lập thí nghiệm (NFR-08). Thiết kế triển khai một máy phục vụ mục tiêu phát triển, trình diễn và đo kiểm, không diễn giải thành khả năng chịu lỗi mức cụm (\textit{high availability}) cho môi trường sản xuất.
+
+\subsection{Giải pháp và mô hình AI}
+\label{subsec:giai-phap-ai}
+
+Phân hệ AI hỗ trợ ra quyết định bao gồm ba bài toán chuyên biệt bám sát Mục~\ref{subsec:cac-van-de-nghien-cuu}, được cài đặt trên nền tảng \textbf{Python} với các thư viện khoa học dữ liệu và tối ưu hóa chuẩn mực.
+
+\Needspace{11\baselineskip}
+\subsubsection{Nhánh 1 -- Phát hiện bất thường pin ngắn hạn (Phân hệ Pin)}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \caption{Đối sánh phương án mô hình phát hiện bất thường pin ngắn hạn} \label{tab:doi-sanh-ai-pin} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Vai trò và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh phương án mô hình phát hiện bất thường pin ngắn hạn (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Vai trò và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Quy tắc ngưỡng tĩnh} & Mốc đối chiếu đơn giản, dễ giải thích nhưng kém linh hoạt khi điện áp và nhiệt độ biến thiên tương tác nhau. & Dùng hỗ trợ diễn giải, không thay thế mô hình chính. \\
+    \addlinespace[6pt]
+    \textbf{Bộ phân loại đơn lẻ (SVM, DT hoặc RF)} & Thành phần cơ sở dùng để đối sánh trực tiếp hiệu năng với tổ hợp trên cùng tập kiểm thử (Mục~\ref{subsec:cac-van-de-nghien-cuu}). & Triển khai để đối sánh. \\
+    \addlinespace[6pt]
+    \textbf{Tổ hợp IFD (K-means ngoại tuyến + biểu quyết đa số SVM, DT, RF)}~\cite{ref2} & Khảo sát vùng vận hành điện áp -- nhiệt độ bằng K-means ở bước ngoại tuyến và kết hợp ba bộ phân loại có giám sát trên \texttt{scikit-learn} để tăng độ ổn định phân loại cấp mẫu. & \textbf{Lựa chọn làm mô hình chính cho EV-BFM.} \\
+    \addlinespace[6pt]
+    \textbf{Mô hình học sâu chuỗi thời gian (LSTM~\cite{ref11, ref12}, DyAD~\cite{ref3})} & Phù hợp bài toán chuỗi sạc dài có tập nhãn lớn ở cấp đoạn/xe; đòi hỏi tài nguyên huấn luyện và độ dài cửa sổ lớn hơn phạm vi phân loại từng mẫu điện áp -- nhiệt độ của EV-BFM. & Chưa đưa vào phạm vi hiện thực hiện tại. \\
+\end{longtable}
+}
+
+Mô hình IFD chỉ đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ tương thích với hồ sơ pin đã khai báo; kết quả đóng vai trò tín hiệu hỗ trợ kiểm tra kỹ thuật chứ không thay thế hệ thống bảo vệ phần cứng BMS. Vì nhóm chưa tiếp cận dữ liệu gốc của Kamboj và cộng sự~\cite{ref2}, báo cáo ghi nhận đầy đủ nguồn dữ liệu thay thế, quy tắc nhãn, cách chia tập chống rò rỉ và giới hạn diễn giải.
+
+\Needspace{11\baselineskip}
+\subsubsection{Nhánh 2 -- Dự báo nhu cầu năng lượng trước chuyến đi (Phân hệ Đội xe)}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \caption{Đối sánh phương án dự báo nhu cầu năng lượng trước chuyến đi} \label{tab:doi-sanh-ai-nang-luong} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Đặc điểm và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh phương án dự báo nhu cầu năng lượng trước chuyến đi (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Đặc điểm và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Suất tiêu thụ tham chiếu có hiệu chỉnh} & Tính từ quãng đường nhân suất tiêu thụ cơ sở (kWh/km) có hiệu chỉnh hệ số tuyến/môi trường; đơn giản, ổn định và không cần nhãn cấp chặng. & \textbf{Lựa chọn làm mốc cơ sở và dùng cho kiểm tra năng lượng theo từng chặng.} \\
+    \addlinespace[6pt]
+    \textbf{Hồi quy tuyến tính đa biến / Ridge}~\cite{ref9} & Học trực tiếp mối quan hệ từ các đặc trưng tuyến đường biết trước chuyến (quãng đường, độ dốc, tốc độ dự kiến, điều kiện môi trường); gọn nhẹ, dễ kiểm soát rò rỉ dữ liệu và suy luận nhanh trên \texttt{scikit-learn}. & \textbf{Lựa chọn để đối sánh cấp toàn chuyến bằng MAE, RMSE (kWh).} \\
+    \addlinespace[6pt]
+    \textbf{Mô hình cây tăng cường (XGBoost~\cite{ref10})} & Nắm bắt tốt quan hệ phi tuyến trên tập dữ liệu lớn nhưng dễ quá khớp khi số lượng chuyến thực đo có nhãn còn khiêm tốn và tăng độ phức tạp tinh chỉnh siêu tham số. & Xem xét mở rộng khi có tập dữ liệu hành trình quy mô lớn hơn. \\
+    \addlinespace[6pt]
+    \textbf{Mạng hồi quy chuỗi (LSTM~\cite{ref11, ref12})} & Cần chuỗi tín hiệu thời gian chi tiết theo từng giây trong chuyến đi, không phù hợp bài toán ước lượng chỉ từ đặc trưng tổng hợp biết trước giờ khởi hành. & Không lựa chọn cho bài toán trước chuyến. \\
+\end{longtable}
+}
+
+Hai phương án chính (suất tiêu thụ hiệu chỉnh và hồi quy đa biến) được đối sánh công bằng trên cùng tập chuyến kiểm thử theo đúng định nghĩa nhãn năng lượng tiêu thụ ròng phía bộ pin (Mục~\ref{subsec:du-bao-nang-luong} và~\ref{subsec:cac-van-de-nghien-cuu}).
+
+\Needspace{12\baselineskip}
+\subsubsection{Nhánh 3 -- Hỗ trợ điều phối xe và bố trí dừng sạc giả lập (Phân hệ Đội xe)}
+
+Bài toán điều phối gắn chặt với lớp bài toán E-VRPTW xét đồng thời khung thời gian phục vụ, trạng thái điện tích (SoC), ngưỡng dự trữ pin và quyết định dừng sạc~\cite{ref22}.
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \caption{Đối sánh phương án thuật toán hỗ trợ điều phối và dừng sạc} \label{tab:doi-sanh-ai-dieu-phoi} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Đặc điểm và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh phương án thuật toán hỗ trợ điều phối và dừng sạc (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án} & \textbf{Đặc điểm và đánh giá trong phạm vi đề tài} & \textbf{Quyết định} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Lọc theo luật kết hợp chọn tham lam (\textit{Rule-based + Greedy})} & Loại phương án vi phạm ràng buộc cứng (BR-01 đến BR-04), sau đó chọn cục bộ phương án sớm nhất/tốn ít thời gian nhất. Thời gian chạy rất nhanh nhưng dễ bỏ lỡ phương án toàn cục tốt hơn khi nhiều nhiệm vụ tranh chấp xe và điểm sạc. & \textbf{Lựa chọn làm phương án cơ sở để đối sánh.} \\
+    \addlinespace[6pt]
+    \textbf{Tối ưu hóa tổ hợp có ràng buộc với Google OR-Tools}~\cite{ref18} & Thư viện mã nguồn mở uy tín hỗ trợ mô hình hóa trực tiếp bài toán định tuyến có khung thời gian và chiều tích lũy năng lượng/sạc (VRPTW/CP-SAT), dễ tái lập kết quả và kiểm soát giới hạn thời gian giải. & \textbf{Lựa chọn làm phương án tối ưu hóa đối sánh chính.} \\
+    \addlinespace[6pt]
+    \textbf{Metaheuristic tự cài đặt (ALNS, GA)} & Linh hoạt cho bài toán quy mô hàng nghìn nút nhưng tốn công sức cài đặt, tinh chỉnh và kiểm chứng độ ổn định trong phạm vi đề tài. & Chưa lựa chọn trong phạm vi hiện tại. \\
+\end{longtable}
+}
+
+Cả hai phương án (\textit{Rule-based + Greedy} và \textit{Google OR-Tools}) đều dùng chung bộ ràng buộc nghiệp vụ BR-01 đến BR-04, chung hàm kiểm tra năng lượng theo chặng và chung kịch bản thử nghiệm để đối sánh số nhiệm vụ phục vụ hợp lệ, tổng thời gian thực hiện và thời gian tính toán (NFR-07).
+
+\sectionbreak
+\section{Thiết kế}
+\label{sec:thiet-ke}
+
+Tiếp nối phần phân tích quy trình, ca sử dụng và lựa chọn giải pháp công nghệ tại Mục~\ref{sec:phan-tich} và Mục~\ref{sec:giai-phap-cong-nghe}, mục này trình bày chi tiết thiết kế kiến trúc hệ thống, cấu trúc điều hướng (\textit{sitemap}), lược đồ tuần tự, thiết kế cơ sở dữ liệu hợp nhất, đường ống mô hình AI, giao diện lập trình ứng dụng (API), thiết kế UI/UX, bộ ca kiểm thử và các chính sách xử lý cho cả hai phân hệ \textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}, cùng \textbf{Phân hệ AI hỗ trợ ra quyết định}.
+
+\subsection{Kiến trúc hệ thống}
+\label{subsec:kien-truc-he-thong}
+
+Hệ thống EV-BFM được tổ chức theo kiến trúc phân lớp hướng dịch vụ tách miền nghiệp vụ (\textit{Modular Service-Oriented Architecture}), triển khai đồng bộ bằng \textbf{Docker Compose}. Hai phân hệ nghiệp vụ giữ ranh giới sở hữu dữ liệu rõ ràng nhưng chia sẻ chung cổng giao diện người dùng (React + TypeScript + Leaflet), lớp xác thực và phân quyền RBAC (\texttt{/api/v1/auth/*}), hàng đợi sự kiện \textbf{Apache Kafka} (1 broker) và cụm cơ sở dữ liệu quan hệ kết hợp chuỗi thời gian \textbf{PostgreSQL + TimescaleDB}.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/arch_5_9_component.jpg}
+    \caption{Sơ đồ thành phần (Component Diagram -- UML 2.5) và kiến trúc triển khai công nghệ tổng thể hệ thống EV-BFM}
+    \label{fig:arch-5-9}
+\end{sidewaysfigure}
+
+Kiến trúc gồm năm tầng chức năng phối hợp chặt chẽ nhằm thỏa mãn đồng thời yêu cầu thời gian thực (NFR-01, NFR-02), tính toàn vẹn sự kiện (NFR-03), kiểm soát truy cập (NFR-04) và khả năng truy vết (NFR-05):
+
+{\emergencystretch=1.5em
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Tầng trình diễn (\textit{Presentation Layer} -- React + TypeScript + Leaflet/OpenStreetMap):} Cung cấp ứng dụng trang đơn (SPA) phân vùng giao diện động theo bốn vai trò RBAC (\textit{Quản trị viên}, \textit{Quản lý đội xe}, \textit{Tài xế}, \textit{Kỹ thuật viên}). Bản đồ đội xe sử dụng Leaflet kết hợp dữ liệu nền OpenStreetMap để hiển thị vị trí GPS, lộ trình, điểm sạc giả lập và cờ trạng thái pin/chất lượng dữ liệu tách biệt.
+    \item \textbf{Tầng cổng ứng dụng và xác thực dùng chung (\textit{Auth \& API Gateway Layer} -- FastAPI):} Chuẩn hóa cơ chế xác thực qua các endpoint dùng chung \path{/api/v1/auth/login}, \path{/api/v1/auth/logout}, \path{/api/v1/auth/me}, kiểm tra phiên/token và thực thi phân quyền RBAC cùng kiểm tra phạm vi tài nguyên (BR-08, NFR-04) trước khi chuyển tiếp yêu cầu tới hai dịch vụ nghiệp vụ.
+    \item \textbf{Tầng dịch vụ nghiệp vụ tách miền (\textit{Domain Services} -- FastAPI):}
+    \begin{itemize}[leftmargin=*]
+        \item \textbf{Dịch vụ Quản lý đội xe (Fleet Service):} Quản lý hồ sơ xe, bộ pin, lịch sử liên kết xe -- pin (BR-09), ca làm việc, nhiệm vụ, chuyến đi (BR-01 đến BR-05), phản ánh sự cố, phiếu bảo trì và bàn giao xe hai chiều (BR-07, BR-08, BR-10).
+        \item \textbf{Dịch vụ Giám sát và quản trị dữ liệu pin (Battery Service):} Quản lý hồ sơ đo, nguồn dữ liệu, kiểm định và công bố phiên bản bộ dữ liệu (FR-21), vận hành phiên phát lại (FR-22), cung cấp API đọc đánh giá nội bộ có xác thực dịch vụ và quản trị vòng đời cảnh báo pin kèm bằng chứng (FR-10 đến FR-12, FR-23).
+    \end{itemize}
+    \item \textbf{Tầng xử lý luồng và suy luận AI (\textit{Streaming \& AI Layer}):}
+    \begin{itemize}[leftmargin=*]
+        \item \textbf{Bộ phát lại kịch bản (\textit{Fleet \& Route Replay}):} Đọc bộ dữ liệu đã công bố và đẩy đồng thời luồng GPS (\path{fleet.gps.events}) và viễn trắc pin (\path{battery.telemetry.events}) vào \textbf{Apache Kafka} theo tốc độ phát cấu hình.
+        \item \textbf{Nhánh suy luận pin (\textit{Battery Ingestion \& IFD Worker}):} Tiêu thụ bản tin từ Kafka, kiểm định theo hồ sơ đo, chống trùng theo \path{(run_id, event_id)}, cách ly mẫu lỗi (\path{quarantine_record}), chạy mô hình tổ hợp \textbf{IFD} (\texttt{scikit-learn}) trên từng mẫu điện áp -- nhiệt độ hợp lệ và áp dụng chính sách cảnh báo để ghi giao dịch vào \path{delivery_outbox}. Một \texttt{Outbox Relay Worker} độc lập chịu trách nhiệm đẩy sang \texttt{POST} \path{/api/v1/fleet/battery-events} và thử lại có giữ nguyên \path{delivery_id} cho tới khi \texttt{Fleet Service} xác nhận đã lưu bền vững (BR-06, NFR-03).
+        \item \textbf{Nhánh dự báo năng lượng và điều phối (\textit{Energy \& Dispatch Engine}):} Thực thi dự báo năng lượng trước chuyến (suất tiêu thụ hiệu chỉnh và hồi quy đa biến/Ridge) và gợi ý phân công kèm điểm dừng sạc giả lập theo cả hai phương án đối sánh (\textit{Rule-based + Greedy} và \textit{Google OR-Tools}).
+    \end{itemize}
+    \item \textbf{Tầng lưu trữ bền vững (\textit{Data Layer} -- PostgreSQL + TimescaleDB):} Lưu trữ toàn bộ dữ liệu quan hệ ACID của hai phân hệ trong cùng máy chủ CSDL (tách schema logic \path{fleet_schema}, \path{battery_schema} và \path{auth_schema}) nhằm bảo đảm ràng buộc khóa tham chiếu chung (\path{vehicle_id}, \path{battery_id}, \path{profile_id}, \path{run_id}), trong khi các bảng chuỗi thời gian mật độ cao (\path{telemetry}, \path{vehicle_gps_log}) được tổ chức dưới dạng \textbf{TimescaleDB hypertable} phân mảnh theo thời gian đo.
+\end{enumerate}
+}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+    \caption{Phân tách trách nhiệm giữa các khối kiến trúc và hợp đồng tích hợp liên phân hệ}
+    \label{tab:kien-truc-khoi} \\
+    \toprule
+    \textbf{Khối kiến trúc} & \textbf{Công nghệ chính} & \textbf{Trách nhiệm cốt lõi} & \textbf{Giao tiếp / Ràng buộc tích hợp} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Phân tách trách nhiệm giữa các khối kiến trúc (tiếp theo)} \\
+    \toprule
+    \textbf{Khối kiến trúc} & \textbf{Công nghệ chính} & \textbf{Trách nhiệm cốt lõi} & \textbf{Giao tiếp / Ràng buộc tích hợp} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Giao diện Web (SPA)} & React (TypeScript), Leaflet, OSM & Hiển thị bản đồ, điều phối, giám sát pin, bảo trì, quản trị dữ liệu theo 4 vai trò RBAC. & REST JSON (HTTPS) tới Fleet/Battery API; tách hiển thị cờ dữ liệu cũ/thiếu khỏi cảnh báo pin (BR-03, BR-06). \\
+    \addlinespace[5pt]
+    \textbf{Xác thực dùng chung} & FastAPI, JWT/Session, RBAC & Đăng nhập, đăng xuất, truy vấn thông tin phiên, kiểm tra vai trò và danh tính dịch vụ nội bộ. & Dùng chung \path{/api/v1/auth/*} và bộ định danh \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{profile\_id}, \texttt{run\_id} (NFR-04). \\
+    \addlinespace[5pt]
+    \textbf{Dịch vụ Đội xe \& AI điều phối} & FastAPI, \texttt{scikit-learn}, OR-Tools & Quản lý tài sản, ca, chuyến, dự báo năng lượng, gợi ý phân công, tiếp nhận cảnh báo, bảo trì và bàn giao. & Gọi \texttt{GET} \path{/api/v1/internal/battery-assessments} trước khi gợi ý/xác nhận; mở \texttt{POST} \path{/api/v1/fleet/battery-events} nhận cảnh báo. \\
+    \addlinespace[5pt]
+    \textbf{Dịch vụ Pin \& Luồng phát lại} & FastAPI, Kafka, \texttt{scikit-learn} & Nhập/kiểm định dữ liệu, phát lại kịch bản, khử trùng, cách ly mẫu lỗi, suy luận IFD và đẩy Outbox. & Đẩy cảnh báo qua Outbox có \texttt{delivery\_id} cố định; chỉ đánh dấu hoàn tất khi nhận ACK sau khi Đội xe đã lưu (NFR-03). \\
+    \addlinespace[5pt]
+    \textbf{Cơ sở dữ liệu hợp nhất} & PostgreSQL + TimescaleDB & Lưu giao dịch ACID cho nghiệp vụ, lịch sử liên kết, outbox và \textit{hypertable} cho GPS/viễn trắc pin. & Khóa ngoại nội miền cùng chỉ mục duy nhất đảm bảo NFR-05, NFR-06 và chống ghi trùng sự kiện. \\
+\end{longtable}
+}
+
+\FloatBarrier
+\subsection{Thiết kế sitemap}
+\label{subsec:thiet-ke-sitemap}
+
+Cấu trúc điều hướng (\textit{sitemap}) của ứng dụng web được thiết kế xoay quanh bốn vai trò nghiệp vụ tại Mục~\ref{sec:ngu-canh-nghiep-vu}, bảo đảm nguyên tắc đặc quyền tối thiểu (BR-08, NFR-04): người dùng sau khi đăng nhập tại cổng dùng chung sẽ chỉ thấy và truy cập được các nhóm chức năng thuộc thẩm quyền của mình, đồng thời các yêu cầu gọi trực tiếp đường dẫn ngoài quyền đều bị chặn ở cả lớp định tuyến giao diện lẫn API máy chủ.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/sitemap_5_10.jpg}
+    \caption{Sitemap hệ thống phân cấp theo bốn vai trò người dùng}
+    \label{fig:sitemap-5-10}
+\end{sidewaysfigure}
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\centering\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}@{}}
+    \caption{Ma trận phân quyền truy cập các nhóm màn hình chính theo vai trò RBAC}
+    \label{tab:ma-tran-rbac} \\
+    \toprule
+    \textbf{Nhóm chức năng / Màn hình} & \textbf{Quản trị viên} & \textbf{Quản lý đội xe} & \textbf{Tài xế} & \textbf{Kỹ thuật viên} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Ma trận phân quyền truy cập theo vai trò RBAC (tiếp theo)} \\
+    \toprule
+    \textbf{Nhóm chức năng / Màn hình} & \textbf{Quản trị viên} & \textbf{Quản lý đội xe} & \textbf{Tài xế} & \textbf{Kỹ thuật viên} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Xác thực \& Tài khoản cá nhân} (\path{/login}, \path{/profile}) & Toàn quyền & Toàn quyền & Toàn quyền & Toàn quyền \\
+    \addlinespace[5pt]
+    \textbf{Bảng điều khiển \& Bản đồ đội xe} (\path{/dashboard}, \path{/map}) & Xem tổng quan & Xem toàn đội & Chỉ xe/chuyến được giao & Chỉ xe theo phiếu được giao \\
+    \addlinespace[5pt]
+    \textbf{Hồ sơ xe, pin \& liên kết xe -- pin} (\path{/vehicles}, \path{/batteries}) & Xem & Toàn quyền CRUD & Xem xe được giao & Xem \& ghi thao tác pin qua phiếu \\
+    \addlinespace[5pt]
+    \textbf{Nhiệm vụ, ca \& điều phối AI} (\path{/missions}, \path{/shifts}, \path{/dispatch}) & Không & Toàn quyền & Xem ca/chuyến \& cập nhật tiến độ & Không \\
+    \addlinespace[5pt]
+    \textbf{Cảnh báo pin \& Phản ánh sự cố} (\path{/alerts}, \path{/incidents}) & Xem truy vết & Xem, xác nhận đọc, chọn hướng xử lý & Gửi phản ánh \& xem xác nhận xử lý & Xem bằng chứng theo phiếu \\
+    \addlinespace[5pt]
+    \textbf{Phiếu bảo trì \& Bàn giao 2 chiều} (\path{/maintenance}) & Không & Mở/giao phiếu, duyệt đóng & Xác nhận giao xe \& nhận lại xe & Tiếp nhận, ghi kết quả, đề nghị trả xe \\
+    \addlinespace[5pt]
+    \textbf{Báo cáo vận hành \& bảo trì} (\path{/reports}) & Xem & Xem \& đối chiếu nguồn & Không & Không \\
+    \addlinespace[5pt]
+    \textbf{Quản trị người dùng \& Phân quyền} (\path{/admin/users}, \path{/admin/roles}) & Toàn quyền & Không & Không & Không \\
+    \addlinespace[5pt]
+    \textbf{Quản trị dữ liệu, phát lại \& mô hình pin} (\path{/admin/battery/*}) & Toàn quyền & Không & Không & Không \\
+\end{longtable}
+}
+
+\FloatBarrier
+\subsection{Thiết kế lược đồ tuần tự}
+\label{subsec:thiet-ke-luoc-do-tuan-tu}
+
+Để làm rõ tương tác thời gian thực giữa các thành phần phần mềm và chứng minh cách hệ thống thực thi các ràng buộc nghiệp vụ liên phân hệ, mục này trình bày hai lược đồ tuần tự cốt lõi theo chuẩn \textbf{UML 2.5} (sử dụng đường đời nét đứt, thanh kích hoạt, thông điệp đồng bộ đầu đặc, thông điệp bất đồng bộ đầu hở, phản hồi nét đứt và khung điều khiển \texttt{alt}/\texttt{loop}).
+
+\subsubsection{Luồng gợi ý và xác nhận phân công chuyến đi kèm kiểm tra sức khỏe pin}
+\label{subsubsec:seq-dieu-phoi}
+
+Luồng tại Hình~\ref{fig:seq-5-11} hiện thực đồng thời các yêu cầu FR-05 đến FR-08, BR-01 đến BR-05 và NFR-06, NFR-07. Khi Quản lý đội xe yêu cầu gợi ý phân công cho một nhiệm vụ vận tải, \texttt{Fleet Service} gọi API đọc nội bộ \texttt{GET} \path{/api/v1/internal/battery-assessments} (có xác thực danh tính dịch vụ) sang \texttt{Battery Service} để lấy trạng thái pin hiện tại (nhãn ngắn hạn, SoC, độ mới/chất lượng dữ liệu và bối cảnh dài hạn nếu có). Dựa trên tập ứng viên đạt điều kiện sẵn sàng (BR-01 đến BR-03), \texttt{Dispatch \& Energy Engine} ước lượng nhu cầu năng lượng từng chặng, chèn điểm sạc giả lập nếu cần (BR-04) và trả về danh sách gợi ý kèm lý do loại các phương án không khả thi. Đặc biệt, ngay thời điểm Quản lý bấm xác nhận, \texttt{Fleet Service} bắt buộc kiểm tra lại toàn bộ điều kiện trong giao dịch có khóa đồng thời (BR-05, NFR-06): chỉ khi vẫn hợp lệ mới lưu phân công và thông báo Tài xế; ngược lại, giao dịch bị từ chối rõ lý do và giữ nguyên lịch hiện hữu.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/seq_5_11_dieu_phoi.jpg}
+    \caption{Lược đồ tuần tự (UML 2.5) cho luồng gợi ý và xác nhận phân công chuyến đi kèm kiểm tra sức khỏe pin}
+    \label{fig:seq-5-11}
+\end{sidewaysfigure}
+
+\subsubsection{Luồng phát hiện bất thường pin, chuyển giao Outbox và xử lý cảnh báo}
+\label{subsubsec:seq-canh-bao-pin}
+
+Luồng tại Hình~\ref{fig:seq-5-12} hiện thực trọn vẹn quy trình giám sát thời gian thực và bảo toàn sự kiện (FR-09 đến FR-12, BR-06, BR-11, NFR-01, NFR-03). Mỗi mẫu đo từ \textit{Fleet \& Route Replay} đi qua Kafka vào \texttt{Battery Worker} để kiểm định hồ sơ đo, khử trùng theo \texttt{(run\_id, event\_id)} và suy luận bằng tổ hợp IFD. Nếu thỏa chính sách cảnh báo, \texttt{Battery Worker} lưu đồng thời bản ghi \texttt{alert}, \texttt{alert\_evidence} và yêu cầu chuyển giao trong \texttt{delivery\_outbox} trong cùng một giao dịch CSDL. Tiếp đó, \texttt{Outbox Relay} đẩy sự kiện sang \texttt{POST} \path{/api/v1/fleet/battery-events} với mã \texttt{delivery\_id} cố định và lặp lại khi mất kết nối hoặc chưa nhận phản hồi ACK. Phía \texttt{Fleet Service} kiểm tra chống trùng theo \texttt{delivery\_id}: nếu trùng nội dung thì trả ACK mà không tạo bản ghi mới, nếu khác nội dung thì ghi nhận xung đột; khi lưu mới thành công mới trả ACK và phát thông báo tới \textbf{Quản lý đội xe}. Sau khi Quản lý xác nhận đã đọc và chọn hướng xử lý (theo dõi tiếp, điều chỉnh lịch hoặc mở phiếu bảo trì), hệ thống lưu tách biệt từng trạng thái và hiển thị thông tin xác nhận hướng xử lý cho cả \textbf{Quản lý đội xe} và \textbf{Tài xế} phụ trách theo đúng BR-06.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/seq_5_12_canh_bao_pin.jpg}
+    \caption{Lược đồ tuần tự (UML 2.5) cho luồng phát hiện bất thường pin, chuyển giao Outbox và xử lý cảnh báo}
+    \label{fig:seq-5-12}
+\end{sidewaysfigure}
+
+\FloatBarrier
+\subsection{Thiết kế cơ sở dữ liệu}
+\label{subsec:thiet-ke-csdl}
+
+Thiết kế cơ sở dữ liệu hợp nhất của hệ thống EV-BFM được triển khai theo hai mức tách bạch: (1) \textbf{Mô hình ý niệm} (lược đồ EER/ERD chuẩn \textbf{Chen -- Elmasri \& Navathe} mô tả các kiểu thực thể, mối liên kết và đặc tả chi tiết thuộc tính, ràng buộc khóa tại Phụ lục~\ref{app:dac-ta-thuc-the}); và (2) \textbf{Mô hình luận lý -- Cơ sở dữ liệu quan hệ} triển khai trên \textbf{PostgreSQL kết hợp TimescaleDB} với tổng cộng \textbf{37 bảng quan hệ}: \textbf{19 bảng} thuộc Phân hệ Quản lý đội xe và Xác thực dùng chung, cùng \textbf{18 bảng} thuộc Phân hệ Quản lý và giám sát pin thời gian thực.
+
+\subsubsection{Mô hình ý niệm EER và Cơ sở dữ liệu quan hệ Phân hệ Quản lý đội xe}
+\label{subsubsec:erd-doi-xe}
+
+Ở mức ý niệm (Hình~\ref{fig:erd-5-14}), kiểu thực thể cha \texttt{TÀI KHOẢN NGƯỜI DÙNG} được chuyên biệt hóa toàn phần và rời nhau (\textit{Total, Disjoint -- ký hiệu \texttt{d}}) thành bốn kiểu thực thể con ứng với bốn vai trò nghiệp vụ: \texttt{QUẢN TRỊ VIÊN}, \texttt{QUẢN LÝ ĐỘI XE}, \texttt{TÀI XẾ} và \texttt{KỸ THUẬT VIÊN}, cho phép phân tách rạch ròi thuộc tính chuyên biệt (như số giấy phép lái xe, chứng chỉ kỹ thuật, phạm vi quản lý) cùng ràng buộc toàn vẹn theo đúng vai trò. Các mối liên kết trọng yếu bảo đảm nghiệp vụ ở mức dữ liệu gồm: kiểu thực thể \texttt{LIÊN KẾT XE - PIN} lưu lịch sử lắp đặt kèm khoảng hiệu lực và phiếu bảo trì (BR-09); kiểu thực thể yếu \texttt{CHẶNG CHUYẾN ĐI} phụ thuộc định danh vào \texttt{CHUYẾN ĐI} để lưu tuần tự năng lượng và dừng sạc (BR-04); kiểu thực thể yếu \texttt{XÁC NHẬN BÀN GIAO} ghi nhận ba mốc bàn giao gắn với \texttt{PHIẾU BẢO TRÌ} (FR-15, BR-08); và \texttt{NHẬT KÝ KIỂM TOÁN} ghi vết đa hình mọi thao tác thay đổi trạng thái quan trọng. Toàn bộ bảng đặc tả chi tiết thuộc tính, kiểu dữ liệu, ràng buộc và ghi chú khóa (PK, FK, Unique) của 19 kiểu thực thể mức ý niệm đi cặp với Hình~\ref{fig:erd-5-14} được trình bày tại Phụ lục~\ref{app:dac-ta-thuc-the}.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_14_doi_xe.jpg}
+    \caption{Lược đồ EER mức ý niệm (chuẩn Chen) của Phân hệ Quản lý đội xe và Xác thực dùng chung}
+    \label{fig:erd-5-14}
+\end{sidewaysfigure}
+
+Từ mô hình ý niệm Hình~\ref{fig:erd-5-14}, lược đồ chuyển đổi sang \textbf{Cơ sở dữ liệu quan hệ} gồm 19 bảng (áp dụng chiến lược ánh xạ kế thừa \textit{Class Table Inheritance} dùng chung khóa chính \texttt{user\_id} cho bốn bảng hồ sơ vai trò) như tổng hợp tại Bảng~\ref{tab:csdl-doi-xe}.
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \caption{Cơ sở dữ liệu quan hệ Phân hệ Quản lý đội xe và Xác thực dùng chung (19 bảng)}
+    \label{tab:csdl-doi-xe} \\
+    \toprule
+    \textbf{Tên bảng} & \textbf{Nhóm} & \textbf{Khóa chính (PK) \& Khóa ngoại chính (FK)} & \textbf{Vai trò và ràng buộc nghiệp vụ cốt lõi} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Cơ sở dữ liệu quan hệ Phân hệ Đội xe và Xác thực (tiếp theo)} \\
+    \toprule
+    \textbf{Tên bảng} & \textbf{Nhóm} & \textbf{Khóa chính (PK) \& Khóa ngoại chính (FK)} & \textbf{Vai trò và ràng buộc nghiệp vụ cốt lõi} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \texttt{user\_account} & Dùng chung & PK: \texttt{user\_id}; Unique: \texttt{username}; FK: \texttt{managed\_by} & Bảng cha lưu tài khoản, mật khẩu băm, vai trò phân biệt (\texttt{role\_code}), trạng thái hoạt động (FR-18, FR-19). \\
+    \addlinespace[4pt]
+    \texttt{admin\_profile} & Vai trò & PK, FK: \texttt{user\_id} $\rightarrow$ \texttt{user\_account} & Hồ sơ chuyên biệt Quản trị viên (cấp quản trị, phạm vi phân quyền hệ thống). \\
+    \addlinespace[4pt]
+    \texttt{fleet\_manager\_profile} & Vai trò & PK, FK: \texttt{user\_id} $\rightarrow$ \texttt{user\_account} & Hồ sơ chuyên biệt Quản lý đội xe (khu vực điều hành, đội xe phụ trách). \\
+    \addlinespace[4pt]
+    \texttt{driver\_profile} & Vai trò & PK, FK: \texttt{user\_id} $\rightarrow$ \texttt{user\_account}; Unique: \texttt{license\_no} & Hồ sơ chuyên biệt Tài xế (số giấy phép lái xe, hạng bằng, trạng thái sẵn sàng nhận ca). \\
+    \addlinespace[4pt]
+    \texttt{technician\_profile} & Vai trò & PK, FK: \texttt{user\_id} $\rightarrow$ \texttt{user\_account} & Hồ sơ chuyên biệt Kỹ thuật viên (chuyên môn pin/điện, chứng chỉ xưởng bảo trì nội bộ). \\
+    \addlinespace[4pt]
+    \texttt{fleet\_audit\_log} & Kiểm toán & PK: \texttt{audit\_id}; FK: \texttt{actor\_id} $\rightarrow$ \texttt{user\_account} & Nhật ký kiểm toán đa hình ghi vết mọi thao tác đổi trạng thái, phân quyền, phân công (NFR-05). \\
+    \addlinespace[4pt]
+    \texttt{vehicle} & Tài sản & PK: \texttt{vehicle\_id}; Unique: \texttt{license\_plate} & Hồ sơ ô tô điện, trạng thái khai thác (\texttt{SAN\_SANG}, \texttt{DANG\_CHAY}, \texttt{CHO\_BAO\_TRI}, \texttt{DANG\_BAO\_TRI}, \texttt{HAN\_CHE}). \\
+    \addlinespace[4pt]
+    \texttt{battery\_pack} & Tài sản & PK: \texttt{battery\_id}; FK: \texttt{profile\_id} & Hồ sơ bộ pin, năng lượng danh định/toàn dải (kWh), dung lượng tham chiếu (Ah), trạng thái kỹ thuật. \\
+    \addlinespace[4pt]
+    \texttt{vehicle\_battery\_link} & Tài sản & PK: \texttt{link\_id}; FK: \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{ticket\_id} & Lịch sử liên kết xe -- pin theo thời gian; \textit{partial unique index} đảm bảo mỗi xe/pin tối đa 1 liên kết hiệu lực (BR-09). \\
+    \addlinespace[4pt]
+    \texttt{charging\_point} & Hạ tầng & PK: \texttt{station\_id} & Điểm sạc giả lập cấu hình sẵn gồm tọa độ GPS và công suất sạc hiệu dụng cố định (kW). \\
+    \addlinespace[4pt]
+    \texttt{shift} & Điều hành & PK: \texttt{shift\_id}; FK: \texttt{vehicle\_id}, \texttt{driver\_id} & Ca làm việc theo xe và tài xế; ràng buộc chống chồng lấn khoảng thời gian (BR-01). \\
+    \addlinespace[4pt]
+    \texttt{transport\_mission} & Điều hành & PK: \texttt{mission\_id}; FK: \texttt{created\_by} & Nhiệm vụ vận tải: điểm nhận/giao, khung giờ phục vụ, đặc trưng tuyến đường trước chuyến (FR-02). \\
+    \addlinespace[4pt]
+    \texttt{trip} & Điều hành & PK: \texttt{trip\_id}; FK: \texttt{mission\_id}, \texttt{shift\_id}, \texttt{vehicle\_id}, \texttt{driver\_id} & Chuyến đi đã phân công, phiên bản phương pháp/mô hình điều phối, mốc nhận xe và tiến độ (FR-04, FR-08). \\
+    \addlinespace[4pt]
+    \texttt{trip\_leg} & Điều hành & PK: \texttt{(trip\_id, leg\_seq)}; FK: \texttt{trip\_id}, \texttt{station\_id} & Chi tiết từng chặng: năng lượng dự kiến, SoC/kWh lúc đến -- rời, lượng nạp và thời lượng sạc (BR-04). \\
+    \addlinespace[4pt]
+    \texttt{vehicle\_gps\_log} & Chuỗi TG & Hypertable PK: \texttt{(vehicle\_id, event\_time, event\_id)} & Nhật ký vị trí GPS từ \textit{Fleet \& Route Replay} phân mảnh theo thời gian (TimescaleDB). \\
+    \addlinespace[4pt]
+    \texttt{fleet\_battery\_alert} & Sự cố & PK: \texttt{fleet\_alert\_id}; Unique: \texttt{delivery\_id}; FK: \texttt{vehicle\_id}, \texttt{trip\_id} & Bản sao cảnh báo pin phía Đội xe; lưu mã/trạng thái chuyến, xác nhận đọc và hướng xử lý tách biệt (BR-06). \\
+    \addlinespace[4pt]
+    \texttt{driver\_incident} & Sự cố & PK: \texttt{incident\_id}; FK: \texttt{driver\_id}, \texttt{vehicle\_id}, \texttt{trip\_id} & Phản ánh sự cố do Tài xế gửi và quyết định xử lý của Quản lý đội xe (FR-13). \\
+    \addlinespace[4pt]
+    \texttt{maintenance\_ticket} & Bảo trì & PK: \texttt{ticket\_id}; FK: \texttt{vehicle\_id}, \texttt{technician\_id}, \texttt{fleet\_alert\_id}, \texttt{incident\_id} & Phiếu bảo trì nội bộ; \textit{partial unique index} đảm bảo tối đa 1 phiếu mở cho mỗi nguồn sự cố (BR-07, FR-14). \\
+    \addlinespace[4pt]
+    \texttt{handover\_record} & Bảo trì & PK: \texttt{(ticket\_id, step\_seq)}; FK: \texttt{ticket\_id}, \texttt{actor\_id} & Ba mốc bàn giao hai chiều theo trình tự bắt buộc kèm người thực hiện và thời điểm (FR-15, BR-08). \\
+\end{longtable}
+}
+
+\FloatBarrier
+\subsubsection{Mô hình ý niệm ERD và Cơ sở dữ liệu quan hệ Phân hệ Giám sát pin}
+\label{subsubsec:erd-pin}
+
+Ở mức ý niệm (Hình~\ref{fig:erd-5-15}), hai kiểu thực thể yếu là \texttt{ĐĂNG KÝ SỰ KIỆN} (định danh phụ thuộc vào \texttt{PHIÊN PHÁT LẠI} qua khóa bộ phận \textit{Mã sự kiện}) và \texttt{LẦN THỬ CHUYỂN GIAO} (định danh phụ thuộc vào \texttt{HỘP THƯ CHUYỂN GIAO} qua khóa bộ phận \textit{Số lần thử}). Mối liên kết nhiều -- nhiều \texttt{BẰNG CHỨNG CẢNH BÁO} giữa \texttt{KẾT QUẢ DỰ ĐOÁN} và \texttt{CẢNH BÁO PIN} được ánh xạ thành bảng liên kết \texttt{alert\_evidence} để bảo đảm truy vết đầy đủ nhiều mẫu đo gây kích hoạt cảnh báo. Kiểu thực thể \texttt{NHẬT KÝ KIỂM TOÁN} (\texttt{audit\_log}) được thiết kế theo mô hình tham chiếu đa hình (\texttt{resource\_type}, \texttt{resource\_id}) nhằm ghi vết đồng bộ mọi thay đổi cấu hình trên toàn phân hệ. Bảng đặc tả chi tiết thuộc tính, ràng buộc và khóa (PK, FK) cho toàn bộ 18 kiểu thực thể/quan hệ đi cặp với Hình~\ref{fig:erd-5-15} được trình bày tại Phụ lục~\ref{app:dac-ta-thuc-the}.
+
+\IfFileExists{Images/erd_5_15_pin.jpg}{%
+    \begin{sidewaysfigure}
+        \centering
+        \captionsetup{aboveskip=6pt, belowskip=0pt}
+        \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_15_pin.jpg}
+        \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
+        \label{fig:erd-5-15}
+    \end{sidewaysfigure}
+}{%
+    \IfFileExists{Images/erd_5_15_pin.png}{%
+        \begin{sidewaysfigure}
+            \centering
+            \captionsetup{aboveskip=6pt, belowskip=0pt}
+            \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/erd_5_15_pin.png}
+            \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
+            \label{fig:erd-5-15}
+        \end{sidewaysfigure}
+    }{%
+        \begin{figure}[H]
+            \centering
+            \fbox{\parbox[c][3.6cm][c]{0.92\textwidth}{\centering
+                \textbf{[Khung chờ ảnh: {\normalfont\ttfamily Images/erd\_5\_15\_pin.jpg} hoặc {\normalfont\ttfamily .png}]}\\[4pt]
+                \small\color{gray}Chép ảnh lược đồ ERD Phân hệ Pin vào thư mục {\ttfamily Report\_LaTeX/Images/} và biên dịch lại để hiển thị tự động theo khổ ngang toàn trang.
+            }}
+            \caption{Lược đồ ERD mức ý niệm (chuẩn Chen) của Phân hệ Quản lý và giám sát pin thời gian thực}
+            \label{fig:erd-5-15}
+        \end{figure}
+    }%
+}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+    \caption{Cơ sở dữ liệu quan hệ Phân hệ Pin (18 bảng) và ánh xạ từ mô hình ý niệm (Hình~\ref{fig:erd-5-15})}
+    \label{tab:csdl-pin} \\
+    \toprule
+    \textbf{Tên bảng} & \textbf{Kiểu thực thể / Quan hệ} & \textbf{Khóa chính \& định danh} & \textbf{Vai trò cốt lõi trong đường ống dữ liệu pin} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Cơ sở dữ liệu quan hệ Phân hệ Pin (tiếp theo)} \\
+    \toprule
+    \textbf{Tên bảng} & \textbf{Kiểu thực thể / Quan hệ} & \textbf{Khóa chính \& định danh} & \textbf{Vai trò cốt lõi trong đường ống dữ liệu pin} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \texttt{battery\_profile} & Hồ sơ pin & \texttt{profile\_id} & Khai báo cấp đo, hệ hóa học, đơn vị, cấu trúc mẫu và quy tắc hợp lệ (FR-21). \\
+    \addlinespace[4pt]
+    \texttt{data\_source} & Nguồn dữ liệu & \texttt{source\_id} & Cấu hình nguồn dữ liệu và bảng ánh xạ trường sang hồ sơ pin tương thích. \\
+    \addlinespace[4pt]
+    \texttt{dataset\_version} & Phiên bản dữ liệu & \texttt{dataset\_version\_id} & Quản lý mã kiểm tra (\textit{checksum}), đường dẫn tệp, lược đồ và trạng thái công bố. \\
+    \addlinespace[4pt]
+    \texttt{quality\_report} & Báo cáo chất lượng & \texttt{report\_id} & Lưu số dòng, thống kê lỗi và quy tắc kiểm định gắn 1:1 với phiên bản dữ liệu. \\
+    \addlinespace[4pt]
+    \texttt{background\_job} & Tác vụ nền & \texttt{job\_id} & Theo dõi tiến trình nhập/kiểm định bất đồng bộ, tham số, trạng thái và lỗi. \\
+    \addlinespace[4pt]
+    \texttt{model\_version} & Phiên bản mô hình & \texttt{model\_version\_id} & Lưu tập đặc trưng, thư viện, \textit{checksum} và thông tin huấn luyện phục vụ tái lập (NFR-08). \\
+    \addlinespace[4pt]
+    \texttt{policy\_version} & Phiên bản chính sách & \texttt{policy\_version\_id} & Định nghĩa điều kiện phát cảnh báo, quy tắc gom đợt và điều kiện đóng cảnh báo. \\
+    \addlinespace[4pt]
+    \texttt{runtime\_binding} & Cấu hình mặc định & \texttt{binding\_id} & Gắn kết mặc định bộ ba (hồ sơ pin -- phiên bản mô hình -- phiên bản chính sách). \\
+    \addlinespace[4pt]
+    \texttt{replay\_run} & Phiên phát lại & \texttt{run\_id} & Khóa cấu hình bộ dữ liệu, mô hình, chính sách và tốc độ phát của phiên (FR-22, FR-23). \\
+    \addlinespace[4pt]
+    \texttt{event\_registry} & Đăng ký sự kiện (\textit{yếu}) & \texttt{(run\_id, event\_id)} & Khử trùng bản tin logic theo \texttt{(run\_id, event\_id)}, lưu mã băm phát hiện xung đột (BR-11). \\
+    \addlinespace[4pt]
+    \texttt{telemetry} & Dữ liệu đo pin & Hypertable \texttt{(telemetry\_id, measured\_at)} & Lưu mẫu đo hợp lệ (điện áp, nhiệt độ, dòng điện, SoC) gắn \texttt{vehicle\_id}, \texttt{battery\_id}, \texttt{run\_id}. \\
+    \addlinespace[4pt]
+    \texttt{quarantine\_record} & Bản ghi cách ly & \texttt{quarantine\_id} & Lưu dữ liệu gốc, mã lỗi và lý do cách ly đối với bản tin thiếu trường/sai cấu trúc (FR-09). \\
+    \addlinespace[4pt]
+    \texttt{prediction} & Kết quả dự đoán & \texttt{prediction\_id} & Lưu nhãn ngắn hạn IFD, phiếu biểu quyết 3 mô hình, trạng thái xử lý và thời điểm đánh giá. \\
+    \addlinespace[4pt]
+    \texttt{alert} & Cảnh báo pin & \texttt{alert\_id} & Quản lý vòng đời cảnh báo theo xe, pin, mức độ, thời điểm đầu/cuối và chính sách chi phối. \\
+    \addlinespace[4pt]
+    \texttt{alert\_evidence} & Bằng chứng cảnh báo (\textit{N:M}) & \texttt{(alert\_id, prediction\_id)} & Liên kết cảnh báo với các kết quả dự đoán làm căn cứ phát sinh/gom đợt (FR-12). \\
+    \addlinespace[4pt]
+    \texttt{delivery\_outbox} & Hộp thư chuyển giao & \texttt{delivery\_id} & Lưu payload JSON, trạng thái chuyển giao và lịch gửi lại đảm bảo không mất cảnh báo (NFR-03). \\
+    \addlinespace[4pt]
+    \texttt{delivery\_attempt} & Lần thử chuyển giao (\textit{yếu}) & \texttt{(delivery\_id, attempt\_no)} & Ghi nhật ký từng lần gọi HTTP sang Đội xe kèm mã phản hồi và thông báo lỗi. \\
+    \addlinespace[4pt]
+    \texttt{audit\_log} & Nhật ký kiểm toán & \texttt{audit\_id} & Ghi vết đa hình người thực hiện, hành động, tài nguyên và nội dung thay đổi (NFR-05). \\
+\end{longtable}
+}
+
+\FloatBarrier
+\Needspace{10\baselineskip}
+\subsubsection{Chỉ mục, phân mảnh chuỗi thời gian và ràng buộc toàn vẹn cốt lõi}
+\label{subsubsec:chi-muc-rang-buoc}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+    \caption{Tổng hợp các chỉ mục, hypertable và ràng buộc đồng thời quan trọng trên PostgreSQL + TimescaleDB}
+    \label{tab:chi-muc-rang-buoc} \\
+    \toprule
+    \textbf{Đối tượng CSDL} & \textbf{Cơ chế kỹ thuật} & \textbf{Quy tắc / NFR được bảo đảm} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Chỉ mục, hypertable và ràng buộc đồng thời (tiếp theo)} \\
+    \toprule
+    \textbf{Đối tượng CSDL} & \textbf{Cơ chế kỹ thuật} & \textbf{Quy tắc / NFR được bảo đảm} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \texttt{telemetry}, \texttt{vehicle\_gps\_log} & TimescaleDB \texttt{create\_hypertable} (chu kỳ phân mảnh \texttt{1 day}) kết hợp chỉ mục \texttt{(vehicle\_id, battery\_id, run\_id, measured\_at DESC)}. & Truy vấn mẫu hợp lệ mới nhất theo thời điểm sự kiện, không bị bản tin đến muộn ghi đè (BR-11, NFR-01, NFR-02). \\
+    \addlinespace[5pt]
+    \texttt{event\_registry} & Khóa chính tổng hợp \texttt{(run\_id, event\_id)} kết hợp kiểm tra so khớp \texttt{payload\_hash}. & Chống ghi trùng bản tin logic và phát hiện xung đột nội dung (FR-09, BR-11, NFR-03). \\
+    \addlinespace[5pt]
+    \texttt{fleet\_battery\_alert} & Chỉ mục duy nhất \texttt{UNIQUE (delivery\_id)} kèm so khớp mã băm payload khi nhận lại. & Đảm bảo xử lý lũy đẳng (\textit{idempotent}) khi Outbox gửi lại do mất ACK (FR-12, BR-06, NFR-03). \\
+    \addlinespace[5pt]
+    \texttt{vehicle\_battery\_link} & Hai chỉ mục duy nhất có điều kiện \texttt{UNIQUE (vehicle\_id) WHERE is\_active = true} và \texttt{UNIQUE (battery\_id) WHERE is\_active = true}. & Ngăn tuyệt đối tình trạng một xe gắn hai pin hoặc một pin gắn hai xe đồng thời (BR-09, NFR-06). \\
+    \addlinespace[5pt]
+    \texttt{maintenance\_ticket} & Chỉ mục duy nhất có điều kiện \texttt{UNIQUE (source\_type, source\_id) WHERE status IN ('MO', 'DANG\_XU\_LY')}. & Bảo đảm mỗi cảnh báo/phản ánh chỉ có tối đa một phiếu bảo trì đang mở dù thao tác đồng thời (BR-07, NFR-06). \\
+    \addlinespace[5pt]
+    \texttt{shift}, \texttt{trip} & Ràng buộc loại trừ (\texttt{EXCLUDE USING gist}) trên khoảng thời gian \texttt{[start\_time, end\_time)} theo \texttt{vehicle\_id} và \texttt{driver\_id}. & Chặn xung đột lịch ca và phân công chuyến ở mức CSDL khi hai Quản lý xác nhận cùng lúc (BR-01, BR-05, NFR-06). \\
+\end{longtable}
+}
+
+\FloatBarrier
+\subsection{Thiết kế mô hình AI}
+\label{subsec:thiet-ke-mo-hinh-ai}
+
+Phân hệ AI hỗ trợ ra quyết định được thiết kế thành \textbf{ba nhánh độc lập về vòng đời huấn luyện nhưng liên kết chặt chẽ ở giai đoạn suy luận và ra quyết định}, tương ứng trực tiếp với ba vấn đề nghiên cứu RQ1--RQ3 tại Mục~\ref{subsec:cac-van-de-nghien-cuu} và các phương án đã lựa chọn tại Mục~\ref{subsec:giai-phap-ai}.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{aboveskip=4pt, belowskip=2pt}
+    \includegraphics[width=1.0\textwidth, height=0.72\textheight, keepaspectratio]{Images/ai_pipeline_5_16.jpg}
+    \caption{Kiến trúc đường ống ba nhánh AI và cơ chế kiểm soát rò rỉ dữ liệu}
+    \label{fig:ai-pipeline-5-16}
+\end{figure}
+
+Nguyên tắc thiết kế xuyên suốt cho cả ba nhánh là \textbf{tách biệt hoàn toàn đường ống ngoại tuyến (huấn luyện, kiểm định, đóng gói phiên bản) với đường ống trực tuyến (suy luận thời gian thực)} và \textbf{kiểm soát rò rỉ dữ liệu nghiêm ngặt} (Mục~\ref{subsec:chia-du-lieu}): mọi bước chuẩn hóa đặc trưng (\texttt{StandardScaler}), phân cụm khảo sát (\texttt{K-means}) hoặc chọn siêu tham số chỉ được khớp (\textit{fit}) trên tập huấn luyện, sau đó lưu cố định kèm mã kiểm tra (\texttt{checksum}), \texttt{random\_seed} và phiên bản thư viện vào \texttt{model\_version} để bảo đảm khả năng tái lập thí nghiệm (NFR-08).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}@{}}
+    \caption{Đặc tả thiết kế đầu vào, đầu ra, giao thức chia tập và độ đo cho ba nhánh AI}
+    \label{tab:thiet-ke-ai} \\
+    \toprule
+    \textbf{Thành phần thiết kế} & \textbf{Nhánh 1 -- Phát hiện bất thường pin ngắn hạn (RQ1)} & \textbf{Nhánh 2 -- Dự báo nhu cầu năng lượng trước chuyến (RQ2)} & \textbf{Nhánh 3 -- Hỗ trợ điều phối \& dừng sạc giả lập (RQ3)} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đặc tả thiết kế ba nhánh AI (tiếp theo)} \\
+    \toprule
+    \textbf{Thành phần thiết kế} & \textbf{Nhánh 1 -- Phát hiện bất thường pin ngắn hạn (RQ1)} & \textbf{Nhánh 2 -- Dự báo nhu cầu năng lượng trước chuyến (RQ2)} & \textbf{Nhánh 3 -- Hỗ trợ điều phối \& dừng sạc giả lập (RQ3)} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Đầu vào hợp lệ} & Từng mẫu đo hợp lệ tương thích \texttt{battery\_profile}: điện áp $V$ (V), nhiệt độ $T$ ($^\circ\text{C}$). & Đặc trưng biết trước chuyến: quãng đường $d$ (km), thời gian dự kiến, độ dốc/tuyến, điều kiện môi trường. & Tập nhiệm vụ (khung giờ, điểm nhận/giao), danh sách xe/tài xế hợp lệ (BR-01 đến BR-03), SoC, điểm sạc giả lập cố định. \\
+    \addlinespace[5pt]
+    \textbf{Phương án cơ sở (Baseline)} & Ba bộ phân loại đơn lẻ: SVM (RBF), Decision Tree (DT), Random Forest (RF) đánh giá riêng rẽ. & Suất tiêu thụ tham chiếu có hiệu chỉnh theo tuyến/môi trường (kWh/km); dùng đồng thời cho kiểm tra cấp chặng. & Lọc theo luật kết hợp chọn tham lam (\textit{Rule-based + Greedy}): loại vi phạm BR-01 đến BR-04, chọn cục bộ sớm nhất. \\
+    \addlinespace[5pt]
+    \textbf{Phương án chính đề xuất} & Tổ hợp theo hướng \textbf{IFD}~\cite{ref2}: khảo sát K-means ngoại tuyến cùng biểu quyết đa số cứng (\textit{hard majority vote}) từ SVM, DT, RF trên \texttt{scikit-learn}. & \textbf{Hồi quy tuyến tính đa biến / Ridge}~\cite{ref9} (\texttt{scikit-learn}) học trực tiếp năng lượng tiêu thụ ròng toàn chuyến (kWh phía bộ pin). & \textbf{Tối ưu hóa tổ hợp có ràng buộc} trên \textbf{Google OR-Tools}~\cite{ref18} (mô hình E-VRPTW~\cite{ref22} có chiều tích lũy năng lượng và dừng sạc, giới hạn thời gian giải). \\
+    \addlinespace[5pt]
+    \textbf{Chiến lược chống rò rỉ} & Chia tập theo nhóm thực thể (cell/chu kỳ) hoặc theo trục thời gian; tách nhãn cấp mẫu khỏi chất lượng dữ liệu. & Loại bỏ hoàn toàn đặc trưng chỉ biết sau chuyến (thời gian chạy thực tế, tốc độ thực tế); chia tập theo chuyến/thời gian. & Cả hai phương pháp dùng chung hàm kiểm tra năng lượng theo chặng, chung ràng buộc BR-01 đến BR-04 và chung bộ kịch bản. \\
+    \addlinespace[5pt]
+    \textbf{Đầu ra \& Độ đo đánh giá} & Nhãn bất thường cấp mẫu và phiếu biểu quyết 3 mô hình; đánh giá bằng Precision, Recall, F1-score, Ma trận nhầm lẫn. & Năng lượng dự kiến toàn chuyến (kWh); đánh giá bằng MAE, RMSE (kWh) trên cùng tập chuyến kiểm thử. & Phương án phân công kèm điểm dừng sạc và lý do loại; đánh giá số nhiệm vụ phục vụ hợp lệ, tổng thời gian thực hiện, thời gian tính toán (NFR-07). \\
+\end{longtable}
+}
+
+Để liên kết chặt chẽ đầu ra của Nhánh 1 (đánh giá bất thường ngắn hạn IFD) và thông tin sức khỏe dài hạn với quy trình điều phối ở Nhánh 3 cùng nghiệp vụ bảo trì, EV-BFM thiết kế ma trận định hướng xử lý kết hợp hai trục tình trạng pin và trạng thái chất lượng dữ liệu như trình bày tại Bảng~\ref{tab:hai-truc-pin}. Khung ánh xạ này không tự động thay thế quyết định của con người hay quy trình kiểm tra tại xưởng, mà chuyển hóa đầu ra AI thành bằng chứng có cấu trúc giúp Quản lý đội xe và Kỹ thuật viên hành động đúng thẩm quyền theo các quy tắc BR-02, BR-03 và BR-06.
+
+{\setlength{\tabcolsep}{6pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+    \caption{Ánh xạ kết hợp hai trục tình trạng pin và chất lượng dữ liệu sang quyết định điều phối và bảo trì trong EV-BFM}
+    \label{tab:hai-truc-pin} \\
+    \toprule
+    \textbf{Trục sức khỏe dài hạn} & \textbf{Trục bất thường ngắn hạn} & \textbf{Chất lượng / Độ mới dữ liệu} & \textbf{Ý nghĩa định hướng đối với điều phối và bảo trì} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Ánh xạ hai trục tình trạng pin sang quyết định điều phối và bảo trì (tiếp theo)} \\
+    \toprule
+    \textbf{Trục sức khỏe dài hạn} & \textbf{Trục bất thường ngắn hạn} & \textbf{Chất lượng / Độ mới dữ liệu} & \textbf{Ý nghĩa định hướng đối với điều phối và bảo trì} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    Trong mức kỳ vọng & Không phát hiện bất thường & Đủ dữ liệu, cập nhật hợp lệ & Chưa ghi nhận dấu hiệu bất thường; tiếp tục đối chiếu năng lượng khả dụng và các điều kiện khai thác để hỗ trợ lựa chọn phương án vận hành. \\
+    \addlinespace[6pt]
+    Suy giảm nhanh hơn kỳ vọng & Không phát hiện bất thường & Đủ dữ liệu, cập nhật hợp lệ & Xem xét kỹ năng lượng khả dụng và diễn biến suy giảm khi lựa chọn chuyến đi; tăng cường theo dõi và cân nhắc kiểm tra kỹ thuật để xác minh tình trạng. \\
+    \addlinespace[6pt]
+    Bất kỳ trạng thái nào & Xuất hiện dấu hiệu bất thường & Đủ dữ liệu, cập nhật hợp lệ cho đánh giá ngắn hạn & Áp dụng chính sách cảnh báo để xác định mức xử lý. Khi cảnh báo được phát, hệ thống lưu căn cứ để người quản lý xem xét hạn chế phân công hoặc yêu cầu kiểm tra kỹ thuật. \\
+    \addlinespace[6pt]
+    Chưa đủ ngữ cảnh lịch sử & Không phát hiện bất thường & Tín hiệu ngắn hạn hợp lệ & Tiếp tục giám sát tín hiệu ngắn hạn nhưng ghi rõ chưa xác định xu hướng suy giảm dài hạn; quyết định điều phối căn cứ vào thông tin năng lượng và chính sách xử lý thiếu dữ liệu. \\
+    \addlinespace[6pt]
+    Bất kỳ trạng thái nào & Chưa xác định & Dữ liệu thiếu, cũ hoặc không hợp lệ & Hiển thị rõ dữ liệu thiếu, cũ hoặc không hợp lệ. Người quản lý kiểm tra nguồn dữ liệu hoặc xác minh tình trạng xe trước khi quyết định phân công. \\
+\end{longtable}
+}
+
+\subsection{Thiết kế API}
+\label{subsec:thiet-ke-api}
+
+Giao tiếp giữa tầng trình diễn và hai dịch vụ nghiệp vụ tuân theo chuẩn \textbf{RESTful JSON} với tiền tố phiên bản \path{/api/v1/}, mã phản hồi HTTP chuẩn mực (\texttt{200}, \texttt{201}, \texttt{400}, \texttt{401}, \texttt{403}, \texttt{404}, \texttt{409 Conflict}, \texttt{422}) và cấu trúc lỗi thống nhất gồm \texttt{error\_code}, \texttt{message}, \texttt{details} và \texttt{trace\_id}. Mọi endpoint đều yêu cầu xác thực hợp lệ (ngoại trừ \path{/api/v1/auth/login}) và kiểm tra phạm vi tài nguyên theo vai trò RBAC (NFR-04).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+    \caption{Danh mục các nhóm endpoint REST API cốt lõi của toàn hệ thống}
+    \label{tab:api-cot-loi} \\
+    \toprule
+    \textbf{Nhóm API} & \textbf{Phương thức \& Đường dẫn tiêu biểu} & \textbf{Vai trò được phép} & \textbf{Chức năng \& Ràng buộc chính} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Danh mục các nhóm endpoint REST API cốt lõi (tiếp theo)} \\
+    \toprule
+    \textbf{Nhóm API} & \textbf{Phương thức \& Đường dẫn tiêu biểu} & \textbf{Vai trò được phép} & \textbf{Chức năng \& Ràng buộc chính} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Xác thực dùng chung} & \texttt{POST} \path{/api/v1/auth/login}, \texttt{POST} \path{/api/v1/auth/logout}, \texttt{GET} \path{/api/v1/auth/me} & Tất cả vai trò & Cấp/hủy phiên xác thực, trả thông tin tài khoản, vai trò và phạm vi phân công. \\
+    \addlinespace[5pt]
+    \textbf{Tài sản \& Liên kết} & \texttt{GET/POST/PUT} \path{/api/v1/vehicles}, \path{/api/v1/batteries}, \texttt{GET} \path{/api/v1/vehicles/{id}/battery-history} & Quản lý (CRUD), Khác (Xem theo phạm vi) & Quản lý hồ sơ xe, pin, tra cứu lịch sử liên kết xe -- pin (FR-01, BR-09). \\
+    \addlinespace[5pt]
+    \textbf{Nhiệm vụ, Ca \& Điều phối} & \texttt{POST} \path{/api/v1/missions}, \path{/api/v1/shifts}, \path{/api/v1/dispatch/recommend}, \path{/api/v1/dispatch/confirm} & Quản lý đội xe & Tạo nhiệm vụ/ca chống trùng (409), gợi ý phân công AI và xác nhận có kiểm tra lại toàn bộ BR-01 đến BR-05 (FR-02 đến FR-08). \\
+    \addlinespace[5pt]
+    \textbf{Tiến độ Tài xế} & \texttt{GET} \path{/api/v1/driver/assignments}, \texttt{POST} \path{/api/v1/trips/{id}/checkin}, \texttt{PATCH} \path{/api/v1/trips/{id}/progress} & Tài xế (đúng chuyến được giao) & Xem ca/chuyến, xác nhận nhận xe và cập nhật tiến độ; từ chối 403 nếu ngoài phân công (FR-04, BR-08). \\
+    \addlinespace[5pt]
+    \textbf{Cảnh báo \& Phản ánh} & \texttt{GET} \path{/api/v1/alerts}, \texttt{POST} \path{/api/v1/alerts/{id}/ack-read}, \path{/api/v1/alerts/{id}/decision}, \texttt{POST} \path{/api/v1/incidents} & Quản lý (xử lý), Tài xế (gửi phản ánh \& xem xác nhận) & Tách riêng xác nhận đã đọc và chọn hướng xử lý; hiển thị xác nhận hướng xử lý cho Quản lý và Tài xế (FR-12, FR-13, BR-06). \\
+    \addlinespace[5pt]
+    \textbf{Bảo trì \& Bàn giao} & \texttt{POST} \path{/api/v1/maintenance/tickets}, \path{/tickets/{id}/handover}, \path{/tickets/{id}/inspection}, \path{/tickets/{id}/battery-swap}, \path{/tickets/{id}/approve-close} & Quản lý, Tài xế, Kỹ thuật viên (đúng bước) & Chống mở trùng phiếu theo nguồn sự cố (trả phiếu hiện có); cưỡng chế trình tự bàn giao 3 mốc và điều kiện đóng phiếu (FR-14 đến FR-17). \\
+    \addlinespace[5pt]
+    \textbf{Quản trị Pin \& Phát lại} & \texttt{POST} \path{/api/v1/battery/sources}, \path{/datasets/import}, \path{/datasets/{id}/publish}, \path{/api/v1/battery/replay-runs}, \path{/replay-runs/{id}/stop} & Quản trị viên & Quản trị nguồn, kiểm định/công bố bộ dữ liệu, khởi chạy và dừng bộ phát lại (FR-21 đến FR-23). \\
+    \addlinespace[5pt]
+    \textbf{Báo cáo \& Tài khoản} & \texttt{GET} \path{/api/v1/reports/operations}, \texttt{GET/POST/PATCH} \path{/api/v1/admin/users} & Quản lý (báo cáo), Quản trị viên (tài khoản) & Tổng hợp báo cáo đối chiếu ngược bản ghi nguồn và quản trị tài khoản/vai trò (FR-18 đến FR-20). \\
+\end{longtable}
+}
+
+Hai giao diện tích hợp nội bộ giữa Phân hệ Đội xe và Phân hệ Pin được đặc tả tách biệt tại Bảng~\ref{tab:api-tich-hop} nhằm bảo đảm an toàn xác thực dịch vụ và ngữ nghĩa chống trùng.
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+    \caption{Đặc tả hợp đồng API tích hợp liên phân hệ}
+    \label{tab:api-tich-hop} \\
+    \toprule
+    \textbf{Hợp đồng tích hợp} & \textbf{Chiều gọi \& Xác thực} & \textbf{Trường dữ liệu cốt lõi} & \textbf{Hành vi toàn vẹn \& Ngoại lệ} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đặc tả hợp đồng API tích hợp liên phân hệ (tiếp theo)} \\
+    \toprule
+    \textbf{Hợp đồng tích hợp} & \textbf{Chiều gọi \& Xác thực} & \textbf{Trường dữ liệu cốt lõi} & \textbf{Hành vi toàn vẹn \& Ngoại lệ} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Đọc đánh giá pin nội bộ}\newline \texttt{GET} \path{/api/v1/internal/battery-assessments} & Đội xe $\rightarrow$ Pin.\newline Bắt buộc \path{X-Service-Token} và kiểm tra phạm vi tài nguyên (NFR-04). & Truy vấn: \path{vehicle_id}, \path{battery_id}, \path{run_id}.\newline Phản hồi: \path{data_status} (\texttt{fresh} / \texttt{stale} / \texttt{missing} / \texttt{invalid}), \path{short_term_label}, \path{soc_pct}, \path{measured_at}, \path{long_term_context} (nếu có căn cứ), \path{model_version_id}. & Nếu thiếu xác thực dịch vụ trả \texttt{401/403}; nếu dữ liệu cũ/thiếu trả rõ cờ \texttt{stale} / \texttt{missing} để Đội xe loại hoặc cảnh báo thay vì mặc định bình thường (BR-03, NFR-02). \\
+    \addlinespace[6pt]
+    \textbf{Đẩy cảnh báo qua Outbox}\newline \texttt{POST} \path{/api/v1/fleet/battery-events} & Pin (\texttt{Outbox Relay}) $\rightarrow$ Đội xe.\newline Bắt buộc \path{X-Service-Token} và mã chữ ký nội dung. & Payload: \path{delivery_id}, \path{alert_id}, \path{prediction_id}, \path{vehicle_id}, \path{battery_id}, \path{profile_id}, \path{run_id}, \path{severity}, \path{evidence_summary}, \path{occurred_at}. & Đội xe chỉ trả \texttt{200 ACK} \textbf{sau khi commit thành công} vào \path{fleet_battery_alert}. Nhận lại cùng \path{delivery_id} và cùng \path{payload_hash} thì trả \texttt{200} lũy đẳng; khác \path{payload_hash} trả \texttt{409} và ghi nhận xung đột (BR-06, NFR-03). \\
+\end{longtable}
+}
+
+\subsection{Thiết kế UI/UX}
+\label{subsec:thiet-ke-ui-ux}
+
+Giao diện web được xây dựng theo định hướng vận hành công nghiệp trực quan, ưu tiên nhận diện nhanh rủi ro an toàn và giảm thao tác thừa cho từng vai trò. Ba nguyên tắc UX bắt buộc được áp dụng xuyên suốt trên toàn ứng dụng:
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Tách biệt tín hiệu an toàn pin và chất lượng dữ liệu (BR-03, BR-06):} Thẻ trạng thái trên bản đồ và danh sách xe luôn hiển thị hai nhãn độc lập --- nhãn đánh giá ngắn hạn (\textit{bình thường} / \textit{bất thường} / \textit{chưa xác định}) và nhãn chất lượng -- độ mới dữ liệu (\textit{tươi} / \textit{dữ liệu cũ} / \textit{thiếu dữ liệu} kèm mốc thời gian đo hợp lệ gần nhất) --- ngăn tuyệt đối việc hiểu nhầm mất tín hiệu là xe an toàn.
+    \item \textbf{Minh bạch giải trình AI ngay tại điểm ra quyết định (NFR-05):} Màn hình điều phối hiển thị song song phương án khả thi (kèm biểu đồ diễn biến năng lượng/SoC qua từng chặng và điểm dừng sạc dự kiến) cùng danh sách các xe bị loại và lý do ràng buộc cụ thể (ví dụ: đang chờ bảo trì, dữ liệu pin cũ, không đủ dự trữ tới điểm sạc).
+    \item \textbf{Phản hồi trạng thái tức thì và bảo vệ thao tác nhạy cảm:} Các hành động thay đổi vòng đời (xác nhận phân công, mở/đóng phiếu bảo trì, tháo/lắp pin, thu hồi quyền) đều có hộp thoại xác nhận nêu rõ tác động nghiệp vụ và hiển thị nguyên nhân chi tiết nếu máy chủ từ chối do xung đột đồng thời.
+\end{enumerate}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
+    \caption{Đặc tả các màn hình giao diện cốt lõi theo từng vai trò}
+    \label{tab:man-hinh-ui} \\
+    \toprule
+    \textbf{Màn hình chính} & \textbf{Vai trò sử dụng} & \textbf{Thành phần giao diện cốt lõi} & \textbf{Yêu cầu đáp ứng} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đặc tả các màn hình giao diện cốt lõi (tiếp theo)} \\
+    \toprule
+    \textbf{Màn hình chính} & \textbf{Vai trò sử dụng} & \textbf{Thành phần giao diện cốt lõi} & \textbf{Yêu cầu đáp ứng} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Bản đồ giám sát thời gian thực} & Quản lý đội xe & Bản đồ Leaflet hiển thị cụm xe, điểm sạc giả lập, bộ lọc trạng thái xe/pin, thanh bên chi tiết xe kèm nhãn ngắn hạn, SoC, mốc đo và cờ dữ liệu cũ. & FR-11, NFR-02 \\
+    \addlinespace[5pt]
+    \textbf{Điều phối \& Gợi ý phân công AI} & Quản lý đội xe & Chọn nhiệm vụ, so sánh gợi ý giữa hai phương pháp, xem chi tiết năng lượng từng chặng/điểm dừng sạc, lý do loại xe và nút xác nhận phân công. & FR-05 đến FR-08, RQ2, RQ3 \\
+    \addlinespace[5pt]
+    \textbf{Trung tâm Cảnh báo \& Sự cố} & Quản lý đội xe & Danh sách cảnh báo pin tách riêng với phản ánh tài xế; bảng bằng chứng truy ngược mẫu đo/mô hình; nút xác nhận đã đọc và chọn hướng xử lý (kèm tạo nhanh phiếu bảo trì). & FR-12, FR-13, BR-06 \\
+    \addlinespace[5pt]
+    \textbf{Bảng điều hành Bảo trì \& Bàn giao} & Quản lý, Kỹ thuật viên, Tài xế & Thanh tiến trình vòng đời phiếu (Mở $\rightarrow$ Giao xe $\rightarrow$ Tiếp nhận $\rightarrow$ Kiểm tra/Đổi pin $\rightarrow$ Đề nghị trả $\rightarrow$ Duyệt đóng $\rightarrow$ Nhận lại xe), hiển thị đủ người và mốc giờ từng bước. & FR-14 đến FR-17, BR-07 đến BR-10 \\
+    \addlinespace[5pt]
+    \textbf{Lịch ca \& Tiến độ chuyến đi} & Tài xế & Giao diện gọn ưu tiên di động: xem ca/chuyến, lộ trình có điểm sạc, thông tin pin kèm độ mới, nút xác nhận nhận xe, cập nhật tiến độ, gửi phản ánh và xem xác nhận hướng xử lý. & FR-04, FR-12, FR-13 \\
+    \addlinespace[5pt]
+    \textbf{Quản trị Dữ liệu \& Phiên phát lại} & Quản trị viên & Cấu hình nguồn/hồ sơ pin, tải và xem báo cáo kiểm định dữ liệu, bảng điều khiển phiên phát lại (bộ đếm đã phát/xử lý/cách ly/tồn đọng, khóa cấu hình mô hình -- chính sách). & FR-21 đến FR-23, NFR-08 \\
+\end{longtable}
+}
+
+\IfFileExists{Images/ui_5_17_dashboard.jpg}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.95\textwidth, height=0.55\textheight, keepaspectratio]{Images/ui_5_17_dashboard.jpg}
+        \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
+        \label{fig:ui-5-17}
+    \end{figure}
+}{%
+    \IfFileExists{Images/ui_5_17_dashboard.png}{%
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.95\textwidth, height=0.55\textheight, keepaspectratio]{Images/ui_5_17_dashboard.png}
+            \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
+            \label{fig:ui-5-17}
+        \end{figure}
+    }{%
+        \begin{figure}[H]
+            \centering
+            \fbox{\parbox[c][3.2cm][c]{0.92\textwidth}{\centering
+                \textbf{[Khung chờ ảnh minh họa giao diện: {\normalfont\ttfamily Images/ui\_5\_17\_dashboard.jpg} hoặc {\normalfont\ttfamily .png}]}\\[4pt]
+                \small\color{gray}Chụp ảnh thiết kế/giao diện thực tế (Bản đồ giám sát, Điều phối AI, Cảnh báo pin) và lưu vào thư mục {\ttfamily Report\_LaTeX/Images/} để hiển thị tự động.
+            }}
+            \caption{Minh họa thiết kế giao diện giám sát đội xe và cảnh báo pin trên EV-BFM}
+            \label{fig:ui-5-17}
+        \end{figure}
+    }%
+}
+
+\subsection{Thiết kế test case}
+\label{subsec:thiet-ke-test-case}
+
+Kế hoạch kiểm thử được xây dựng theo phương pháp kiểm thử hộp đen kết hợp kiểm thử tích hợp và đo hiệu năng, phủ đầy đủ toàn bộ 23 yêu cầu chức năng (FR-01 đến FR-23), 11 quy tắc nghiệp vụ (BR-01 đến BR-11) và 8 yêu cầu phi chức năng (NFR-01 đến NFR-08). Bộ ca kiểm thử chia làm hai nhóm tương ứng với hai phân hệ cùng một bộ mốc thời gian đo độ trễ thống nhất.
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \caption{Bộ ca kiểm thử Phân hệ Quản lý đội xe và tích hợp liên phân hệ (\texttt{TC-F01} đến \texttt{TC-F12})}
+    \label{tab:tc-doi-xe} \\
+    \toprule
+    \textbf{Mã TC} & \textbf{Kịch bản kiểm thử} & \textbf{Ánh xạ} & \textbf{Kết quả kỳ vọng} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Bộ ca kiểm thử Phân hệ Quản lý đội xe (tiếp theo)} \\
+    \toprule
+    \textbf{Mã TC} & \textbf{Kịch bản kiểm thử} & \textbf{Ánh xạ} & \textbf{Kết quả kỳ vọng} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \texttt{TC-F01} & Tạo/cập nhật hồ sơ xe, pin và thử tạo mã trùng; kiểm tra lịch sử liên kết xe -- pin. & FR-01, BR-09 & Lưu hồ sơ hợp lệ, từ chối mã trùng (409), giữ nguyên lịch sử liên kết cũ khi cập nhật. \\
+    \addlinespace[4pt]
+    \texttt{TC-F02} & Tạo nhiệm vụ thiếu trường/sai khung giờ và tạo hai ca chồng lấn trên cùng xe/tài xế. & FR-02, FR-03, BR-01 & Từ chối dữ liệu lỗi (422) và chặn ca chồng lấn (409), chỉ rõ xung đột thời gian. \\
+    \addlinespace[4pt]
+    \texttt{TC-F03} & Tài xế xem chuyến được giao, nhận xe, cập nhật tiến độ và thử thao tác trên chuyến của tài xế khác. & FR-04, BR-08, NFR-04 & Ghi nhận đúng người/thời điểm cho chuyến được giao; trả \texttt{403} cho chuyến ngoài phạm vi. \\
+    \addlinespace[4pt]
+    \texttt{TC-F04} & Gợi ý phân công khi xe thiếu SoC, dữ liệu pin cũ (\texttt{stale}) hoặc không đủ năng lượng tới điểm sạc. & FR-05 đến FR-07, BR-03, BR-04 & Loại xe vi phạm khỏi tập khả thi và hiển thị rõ lý do từng ràng buộc chưa đạt. \\
+    \addlinespace[4pt]
+    \texttt{TC-F05} & Gợi ý phân công cho tuyến dài cần 1 điểm dừng sạc giả lập cố định. & FR-06, FR-07, BR-04 & Kiểm tra đủ dự trữ lúc tới điểm sạc trước khi cộng điện nạp, không vượt mức tối đa, cộng đủ thời lượng sạc. \\
+    \addlinespace[4pt]
+    \texttt{TC-F06} & Hai Quản lý xác nhận phân công đồng thời vào cùng xe/khung giờ (hoặc xe vừa phát sinh cảnh báo chặn). & FR-08, BR-05, NFR-06 & Chỉ đúng 1 yêu cầu thành công; yêu cầu còn lại bị từ chối với lý do cụ thể và giữ nguyên lịch. \\
+    \addlinespace[4pt]
+    \texttt{TC-F07} & Nhận cảnh báo pin từ Outbox, mô phỏng mất ACK và gửi lại cùng \texttt{delivery\_id} (cùng và khác payload). & FR-12, BR-06, NFR-03 & Cùng payload tạo đúng 1 bản ghi logic (trả 200); khác payload trả 409 và ghi nhận xung đột. \\
+    \addlinespace[4pt]
+    \texttt{TC-F08} & Quản lý xác nhận đã đọc cảnh báo và chọn hướng xử lý; kiểm tra hiển thị phía Quản lý và Tài xế. & FR-12, FR-13, BR-06 & Lưu tách biệt tiếp nhận, đã đọc và hướng xử lý; hiển thị xác nhận hướng xử lý cho cả Quản lý và Tài xế. \\
+    \addlinespace[4pt]
+    \texttt{TC-F09} & Mở hai phiếu bảo trì đồng thời từ cùng một cảnh báo/phản ánh sự cố. & FR-14, BR-07, NFR-06 & Chỉ tồn tại 1 phiếu mở, yêu cầu thứ hai trả về mã phiếu hiện có; xe chuyển \textit{chờ bảo trì} và bị chặn phân công. \\
+    \addlinespace[4pt]
+    \texttt{TC-F10} & Kiểm tra trình tự bàn giao 3 mốc (giao xe $\rightarrow$ tiếp nhận $\rightarrow$ duyệt đóng $\rightarrow$ nhận lại xe) và thử nhảy bước. & FR-15, BR-08, BR-10 & Chấp nhận đúng trình tự, từ chối mọi thao tác nhảy bước hoặc sai vai trò. \\
+    \addlinespace[4pt]
+    \texttt{TC-F11} & Kỹ thuật viên tháo pin cũ, thử lắp pin đang gắn trên xe khác hoặc không tương thích, rồi lắp pin hợp lệ và duyệt đóng phiếu. & FR-16, FR-17, BR-09, BR-10 & Chặn pin trùng liên kết/không tương thích; đóng phiếu chỉ thành công khi đủ kết quả và đề nghị trả xe; xe về \textit{sẵn sàng} khi hết hạn chế. \\
+    \addlinespace[4pt]
+    \texttt{TC-F12} & Quản trị viên đổi vai trò/thu hồi quyền và kiểm tra báo cáo thống kê đối chiếu bản ghi nguồn. & FR-18 đến FR-20, NFR-04, NFR-05 & Yêu cầu dùng quyền đã thu hồi bị từ chối ngay; số liệu báo cáo khớp 100\% bản ghi nguồn và tách rõ năng lượng đo/ước lượng. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \caption{Bộ ca kiểm thử Phân hệ Quản lý và giám sát pin thời gian thực (\texttt{TC-P01} đến \texttt{TC-P13})}
+    \label{tab:tc-pin} \\
+    \toprule
+    \textbf{Mã TC} & \textbf{Kịch bản kiểm thử} & \textbf{Ánh xạ} & \textbf{Kết quả kỳ vọng} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Bộ ca kiểm thử Phân hệ Pin (tiếp theo)} \\
+    \toprule
+    \textbf{Mã TC} & \textbf{Kịch bản kiểm thử} & \textbf{Ánh xạ} & \textbf{Kết quả kỳ vọng} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \texttt{TC-P01} & Khai báo nguồn dữ liệu, hồ sơ đo, nhập bộ dữ liệu hợp lệ và kiểm tra báo cáo chất lượng. & FR-21 & Sinh báo cáo kiểm định đủ số dòng/lỗi và cho phép công bố phiên bản đạt chuẩn. \\
+    \addlinespace[4pt]
+    \texttt{TC-P02} & Nhập bộ dữ liệu sai đơn vị hoặc thiếu cột bắt buộc và thử công bố. & FR-21, BR-11 & Ghi nhận lỗi chi tiết trong \texttt{quality\_report} và chặn công bố phiên bản không đạt. \\
+    \addlinespace[4pt]
+    \texttt{TC-P03} & Chọn cấu hình mô hình/chính sách không tương thích hồ sơ đo khi tạo phiên phát lại. & FR-23, BR-11 & Hệ thống từ chối khởi tạo phiên và nêu rõ điểm không tương thích. \\
+    \addlinespace[4pt]
+    \texttt{TC-P04} & Khởi chạy phiên phát lại, khóa cấu hình đang chạy và dừng bộ phát khi vẫn còn bản tin tồn đọng. & FR-22, FR-23 & Không cho sửa cấu hình giữa phiên; sau lệnh dừng vẫn xử lý trọn vẹn hàng đợi tồn đọng. \\
+    \addlinespace[4pt]
+    \texttt{TC-P05} & Phát bản tin thiếu trường bắt buộc/sai kiểu dữ liệu xen kẽ bản tin hợp lệ có giá trị bất thường. & FR-09, BR-11 & Cách ly bản tin sai cấu trúc vào \texttt{quarantine\_record}; vẫn đưa mẫu hợp lệ có bất thường vào suy luận IFD. \\
+    \addlinespace[4pt]
+    \texttt{TC-P06} & Phát bản tin trùng \texttt{(run\_id, event\_id)} với cùng mã băm nội dung và khác mã băm nội dung. & FR-09, BR-11, NFR-03 & Trùng cùng nội dung bị bỏ qua không sinh dự đoán lặp; khác nội dung ghi nhận xung đột. \\
+    \addlinespace[4pt]
+    \texttt{TC-P07} & Phát bản tin hợp lệ có \texttt{measured\_at} cũ hơn mẫu hiện tại (đến muộn / sai thứ tự). & FR-09, BR-11, NFR-02 & Bổ sung vào lịch sử \texttt{telemetry}, không ghi đè trạng thái hiện tại mới hơn. \\
+    \addlinespace[4pt]
+    \texttt{TC-P08} & Ngừng phát bản tin quá ngưỡng tuổi cấu hình theo trục thời gian kịch bản. & FR-11, NFR-02 & Hiển thị cờ \textit{dữ liệu cũ} kèm mốc đo hợp lệ gần nhất; tách riêng khỏi cảnh báo pin. \\
+    \addlinespace[4pt]
+    \texttt{TC-P09} & Kiểm chứng suy luận IFD lưu đủ nhãn, phiếu biểu quyết 3 mô hình và mã phiên bản mô hình. & FR-10, FR-23, NFR-05 & Truy ngược đầy đủ \texttt{prediction} $\rightarrow$ \texttt{telemetry} $\rightarrow$ \texttt{replay\_run} $\rightarrow$ \texttt{model\_version}. \\
+    \addlinespace[4pt]
+    \texttt{TC-P10} & Mô phỏng chuỗi mẫu bất thường thỏa chính sách gom đợt cảnh báo. & FR-12 & Tạo 1 cảnh báo kèm đầy đủ liên kết bằng chứng trong \texttt{alert\_evidence} và bản ghi \texttt{delivery\_outbox}. \\
+    \addlinespace[4pt]
+    \texttt{TC-P11} & Ngắt tạm kết nối tới \texttt{Fleet Service} rồi khôi phục trong lúc Outbox đang gửi cảnh báo. & FR-12, NFR-03 & \texttt{delivery\_attempt} ghi nhận lần lỗi, tự động gửi lại giữ nguyên \texttt{delivery\_id} và đạt 0 cảnh báo thất lạc. \\
+    \addlinespace[4pt]
+    \texttt{TC-P12} & Gọi \texttt{GET} \path{/api/v1/internal/battery-assessments} thiếu \texttt{X-Service-Token} hoặc sai phạm vi tài nguyên. & FR-11, NFR-04 & Trả \texttt{401}/\texttt{403}, không để lộ bất kỳ trường dữ liệu pin nào. \\
+    \addlinespace[4pt]
+    \texttt{TC-P13} & Chạy lại thí nghiệm đối sánh IFD cùng phiên bản dữ liệu, cách chia tập và \texttt{random\_seed}. & NFR-08, RQ1 & Tái lập chính xác các chỉ số Precision, Recall, F1-score và ma trận nhầm lẫn. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.8cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+    \caption{Năm mốc thời gian đo độ trễ luồng giám sát (\texttt{t0}--\texttt{t4}) và ngưỡng kiểm định phi chức năng}
+    \label{tab:moc-do-tre} \\
+    \toprule
+    \textbf{Mốc / Chỉ tiêu} & \textbf{Định nghĩa mốc thời gian và phép đo} & \textbf{Tiêu chí kiểm định} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Năm mốc thời gian đo độ trễ luồng giám sát (tiếp theo)} \\
+    \toprule
+    \textbf{Mốc / Chỉ tiêu} & \textbf{Định nghĩa mốc thời gian và phép đo} & \textbf{Tiêu chí kiểm định} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{3}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{\texttt{t0} -- Tiếp nhận phát lại} & Thời điểm \textit{Fleet \& Route Replay} phát bản tin lên Kafka kèm định danh \texttt{(run\_id, event\_id)}. & Mốc gốc tính độ trễ toàn trình (NFR-01). \\
+    \addlinespace[5pt]
+    \textbf{\texttt{t1} -- Sẵn sàng suy luận} & Thời điểm \texttt{Battery Worker} hoàn tất kiểm định, khử trùng và đưa mẫu hợp lệ vào bộ suy luận IFD. & Đo riêng thời gian kiểm định và khử trùng. \\
+    \addlinespace[5pt]
+    \textbf{\texttt{t2} -- Hoàn tất suy luận} & Thời điểm mô hình IFD trả về nhãn ngắn hạn và phiếu biểu quyết 3 bộ phân loại. & $t_2 - t_1$: mục tiêu $p_{95} \leq 500\text{ ms}$ (NFR-01). \\
+    \addlinespace[5pt]
+    \textbf{\texttt{t3} -- Lưu bền vững CSDL} & Thời điểm \texttt{telemetry}, \texttt{prediction} (và \texttt{alert}/\texttt{outbox} nếu có) được commit xong vào PostgreSQL/TimescaleDB. & $t_3 - t_0$: mục tiêu $p_{95} \leq 2\text{ giây}$ ở tải 100 xe $\times$ 1 sự kiện/giây trong 15 phút (NFR-01). \\
+    \addlinespace[5pt]
+    \textbf{\texttt{t4} -- Chuyển giao \& Hiển thị} & Thời điểm \texttt{Fleet Service} xác nhận lưu cảnh báo (ACK) và dữ liệu sẵn sàng trên bảng điều khiển. & Báo cáo đầy đủ phân vị $p_{50}, p_{95}, p_{99}$, số mẫu và cấu hình máy đo (NFR-01, NFR-03). \\
+\end{longtable}
+}
+
+\Needspace{18\baselineskip}
+\subsection{Các chính sách đối với xử lý của hệ thống và các bên thứ ba}
+\label{subsec:chinh-sach-he-thong}
+
+Để bảo đảm tính minh bạch khoa học, tuân thủ bản quyền dữ liệu và giới hạn trách nhiệm vận hành, hệ thống EV-BFM áp dụng các chính sách xử lý và tích hợp bên thứ ba tổng hợp tại Bảng~\ref{tab:chinh-sach}.
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{11.5cm}@{}}
+    \caption{Chính sách xử lý hệ thống, an toàn vận hành và ràng buộc các bên thứ ba}
+    \label{tab:chinh-sach} \\
+    \toprule
+    \textbf{Lĩnh vực chính sách} & \textbf{Quy định áp dụng trong hệ thống} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Chính sách xử lý hệ thống và các bên thứ ba (tiếp theo)} \\
+    \toprule
+    \textbf{Lĩnh vực chính sách} & \textbf{Quy định áp dụng trong hệ thống} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{2}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Giới hạn an toàn kỹ thuật pin (BMS)} & Kết quả phân loại IFD và cảnh báo pin chỉ đóng vai trò tín hiệu hỗ trợ ra quyết định kiểm tra kỹ thuật; tuyệt đối không thay thế cơ chế ngắt bảo vệ phần cứng của hệ thống BMS trên xe. \\
+    \addlinespace[5pt]
+    \textbf{Bảo mật, phân quyền \& lưu vết} & Mật khẩu tài khoản được băm một chiều (bcrypt/Argon2); mọi kết nối API dùng chuẩn xác thực phiên/token; mọi thao tác thay đổi trạng thái nghiệp vụ, tháo/lắp pin và phân quyền đều lưu bất biến người thực hiện cùng dấu thời gian (NFR-04, NFR-05). \\
+    \addlinespace[5pt]
+    \textbf{Bản đồ và dịch vụ bên thứ ba (OpenStreetMap / Leaflet)} & Giao diện bản đồ sử dụng thư viện mã nguồn mở Leaflet (giấy phép BSD-2-Clause) và lớp bản đồ nền OpenStreetMap (giấy phép ODbL) có hiển thị đầy đủ dòng ghi nhận nguồn (\textit{attribution}) theo quy định và giới hạn tần suất tải ô bản đồ. \\
+    \addlinespace[5pt]
+    \textbf{Dữ liệu mở \& quyền riêng tư} & Toàn bộ dữ liệu thực nghiệm (Mendeley Data~\cite{ref5}, PyBaMM~\cite{ref25}, dữ liệu hành trình công khai) đều có nguồn trích dẫn minh bạch, không chứa thông tin định danh cá nhân (PII) của tài xế hay khách hàng thực tế; bộ dữ liệu mô phỏng và quy tắc gán nhãn được công bố rõ phạm vi diễn giải. \\
+    \addlinespace[5pt]
+    \textbf{Công cụ mã nguồn mở \& tái lập} & Các thành phần nền tảng (React, FastAPI, Apache Kafka~\cite{ref19}, PostgreSQL/TimescaleDB~\cite{ref20}, \texttt{scikit-learn}~\cite{ref14}, Google OR-Tools~\cite{ref18}) đều là phần mềm mã nguồn mở có giấy phép hợp lệ (MIT/Apache 2.0/BSD/PostgreSQL), được cố định phiên bản trong cấu hình Docker Compose để phục vụ kiểm chứng (NFR-08). \\
+\end{longtable}
+}
+
+\section{Kết chương}
+\label{sec:ket-chuong-5}
+
+Chương~\ref{chap:phan-tich-thiet-ke} đã hoàn thiện toàn bộ quá trình phân tích và thiết kế cho hệ thống \textbf{EV-Battery Fleet Manager (EV-BFM)}. Ở bước phân tích, sáu sơ đồ hoạt động (Hình~\ref{fig:act-5-1} đến Hình~\ref{fig:act-5-6}) và hai sơ đồ ca sử dụng chuẩn UML 2.5 (Hình~\ref{fig:uc-5-7}, Hình~\ref{fig:uc-5-8}) cùng 17 đặc tả ca sử dụng chi tiết (Bảng~\ref{tab:uc-f01} đến Bảng~\ref{tab:uc-p06}) đã làm rõ hành vi của bốn vai trò trên cả hai phân hệ. Tiếp theo, nhóm đã đối sánh minh bạch các phương án công nghệ và AI (Bảng~\ref{tab:doi-sanh-fe} đến Bảng~\ref{tab:doi-sanh-ai-dieu-phoi}) để biện luận rõ cơ sở lựa chọn ngăn xếp React + Leaflet, FastAPI, Apache Kafka, PostgreSQL + TimescaleDB, tổ hợp IFD, hồi quy đa biến/suất tiêu thụ hiệu chỉnh và Google OR-Tools.
+
+Ở bước thiết kế chi tiết, chương đã xác lập kiến trúc phân tách miền (Hình~\ref{fig:arch-5-9}), sitemap phân quyền (Hình~\ref{fig:sitemap-5-10}), hai lược đồ tuần tự liên phân hệ (Hình~\ref{fig:seq-5-11}, Hình~\ref{fig:seq-5-12}), hai lược đồ ý niệm EER/ERD chuẩn Chen (Hình~\ref{fig:erd-5-14}, Hình~\ref{fig:erd-5-15} kèm đặc tả chi tiết 37 kiểu thực thể tại Phụ lục~\ref{app:dac-ta-thuc-the}) ánh xạ sang 37 bảng cơ sở dữ liệu quan hệ hợp nhất (19 bảng Đội xe \& Xác thực, 18 bảng Pin), đường ống ba nhánh AI (Hình~\ref{fig:ai-pipeline-5-16}) kèm ma trận ánh xạ hai trục tình trạng pin (Bảng~\ref{tab:hai-truc-pin}), danh mục API cùng hợp đồng Outbox/đọc nội bộ, thiết kế giao diện, 25 ca kiểm thử chức năng (\texttt{TC-F01} đến \texttt{TC-F12}, \texttt{TC-P01} đến \texttt{TC-P13}), năm mốc đo độ trễ (\texttt{t0}--\texttt{t4}) và các chính sách hệ thống. Đây là bản thiết kế kỹ thuật trực tiếp dẫn đường cho quá trình hiện thực và kiểm thử tại Chương~\ref{chap:hien-thuc-kiem-thu}.

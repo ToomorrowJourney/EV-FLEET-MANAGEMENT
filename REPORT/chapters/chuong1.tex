@@ -1,0 +1,132 @@
+\chapter{Giới thiệu}
+\label{chap:gioi-thieu}
+
+\section{Động cơ của đề tài}
+\label{sec:dong-co}
+
+Vận hành một đội ô tô điện thương mại đòi hỏi người quản lý phải theo dõi liên tục vị trí từng xe, ca làm việc hoặc nhiệm vụ đang thực hiện, mức năng lượng khả dụng cho tuyến kế tiếp, cũng như thời điểm cần bố trí sạc hay đưa xe vào xưởng kiểm tra~\cite{ref21, ref22}. Những quyết định điều hành này gắn trực tiếp với trạng thái vật lý và an toàn của bộ pin trên xe~\cite{ref1}. Một chiếc xe có phần trăm pin (SoC) cao vẫn có thể không an toàn để xuất bến nếu đang phát sinh cảnh báo bất thường nghiêm trọng. Ngược lại, một bộ pin đã suy giảm dung lượng theo thời gian vẫn khai thác tốt trên các tuyến ngắn có nhu cầu năng lượng phù hợp.
+
+Theo tổng quan của Zhao và cộng sự~\cite{ref1}, việc giám sát và đánh giá pin lithium-ion trên đội xe cần theo dõi đồng thời diễn biến dài hạn và biến động ngắn hạn, vì hai hiện tượng này không loại trừ nhau:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Trên trục dài hạn:} Lão hóa bình thường là sự suy giảm dung lượng phù hợp với tuổi pin và điều kiện khai thác. Suy giảm bất thường xảy ra khi dung lượng giảm nhanh hơn mức kỳ vọng trong cùng điều kiện vận hành tương đương~\cite{ref4}.
+    \item \textbf{Trên trục ngắn hạn:} Dấu hiệu lỗi hoặc bất thường cấp tính là các sai lệch đột ngột của điện áp, dòng điện hoặc nhiệt độ trong thời gian ngắn~\cite{ref2, ref3}. Hiện tượng này có thể xuất hiện ở cả pin mới lẫn pin đã lão hóa và cần được ưu tiên kiểm tra để phòng ngừa rủi ro mất an toàn.
+\end{itemize}
+
+Ngoài ra, trong thực tế thu thập dữ liệu, xe mới đưa vào theo dõi hoặc mất tín hiệu đường truyền sẽ bị thiếu mẫu đo. Hệ thống cần phân biệt rõ trạng thái \textit{chưa đủ dữ liệu đánh giá} thay vì mặc định coi xe đang bình thường. Các nghiên cứu của Jia và cộng sự về tốc độ suy giảm dung lượng theo điều kiện vận hành~\cite{ref4}, Zhang và cộng sự về phát hiện lỗi từ chuỗi thời gian~\cite{ref3} và Kamboj và cộng sự về nhận diện vùng vận hành không an toàn~\cite{ref2} tạo cơ sở khoa học cho cách tiếp cận đánh giá pin đa chiều này.
+
+Tuy nhiên, kết quả đánh giá pin chỉ thật sự hữu ích khi liên kết trực tiếp với quy trình điều hành đội xe gồm quản lý phương tiện, bộ pin, tài xế, ca làm việc, tuyến đường GPS, điểm sạc giả lập và bảo trì~\cite{ref22, ref23}. Cảnh báo kỹ thuật phải dẫn tới hành động nghiệp vụ có kiểm soát như xét điều kiện nhận ca, mở phiếu bảo trì, bàn giao xe giữa tài xế và kỹ thuật viên, hoặc điều chỉnh lịch khai thác. Đồng thời, trước khi giao chuyến, người quản lý cần so sánh nhu cầu năng lượng dự kiến của tuyến đường~\cite{ref21} với năng lượng khả dụng thực tế của xe, thay vì chỉ nhìn vào phần trăm pin tức thời.
+
+Từ bài toán trên, nhóm đề xuất xây dựng hệ thống quản lý đội ô tô điện thời gian thực hỗ trợ bởi AI mang tên \textbf{EV-Battery Fleet Manager} (gọi tắt là \textbf{EV-BFM}). Hệ thống EV-BFM gồm hai phân hệ nghiệp vụ là \textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}, kết hợp với \textbf{Phân hệ AI hỗ trợ ra quyết định}. Phân hệ đội xe quản lý hồ sơ tài sản, ca làm việc, chuyến đi, bảo trì, báo cáo và phân quyền. Phân hệ pin tiếp nhận, kiểm định, lưu trữ dữ liệu viễn trắc, theo dõi chất lượng dữ liệu và chuyển cảnh báo kỹ thuật có thể truy vết. Phân hệ AI thực hiện phân loại bất thường pin ngắn hạn và dự báo nhu cầu năng lượng chuyến đi, qua đó hỗ trợ người quản lý phân công phương tiện và xem xét phương án dừng sạc.
+
+\section{Mục tiêu}
+\label{sec:muc-tieu}
+
+\subsection{Mục tiêu tổng quát}
+\label{subsec:muc-tieu-tong-quat}
+
+Xây dựng hệ thống quản lý đội ô tô điện thời gian thực \textbf{EV-Battery Fleet Manager (EV-BFM)}, kết nối hoạt động quản lý xe, bộ pin, tài xế, ca làm việc, chuyến đi và bảo trì với giám sát pin. Hệ thống EV-BFM đánh giá bất thường ngắn hạn từ dữ liệu viễn trắc hợp lệ, cung cấp bối cảnh sức khỏe dài hạn khi có căn cứ và dự báo nhu cầu năng lượng trước chuyến đi. Dựa trên các kết quả đó, EV-BFM kiểm tra tính khả thi về năng lượng và thời gian theo từng chặng, rồi gợi ý phương án phân công và dừng sạc để người quản lý xem xét, xác nhận.
+
+\subsection{Mục tiêu hệ thống}
+\label{subsec:muc-tieu-he-thong}
+
+Khi vận hành, hệ thống EV-BFM hướng tới năm mục tiêu tổng thể sau (chi tiết yêu cầu và cách đo được đặc tả ở Chương~\ref{chap:he-thong-de-xuat}; các ngưỡng thời gian cụ thể được chốt khi lập kịch bản đánh giá):
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Nhất quán và truy vết vòng đời tài sản:} Mọi xe và bộ pin đều có định danh duy nhất, trạng thái khai thác rõ ràng và lịch sử liên kết xe -- pin chính xác theo thời gian, giữ đồng bộ giữa tài sản thực tế và hồ sơ hệ thống.
+    \item \textbf{Chủ động, khả thi về năng lượng và an toàn khi điều phối:} Việc lập lịch, phân công ca và theo dõi GPS gắn liền với điều kiện sẵn sàng của xe và năng lượng khả dụng của pin, hạn chế giao chuyến cho xe đang có cảnh báo an toàn, xe chờ bảo trì hoặc xe không đủ năng lượng hoàn thành lộ trình.
+    \item \textbf{Kịp thời, liên tục và minh bạch chất lượng dữ liệu giám sát:} Luồng dữ liệu GPS và viễn trắc pin được tiếp nhận, kiểm định, lưu trữ và cập nhật lên giao diện với độ trễ thấp, bảo toàn sự kiện khi kết nối phục hồi, đồng thời hiển thị rõ trạng thái dữ liệu cũ, thiếu hoặc lỗi thay vì ngầm hiểu xe vẫn bình thường.
+    \item \textbf{Cảnh báo có bằng chứng và quy trình bảo trì khép kín:} Mọi cảnh báo pin và gợi ý AI đều truy ngược được nguồn dữ liệu, thời điểm đánh giá, căn cứ kết luận cùng quy tắc hoặc phiên bản mô hình đã dùng. Quy trình xử lý nối liền từ phát hiện sự cố, mở phiếu bảo trì đến bàn giao xe hai chiều và xác nhận hoàn tất giữa Quản lý, Tài xế và Kỹ thuật viên trước khi xe quay lại khai thác.
+    \item \textbf{Minh bạch báo cáo và phân quyền theo vai trò:} Hệ thống cung cấp thống kê vận hành, tiêu thụ năng lượng, cảnh báo có thể đối chiếu ngược về dữ liệu nguồn, đồng thời giới hạn thao tác của từng nhóm người dùng đúng theo thẩm quyền được giao.
+\end{enumerate}
+
+\subsection{Vấn đề nghiên cứu}
+\label{subsec:muc-tieu-nghien-cuu}
+
+Đề tài nghiên cứu, xây dựng và đối sánh các mô hình, phương pháp cho ba bài toán sau:
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Biểu diễn tình trạng và phát hiện bất thường pin:}
+    \begin{itemize}[leftmargin=*]
+        \item Biểu diễn tình trạng pin theo hai trục gồm bối cảnh sức khỏe dài hạn và đánh giá bất thường ngắn hạn, đi kèm trạng thái chất lượng và độ mới của dữ liệu. Hệ thống EV-BFM tập trung đánh giá từng mẫu điện áp và nhiệt độ hợp lệ; thông tin sức khỏe dài hạn được hiển thị khi có nguồn dữ liệu phù hợp.
+        \item Xây dựng mô hình phân loại tổ hợp theo hướng tham chiếu IFD~\cite{ref2} từ SVM, cây quyết định (Decision Tree) và rừng ngẫu nhiên (Random Forest), sau đó đối sánh tổ hợp với từng bộ phân loại thành phần trên cùng tập kiểm thử có nhãn. Thuật toán K-means được dùng ở bước khảo sát ngoại tuyến để tìm hiểu phân bố các vùng điện áp và nhiệt độ.
+    \end{itemize}
+
+    \item \textbf{Dự báo nhu cầu năng lượng tuyến đường và đánh giá năng lượng khả dụng của xe:}
+    \begin{itemize}[leftmargin=*]
+        \item Ước lượng nhu cầu năng lượng tuyến đường từ các thông tin có thể biết hoặc ước lượng trước chuyến đi, rồi đối chiếu với năng lượng khả dụng của bộ pin trên xe (tính từ SoC hợp lệ và năng lượng toàn dải hiện tại theo Mục~\ref{subsec:nang-luong-kha-dung}). Phép kiểm tra theo từng chặng tính thêm mức năng lượng dự trữ vận hành.
+        \item Xây dựng và đối sánh hai phương án ước lượng: \textbf{Phương án 1} dựa trên suất tiêu thụ năng lượng định mức (kWh/km) có hiệu chỉnh; \textbf{Phương án 2} dùng mô hình học máy hồi quy đa biến huấn luyện từ dữ liệu hành trình có nhãn năng lượng tiêu thụ.
+    \end{itemize}
+
+    \item \textbf{Hỗ trợ ra quyết định điều phối xe và lập lịch sạc:}
+    \begin{itemize}[leftmargin=*]
+        \item Kết hợp kết quả đánh giá pin với phép đối chiếu nhu cầu năng lượng và năng lượng khả dụng để gợi ý phân công xe và xác định nhu cầu dừng sạc. Các điểm sạc có vị trí và công suất phù hợp được cấu hình trước trong kịch bản và giả định luôn sẵn chỗ. Phương pháp chỉ tính thời điểm và thời lượng dừng sạc trong lịch trình từng xe, không giải quyết bài toán đặt chỗ hay chia sẻ công suất giữa nhiều xe.
+        \item Khảo sát và đối sánh giữa \textbf{Phương án 1} (lọc và xếp hạng ưu tiên theo luật/tham lam có ràng buộc an toàn -- Rule-based / Greedy heuristic) và \textbf{Phương án 2} (tối ưu hóa tổ hợp có ràng buộc, hiện thực bằng OR-Tools~\cite{ref18}).
+    \end{itemize}
+\end{enumerate}
+
+\section{Phạm vi}
+\label{sec:pham-vi}
+
+Phạm vi của đề tài được giới hạn rõ trên ba phương diện nghiệp vụ, dữ liệu và mô hình học máy như sau:
+
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Phạm vi nghiệp vụ và hệ thống:}
+    \begin{itemize}[leftmargin=*]
+        \item Tập trung vào mô hình doanh nghiệp vận hành đội ô tô thuần điện thương mại có xưởng bảo trì nội bộ (không đi sâu vào quản trị vận hành xưởng; mở rộng sang xe máy điện nằm ngoài phạm vi đề tài).
+        \item Các nghiệp vụ bao gồm: quản lý danh mục xe và bộ pin; sử dụng dữ liệu các điểm sạc giả lập cấu hình sẵn; theo dõi liên kết xe -- pin; quản lý ca làm việc, phân công xe -- tài xế, tuyến đường và giám sát GPS cùng trạng thái pin thời gian thực; tiếp nhận cảnh báo và phản ánh sự cố; quản lý phiếu bảo trì, bàn giao xe hai chiều giữa tài xế và kỹ thuật viên, ghi nhận tháo/lắp/thay pin; thống kê báo cáo vận hành -- bảo trì và phân quyền theo bốn vai trò (Quản trị viên, Quản lý đội xe, Tài xế, Kỹ thuật viên).
+        \item Hoạt động sạc được mô hình hóa bằng tập điểm sạc giả lập có vị trí và công suất hiệu dụng cố định, luôn sẵn chỗ khi xe đến. Hệ thống EV-BFM dùng dữ liệu này để tính điểm dừng, năng lượng cần nạp và thời lượng sạc trong lịch trình từng xe; không xây dựng chức năng quản lý trạm sạc, đặt chỗ, hàng đợi, chia sẻ công suất, thanh toán hay điều khiển trụ sạc thực tế.
+        \item Dữ liệu viễn trắc được cấp qua bộ phát lại kịch bản đội xe (\textit{Fleet \& Route Replay}) tại ranh giới tiếp nhận để giả lập gateway trên xe. Đề tài không lắp đặt hay điều khiển phần cứng IoT thực tế, không quản trị thiết bị trên xe (cấu hình từ xa, cập nhật firmware, vòng đời gateway) và không làm các phân hệ kế toán, thanh toán thương mại.
+    \end{itemize}
+
+    \item \textbf{Phạm vi dữ liệu và mô hình bài toán:}
+    \begin{itemize}[leftmargin=*]
+        \item \textit{Bài toán sức khỏe và bất thường pin:}
+        \begin{itemize}[leftmargin=*]
+            \item \textbf{Dữ liệu thực nghiệm cấp cell:} Bộ dữ liệu công khai trên Mendeley Data~\cite{ref5} cung cấp phép đo các chu kỳ sạc/xả, được dùng để kiểm tra quy trình nhập, kiểm định và phát lại dữ liệu. Việc dùng bộ này để huấn luyện hoặc kiểm thử phụ thuộc vào khả năng gán nhãn tương ứng; nếu gán nhãn theo quy tắc, nhóm trình bày rõ quy tắc và giới hạn diễn giải.
+            \item \textbf{Dữ liệu sạc từ xe điện thực tế:} Nguồn của Zhang và cộng sự~\cite{ref3} minh họa bài toán phát hiện lỗi từ chuỗi sạc có nhãn cấp phương tiện, được tham khảo để xác định đơn vị đánh giá và phạm vi diễn giải nhãn. Phép đối sánh IFD cấp mẫu yêu cầu nguồn dữ liệu có căn cứ gán nhãn tương ứng.
+            \item \textbf{Dữ liệu mô phỏng:} Nhóm sử dụng PyBaMM~\cite{ref25} tạo kịch bản suy giảm dung lượng và diễn biến SoH theo điều kiện vận hành để minh họa bối cảnh sức khỏe dài hạn và mở rộng kịch bản phát lại. Nếu dùng để tạo nhãn bất thường, nhóm ghi rõ cách tạo nhãn, cấp độ nhãn và phạm vi áp dụng.
+        \end{itemize}
+        \item \textit{Bài toán dự báo năng lượng chuyến đi và lộ trình đội xe:}
+        \begin{itemize}[leftmargin=*]
+            \item Sử dụng nguồn dữ liệu hành trình xe điện riêng để huấn luyện và đánh giá mô hình dự báo năng lượng. Đầu vào gồm các đặc trưng biết hoặc ước lượng được trước chuyến đi (như quãng đường, thời gian di chuyển dự kiến); nhãn là năng lượng tiêu thụ ròng của chuyến đi tại phía bộ pin (tính bằng kWh).
+            \item Kết quả dự báo được đối chiếu với năng lượng khả dụng của từng xe, trong đó SoC và thông số năng lượng bộ pin được lấy từ nguồn phù hợp trong kịch bản và kiểm tra hợp lệ trước khi xét khả thi chuyến đi.
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Phạm vi cam kết của mô hình học máy:}
+    \begin{itemize}[leftmargin=*]
+        \item Ở nhánh pin, EV-BFM hiện thực phương án phân loại theo hướng tham chiếu IFD~\cite{ref2} được khảo sát trên bộ dữ liệu thực nghiệm cấp cell (Mendeley Data~\cite{ref5}) và dữ liệu mô phỏng (PyBaMM~\cite{ref25}) trên từng mẫu điện áp và nhiệt độ tương thích về cấp đo và cấu hình pin. Phép đối sánh giữa tổ hợp và từng bộ phân loại thành phần dùng chung tập kiểm thử và chung định nghĩa nhãn. Thông tin sức khỏe dài hạn được xử lý tách biệt và bổ sung vào hồ sơ giám sát khi có căn cứ phù hợp.
+    \end{itemize}
+\end{enumerate}
+
+\section{Ý nghĩa}
+\label{sec:y-nghia}
+
+\subsection{Ý nghĩa thực tiễn}
+\label{subsec:y-nghia-thuc-tien}
+
+Hệ thống EV-BFM gộp hoạt động điều hành đội xe và quản lý kỹ thuật pin vào chung một quy trình nghiệp vụ thống nhất. Thông tin về nhu cầu năng lượng tuyến đường, năng lượng khả dụng thực tế của xe và cảnh báo rủi ro pin hiển thị ngay tại bước phân công ca, chọn xe và mở phiếu kiểm tra. Nhờ vậy, EV-BFM giúp hạn chế giao các chuyến đi không đủ năng lượng, giảm nguy cơ đưa xe có dấu hiệu mất an toàn pin vào lưu thông, tránh xung đột lịch trình và đảm bảo truy vết khép kín từ lúc phát sinh cảnh báo đến khi hoàn tất xử lý tại xưởng.
+
+\subsection{Ý nghĩa khoa học}
+\label{subsec:y-nghia-khoa-hoc}
+
+Đề tài xây dựng đường ống xử lý dữ liệu pin khép kín từ bước kiểm định, đánh giá từng mẫu đến chuyển cảnh báo sang phân hệ đội xe, với đầy đủ thông tin truy vết về nguồn dữ liệu, thời điểm đo, phiên phát lại và phiên bản mô hình. Giao thức đánh giá xác lập rõ điều kiện nhãn, cách chia tập tránh rò rỉ dữ liệu và bộ độ đo để so sánh công bằng giữa tổ hợp tham chiếu IFD với từng bộ phân loại thành phần.
+
+Ở nhánh điều phối, đề tài kết hợp đầu ra đánh giá pin với dự báo nhu cầu năng lượng để kiểm tra tính khả thi chuyến đi và đối sánh các phương pháp gợi ý phân công, đồng thời đánh giá độ trễ và tính toàn vẹn của luồng dữ liệu giám sát trong các kịch bản đội xe giả lập.
+
+\section{Cấu trúc báo cáo}
+\label{sec:cau-truc-bao-cao}
+
+Báo cáo gồm 8 chương theo đúng khung quy định, đi kèm Kế hoạch thực hiện Đồ án Tốt nghiệp (15 tuần), Tài liệu tham khảo và Phụ lục:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Chương 1 -- Giới thiệu:} Trình bày động cơ, mục tiêu tổng quát, mục tiêu hệ thống, vấn đề nghiên cứu, phạm vi và ý nghĩa của đề tài.
+    \item \textbf{Chương 2 -- Kiến thức và công nghệ nền tảng:} Trình bày cơ sở nghiệp vụ vận hành đội xe điện, các đại lượng kỹ thuật và sức khỏe pin, phương pháp ước lượng năng lượng chuyến đi, cơ sở học máy và giao thức đánh giá mô hình, phương pháp hỗ trợ điều phối và công nghệ xử lý luồng dữ liệu thời gian thực.
+    \item \textbf{Chương 3 -- Công trình liên quan:} Khảo sát các bài báo khoa học và phần mềm tương tự trong và ngoài nước theo bộ tiêu chí cụ thể, từ đó rút ra khoảng trống nghiên cứu và định vị hệ thống EV-BFM.
+    \item \textbf{Chương 4 -- Hệ thống đề xuất:} Phân tích ngữ cảnh, quy trình và quy tắc nghiệp vụ, mô tả tổng quan hệ thống EV-BFM, các vấn đề nghiên cứu, thách thức kỹ thuật và đặc tả chi tiết User Stories, yêu cầu chức năng, yêu cầu phi chức năng và yêu cầu dữ liệu.
+    \item \textbf{Chương 5 -- Phân tích và Thiết kế:} Mô hình hóa quy trình nghiệp vụ và tương tác (Activity Diagram, Use Case), đối sánh lựa chọn giải pháp công nghệ (Front-end, Back-end, AI), cùng thiết kế kiến trúc hệ thống, sitemap, lược đồ tuần tự, cơ sở dữ liệu, mô hình AI, API, giao diện, test case và các chính sách xử lý.
+    \item \textbf{Chương 6 -- Hiện thực và kiểm thử:} Trình bày quá trình xây dựng hệ thống EV-BFM, triển khai đường ống dữ liệu, huấn luyện mô hình AI và kết quả kiểm thử chức năng.
+    \item \textbf{Chương 7 -- Đánh giá hệ thống:} Trình bày kết quả đánh giá trên ba phương diện Front-end, Back-end (độ trễ, thông lượng, tính toàn vẹn) và AI (đối sánh các mô hình và phương pháp điều phối).
+    \item \textbf{Chương 8 -- Tổng kết:} Tóm tắt các kết quả đạt được đối chiếu với mục tiêu đề ra, phân tích các giới hạn hiện tại và đề xuất hướng phát triển gắn với Kế hoạch thực hiện Đồ án Tốt nghiệp 15 tuần.
+\end{itemize}

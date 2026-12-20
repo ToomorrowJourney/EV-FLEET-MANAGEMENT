@@ -1,0 +1,402 @@
+\chapter{Hệ thống đề xuất}
+\label{chap:he-thong-de-xuat}
+
+Tiếp nối phần định vị giải pháp ở Chương~\ref{chap:cong-trinh-lien-quan}, chương này phân tích ngữ cảnh vận hành đội ô tô điện, bốn nhóm người dùng, các quy trình và quy tắc nghiệp vụ cốt lõi. Từ đó, chương xác định rõ các vấn đề nghiên cứu, thách thức kỹ thuật cùng bộ yêu cầu chức năng, yêu cầu phi chức năng và yêu cầu dữ liệu làm cơ sở cho Chương~\ref{chap:phan-tich-thiet-ke}.
+
+\section{Ngữ cảnh nghiệp vụ}
+\label{sec:ngu-canh-nghiep-vu}
+
+\noindent\textbf{Bối cảnh tổ chức}\par\nobreak
+Đề tài xét một doanh nghiệp vận hành đội ô tô thuần điện thương mại có xưởng bảo trì nội bộ. Công việc hằng ngày gồm tiếp nhận nhiệm vụ vận tải, bố trí xe và tài xế theo ca, theo dõi chuyến đi cùng tình trạng pin, và phối hợp xử lý khi phát sinh cảnh báo hoặc phản ánh sự cố. Một ca có thể gồm nhiều chuyến nối tiếp. Bộ pin gắn cố định trên xe trong lúc khai thác; mọi thao tác tháo, lắp hoặc thay pin thực hiện tại xưởng và được ghi vào lịch sử liên kết xe -- pin theo thời gian.
+
+Khi lịch trình cần dừng sạc, hệ thống dùng các điểm sạc giả lập cấu hình sẵn, mỗi điểm có vị trí và công suất sạc hiệu dụng cố định phù hợp với xe và giả định luôn sẵn chỗ. Thông tin vị trí, lịch làm việc và hồ sơ sự cố được phân quyền theo vai trò; mọi thao tác thay đổi trạng thái nghiệp vụ quan trọng đều lưu người thực hiện và thời điểm.
+
+\vspace{6pt}
+\noindent\textbf{Các bên tham gia}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Quản lý đội xe:} Quản lý hồ sơ xe, bộ pin, nhiệm vụ vận tải; lập lịch, xem gợi ý điều phối và quyết định phân công. Khi có cảnh báo hoặc phản ánh sự cố, quản lý xem xét, mở phiếu bảo trì, giao kỹ thuật viên và phê duyệt đưa xe trở lại khai thác.
+    \item \textbf{Tài xế:} Xem ca, chuyến đi, lộ trình và thông tin xe được giao; xác nhận nhận xe, cập nhật tiến độ, gửi phản ánh sự cố, nhận thông báo hướng xử lý từ quản lý và xác nhận bàn giao hoặc nhận lại xe khi bảo trì.
+    \item \textbf{Kỹ thuật viên:} Thuộc xưởng bảo trì nội bộ; tiếp nhận xe theo phiếu được giao, xem hồ sơ liên quan, ghi kết quả kiểm tra và thao tác tháo/lắp/thay pin (nếu có), sau đó đề nghị trả xe khi đạt điều kiện kỹ thuật.
+    \item \textbf{Quản trị viên:} Quản lý tài khoản, vai trò và phân quyền truy cập. Trong phân hệ pin, quản trị viên cấu hình nguồn và hồ sơ đo, kiểm tra và công bố phiên bản bộ dữ liệu, vận hành phiên phát lại và chọn cấu hình suy luận tương thích.
+\end{itemize}
+
+\vspace{6pt}
+\noindent\textbf{Các quy trình nghiệp vụ chính}\par\nobreak
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+    \item \textbf{Lập lịch và phân công chuyến đi:} Quản lý tạo hoặc tiếp nhận nhiệm vụ vận tải (điểm nhận, điểm giao, khung thời gian). Hệ thống sàng lọc phương án xe, tài xế và lộ trình theo lịch làm việc, trạng thái xe, tình trạng pin và chất lượng dữ liệu; ước lượng nhu cầu năng lượng từng chặng (Mục~\ref{subsec:kiem-tra-theo-chang}) rồi đối chiếu với năng lượng khả dụng. Với phương án dừng sạc, hệ thống kiểm tra xe đến điểm sạc với mức dự trữ yêu cầu trước khi cộng phần điện nạp và thời lượng sạc. Khi Quản lý xác nhận, hệ thống kiểm tra lại mọi điều kiện bắt buộc, lưu lịch trình và gửi cho tài xế; nếu không có phương án khả thi, hệ thống nêu rõ ràng buộc chưa đạt.
+    \item \textbf{Giám sát pin, tiếp nhận cảnh báo và phản ánh sự cố:} Bộ phát lại kịch bản (\textit{Fleet \& Route Replay}) cung cấp luồng GPS và viễn trắc pin. Phân hệ pin kiểm định theo hồ sơ đo và dùng mô hình hướng IFD đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ, tách riêng chất lượng/độ mới dữ liệu và bổ sung thông tin sức khỏe dài hạn khi có căn cứ. Khi thỏa chính sách cảnh báo, phân hệ pin lưu căn cứ và chuyển sang phân hệ đội xe; phân hệ đội xe xác nhận đã lưu rồi thông báo cho Quản lý (ghi thêm mã và trạng thái chuyến nếu đang chạy). Tài xế cũng có thể chủ động gửi phản ánh sự cố để Quản lý xem xét, xác nhận đã đọc và quyết định hướng xử lý (theo dõi tiếp, chỉnh lịch hoặc yêu cầu kiểm tra/bảo trì), sau đó hệ thống hiển thị thông tin xác nhận hướng xử lý cho cả Quản lý và Tài xế phụ trách.
+    \item \textbf{Bảo trì và bàn giao xe:} Khi cần kiểm tra, Quản lý mở phiếu bảo trì nội bộ (ghi nguồn sự cố hoặc lý do chủ động) và giao Kỹ thuật viên; xe chuyển sang trạng thái \textit{chờ bảo trì} và bị chặn phân công chuyến mới. Tài xế xác nhận bàn giao, sau đó Kỹ thuật viên xác nhận tiếp nhận tại xưởng (xe chuyển sang \textit{đang bảo trì}), ghi kết quả kiểm tra và thao tác tháo/lắp pin cập nhật lịch sử liên kết xe -- pin. Khi hoàn tất, Kỹ thuật viên đề nghị trả xe để hệ thống chuyển thông báo cho Quản lý. Quản lý rà soát đầy đủ kết quả kỹ thuật, bộ pin hợp lệ và đề nghị trả xe trước khi duyệt đóng phiếu; nếu không còn hạn chế khai thác, hệ thống chuyển xe sang trạng thái \textit{sẵn sàng} và thông báo để Tài xế xác nhận nhận lại xe, lưu xác nhận bàn giao và cập nhật trạng thái xe.
+\end{enumerate}
+
+\vspace{6pt}
+\noindent\textbf{Các quy tắc nghiệp vụ}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{BR-01 (Tránh xung đột lịch):} Các ca của cùng xe hoặc cùng tài xế không được chồng lấn; các chuyến dùng chung xe hoặc tài xế phải nằm trong khung thời gian sẵn sàng. Một ca có thể gồm nhiều chuyến nối tiếp nếu đủ thời gian chuyển tiếp.
+    \item \textbf{BR-02 (Điều kiện sẵn sàng của xe):} Chỉ giao chuyến mới cho xe ở trạng thái được phép khai thác và đang gắn bộ pin hợp lệ. Xe chờ bảo trì, đang bảo trì hoặc đang bị chặn phân công phải bị loại khỏi danh sách gợi ý khả thi.
+    \item \textbf{BR-03 (Tình trạng pin và chất lượng dữ liệu):} Lưu tách biệt kết quả đánh giá ngắn hạn, bối cảnh sức khỏe dài hạn và chất lượng dữ liệu. Khi thiếu căn cứ kiểm tra điều kiện bắt buộc, hệ thống nêu rõ lý do và loại phương án; thiếu căn cứ sức khỏe dài hạn ghi \textit{chưa xác định}. Khả năng kiểm tra năng lượng dựa trên SoC và thông số năng lượng bộ pin theo Mục~\ref{subsec:nang-luong-kha-dung}.
+    \item \textbf{BR-04 (Khả thi về năng lượng và thời gian):} Xe phải giữ mức dự trữ yêu cầu tại mọi điểm mốc, kể cả khi vừa đến điểm sạc. Năng lượng nạp chỉ tính sau khi tới điểm sạc và không vượt mức tối đa cho phép. Lịch trình tính đủ thời gian di chuyển, phục vụ và dừng sạc.
+    \item \textbf{BR-05 (Thẩm quyền phân công):} Quản lý đội xe quyết định phương án cuối cùng. Hệ thống kiểm tra lại toàn bộ điều kiện bắt buộc ngay lúc xác nhận; nếu không còn đạt, từ chối và nêu rõ lý do để Quản lý điều chỉnh.
+    \item \textbf{BR-06 (Cảnh báo và thông báo):} Cảnh báo pin là căn cứ xem xét kiểm tra kỹ thuật. Phân hệ đội xe xác nhận tiếp nhận sau khi lưu; khi gửi lại, giữ nguyên mã chuyển giao để nhận diện bản tin trùng. Lưu tách biệt xác nhận tiếp nhận giữa hai phân hệ, xác nhận đã đọc cảnh báo và quyết định xử lý của Quản lý; sau khi Quản lý chọn hướng xử lý, hệ thống hiển thị thông tin xác nhận cho cả Quản lý và Tài xế phụ trách. Thông báo dữ liệu cũ/thiếu tách riêng khỏi cảnh báo pin.
+    \item \textbf{BR-07 (Nguồn và tính duy nhất của phiếu bảo trì):} Phiếu bảo trì liên kết tới cảnh báo, phản ánh hoặc lý do tạo chủ động. Mỗi nguồn sự cố chỉ có tối đa một phiếu đang mở; nếu đã có, tiếp tục xử lý trên phiếu hiện có.
+    \item \textbf{BR-08 (Phạm vi thao tác và bàn giao):} Tài xế chỉ thao tác trên ca và xe được giao; Kỹ thuật viên chỉ xử lý phiếu được phân công. Bàn giao hai chiều phải đúng trình tự quy trình bảo trì và ghi đủ người thực hiện, thời điểm.
+    \item \textbf{BR-09 (Liên kết xe và pin):} Tại một thời điểm, mỗi bộ pin gắn trên tối đa một xe và mỗi xe có tối đa một liên kết lắp đặt bộ pin đang hiệu lực. Mọi thao tác tháo, lắp, thay pin ghi kèm mã phiếu, mã xe, mã pin, người thực hiện và thời điểm; chỉ lắp pin tương thích và đạt điều kiện kỹ thuật.
+    \item \textbf{BR-10 (Đóng phiếu và đưa xe trở lại khai thác):} Đóng phiếu đòi hỏi đủ kết quả kiểm tra, bộ pin hợp lệ, đề nghị trả xe của Kỹ thuật viên và phê duyệt của Quản lý. Sau khi đóng phiếu, hệ thống chỉ chuyển xe sang trạng thái \textit{sẵn sàng} và thông báo Tài xế xác nhận nhận lại xe khi các hạn chế khai thác còn hiệu lực đã được xử lý; toàn bộ lịch sử cảnh báo, sửa chữa và bàn giao được lưu giữ để tra cứu.
+    \item \textbf{BR-11 (Kiểm tra và truy vết dữ liệu):} Dữ liệu đánh giá phải đáp ứng định danh, thời điểm, cấp đo và đơn vị theo hồ sơ đo; bản tin thiếu trường bắt buộc hoặc sai cấu trúc bị cách ly kèm lý do, còn mẫu hợp lệ có dấu hiệu bất thường vẫn đi qua đánh giá. Cặp \textit{(mã phiên, mã sự kiện)} nhận diện bản tin logic; cùng cặp mã nhưng khác nội dung ghi nhận là xung đột. Bản tin hợp lệ đến muộn được bổ sung lịch sử, còn trạng thái hiện tại lấy theo mẫu hợp lệ có thời điểm sự kiện mới nhất của đúng xe, pin và phiên. Mọi kết quả và cảnh báo truy ngược được về nguồn, mẫu đo, phiên, phiên bản mô hình và quy tắc tương ứng.
+\end{itemize}
+
+\section{Mô tả hệ thống}
+\label{sec:mo-ta-he-thong}
+
+\subsection{Tổng quan về hệ thống}
+\label{subsec:tong-quan-he-thong}
+
+Hệ thống EV-BFM gồm hai phân hệ nghiệp vụ là \textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}, phối hợp với \textbf{Phân hệ AI hỗ trợ ra quyết định}:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Phân hệ Quản lý đội xe:} Quản lý hồ sơ xe, bộ pin, lịch sử liên kết xe -- pin, ca làm việc, nhiệm vụ, chuyến đi, lịch trình và điểm sạc giả lập cấu hình sẵn; ghi nhận quyết định phân công, phiếu bảo trì và các xác nhận bàn giao xe.
+    \item \textbf{Phân hệ Quản lý và giám sát pin thời gian thực:} Tiếp nhận viễn trắc pin từ \textit{Fleet \& Route Replay}, kiểm định theo hồ sơ đo và đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ theo hướng IFD. Kết quả gồm nhãn ngắn hạn, chất lượng/độ mới dữ liệu, SoC (khi nguồn có) và thông tin sức khỏe dài hạn (khi có căn cứ); cung cấp giao diện tra cứu nội bộ và chuyển cảnh báo kèm căn cứ sang phân hệ đội xe.
+    \item \textbf{Phân hệ AI hỗ trợ ra quyết định:} Đảm nhiệm phát hiện bất thường pin ngắn hạn (chạy trong luồng phân hệ pin) và dự báo nhu cầu năng lượng trước chuyến đi. Khi điều phối, kết hợp giám sát pin, lịch làm việc, năng lượng khả dụng, nhu cầu năng lượng từng chặng và ràng buộc nghiệp vụ để gợi ý phân công (kèm điểm dừng sạc giả lập nếu cần) cho Quản lý duyệt.
+\end{itemize}
+
+\subsection{Các vấn đề nghiên cứu}
+\label{subsec:cac-van-de-nghien-cuu}
+
+Theo các vấn đề nghiên cứu tại Mục~\ref{subsec:muc-tieu-nghien-cuu}, đề tài đặt ra ba vấn đề nghiên cứu cốt lõi (RQ1--RQ3) tập trung vào đối sánh phương pháp:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{RQ1 (Phát hiện bất thường pin ngắn hạn):} Trên cùng tập kiểm thử có nhãn tham chiếu phù hợp ở cấp mẫu, tổ hợp theo hướng IFD~\cite{ref2} cho kết quả phát hiện bất thường như thế nào so với từng bộ phân loại thành phần (SVM, cây quyết định và rừng ngẫu nhiên)? Các phương án được đánh giá trên cùng các mẫu điện áp -- nhiệt độ, cùng định nghĩa nhãn và cùng chiến lược chia tập; thuật toán K-means phục vụ khảo sát phân bố dữ liệu ở bước ngoại tuyến. Nhóm báo cáo Precision, Recall, F1-score và ma trận nhầm lẫn ở cấp mẫu theo Mục~\ref{subsec:do-do-danh-gia}; khi dùng nhãn tạo bằng quy tắc hoặc kịch bản mô phỏng, kết quả được diễn giải trong đúng phạm vi căn cứ gán nhãn tương ứng.
+    \item \textbf{RQ2 (Dự báo nhu cầu năng lượng trước chuyến đi):} Với thông tin biết hoặc ước lượng được tại thời điểm lập phương án, sai số dự báo năng lượng tiêu thụ ròng của hồi quy đa biến khác gì so với phương án suất tiêu thụ tham chiếu có hiệu chỉnh? Hai phương án được đối sánh ở cấp toàn chuyến bằng MAE và RMSE (kWh) trên cùng tập chuyến đi kiểm thử. Khi kiểm tra lịch trình theo từng chặng, EV-BFM sử dụng suất tiêu thụ tham chiếu có hiệu chỉnh (Mục~\ref{subsec:kiem-tra-theo-chang}), vì áp dụng hồi quy ở cấp chặng đòi hỏi dữ liệu và nhãn năng lượng tương ứng ở cấp chặng.
+    \item \textbf{RQ3 (Hỗ trợ điều phối xe và bố trí dừng sạc):} Phương pháp lọc theo luật kết hợp lựa chọn tham lam khác thế nào so với tối ưu hóa tổ hợp có ràng buộc về khả năng tìm phương án khả thi, chất lượng lịch trình và thời gian tính toán? Hai phương pháp được đối sánh trên cùng kịch bản nhiệm vụ, xe, tài xế, tình trạng pin và điểm sạc giả lập, dùng chung tập ràng buộc và cách kiểm tra năng lượng theo chặng. Khi kịch bản cho phép để lại nhiệm vụ chưa phân công, số nhiệm vụ phục vụ hợp lệ là tiêu chí đối sánh trước, còn tổng thời gian thực hiện so sánh giữa các lịch phục vụ cùng tập nhiệm vụ. Google OR-Tools~\cite{ref18} là công cụ giải cho mô hình tối ưu hóa.
+\end{itemize}
+
+\subsection{Các thách thức kỹ thuật cần được giải quyết}
+\label{subsec:thach-thuc}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Khác biệt về cấp dữ liệu và cấp nhãn pin:} Các nguồn dữ liệu pin có thể khác nhau về cấp đo, đơn vị và cách xác lập nhãn. Mỗi mẫu cần đối chiếu với hồ sơ đo để xác nhận tính tương thích với cấu hình mô hình; phép đối sánh IFD cấp mẫu dùng nhãn có căn cứ ở cùng cấp, còn việc chia tập thực hiện theo thời gian hoặc nhóm thực thể nhằm hạn chế rò rỉ dữ liệu (Mục~\ref{subsec:chia-du-lieu}).
+    \item \textbf{Hạn chế về dữ liệu hành trình trước chuyến:} Nguồn dữ liệu hành trình cần phân biệt rạch ròi đặc trưng biết trước chuyến với số đo dùng để xác lập nhãn năng lượng sau chuyến (ví dụ thời gian di chuyển dự kiến dùng khi lập phương án, còn thời gian thực tế chỉ có sau chuyến đi). Khi thiếu nhãn năng lượng cấp chặng, phép kiểm tra lịch trình sử dụng suất tiêu thụ tham chiếu có hiệu chỉnh.
+    \item \textbf{Bản tin đến muộn, sai thứ tự hoặc bị trùng:} Thứ tự tiếp nhận tại cổng dữ liệu có thể khác thứ tự ghi nhận phép đo; nếu dùng thứ tự tiếp nhận để cập nhật trạng thái hiện tại, bản tin cũ có thể ghi đè thông tin mới hơn. Hệ thống lấy thời điểm sự kiện để xác định thứ tự mới nhất, dùng cặp định danh sự kiện khử bản trùng và hiển thị cờ dữ liệu cũ hoặc chưa đủ khi cần.
+    \item \textbf{Nhiều ràng buộc điều phối phụ thuộc nhau:} Một phương án khả thi khi xét riêng có thể xung đột với nhiệm vụ khác nếu dùng chung xe hoặc tài xế, đồng thời việc chèn thêm điểm dừng sạc làm thay đổi thời gian và năng lượng còn lại ở các chặng phía sau. Đề tài áp dụng chung bộ quy tắc nghiệp vụ cho mọi phương pháp điều phối và kiểm tra lại toàn bộ ràng buộc ngay tại thời điểm xác nhận phân công.
+\end{itemize}
+
+\section{Yêu cầu hệ thống}
+\label{sec:yeu-cau}
+
+Từ ngữ cảnh nghiệp vụ tại Mục~\ref{sec:ngu-canh-nghiep-vu} và mô tả hệ thống tại Mục~\ref{sec:mo-ta-he-thong}, đề tài xác định ba nhóm yêu cầu cho hệ thống EV-BFM: yêu cầu chức năng (hành vi hệ thống cần thực hiện), yêu cầu phi chức năng (thuộc tính chất lượng như độ trễ, toàn vẹn dữ liệu, bảo mật) và yêu cầu dữ liệu (nguồn, định danh, đơn vị đo, mốc thời gian và truy vết). Mỗi yêu cầu đều đi kèm mức độ ưu tiên và tiêu chí kiểm tra cụ thể làm phạm vi hiện thực và kiểm thử.
+
+\subsection{Yêu cầu chức năng}
+\label{subsec:yeu-cau-chuc-nang}
+
+Mục~\ref{subsubsec:user-stories} trình bày nhu cầu của bốn nhóm vai trò dưới dạng User Stories kèm tiêu chí chấp nhận; Mục~\ref{subsubsec:danh-sach-fr} đặc tả chi tiết danh sách yêu cầu chức năng (FR-01 đến FR-23) đáp ứng các nhu cầu này cùng các chức năng xử lý tự động theo quy tắc nghiệp vụ.
+
+\subsubsection{User Stories theo vai trò}
+\label{subsubsec:user-stories}
+
+Các User Stories mô tả nhu cầu theo phạm vi trách nhiệm của từng vai trò, đi kèm tiêu chí chấp nhận (điều kiện và kết quả cần quan sát khi kiểm thử) và dẫn chiếu mã BR tại Mục~\ref{sec:ngu-canh-nghiep-vu}.
+
+\Needspace{6\baselineskip}
+\noindent\textbf{Nhóm 1 -- Quản lý đội xe}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{US-01 (Quản lý hồ sơ xe và bộ pin):} Là quản lý đội xe, tôi muốn tạo, xem, cập nhật hồ sơ xe và bộ pin, đồng thời tra cứu lịch sử liên kết xe -- pin để biết tài sản nào đang khai thác.
+    \textit{Tiêu chí chấp nhận:} Lưu hồ sơ có mã duy nhất và đủ trường bắt buộc, giữ nguyên liên kết và lịch sử khi cập nhật; từ chối mã trùng và cho phép xem bộ pin đang gắn cùng lịch sử liên kết trước đó (BR-09).
+    \item \textbf{US-02 (Quản lý nhiệm vụ vận tải và ca làm việc):} Là quản lý đội xe, tôi muốn tạo, cập nhật nhiệm vụ vận tải và bố trí ca cho xe, tài xế để chuẩn bị lịch khai thác.
+    \textit{Tiêu chí chấp nhận:} Lưu nhiệm vụ hợp lệ (điểm nhận, điểm giao, khung giờ); lưu ca khi lịch phù hợp, từ chối và chỉ rõ xung đột nếu chồng lấn cùng xe hoặc tài xế; cho phép nhiều chuyến nối tiếp trong một ca nếu đủ thời gian chuyển tiếp (BR-01).
+    \item \textbf{US-03 (Xem gợi ý và xác nhận phân công):} Là quản lý đội xe, tôi muốn xem các phương án điều phối và xác nhận phương án phù hợp để giao chuyến dựa trên lịch làm việc, tình trạng pin và năng lượng.
+    \textit{Tiêu chí chấp nhận:} Hiển thị xe, tài xế, lịch trình dự kiến (gồm điểm dừng, lượng nạp, thời gian sạc sau khi kiểm tra mức dự trữ lúc đến điểm sạc -- BR-01 đến BR-04); nêu rõ điều kiện chưa đạt hoặc thiếu dữ liệu khi không có phương án khả thi (BR-03 đến BR-05); kiểm tra lại toàn bộ điều kiện bắt buộc ngay lúc xác nhận trước khi lưu người duyệt, thời điểm và gửi tài xế, từ chối và giữ nguyên lịch nếu phát sinh xung đột hoặc xe chuyển sang chờ bảo trì (BR-01, BR-02, BR-05).
+    \item \textbf{US-04 (Theo dõi tình trạng đội xe và xem xét sự cố):} Là quản lý đội xe, tôi muốn xem vị trí, tiến độ chuyến, tình trạng pin và các sự cố được ghi nhận để quyết định hướng xử lý.
+    \textit{Tiêu chí chấp nhận:} Bảng điều khiển hiển thị vị trí, tiến độ, thời điểm đo, chất lượng dữ liệu, SoC (khi hợp lệ), tách riêng kết quả ngắn hạn với sức khỏe dài hạn và ghi \textit{chưa xác định} khi thiếu căn cứ (BR-03, BR-11); tra được căn cứ cảnh báo, phiên bản mô hình/quy tắc và chi tiết phản ánh; cho phép ghi quyết định xử lý và hiển thị thông báo dữ liệu cũ/thiếu tách riêng khỏi cảnh báo pin (BR-06, BR-11).
+    \item \textbf{US-05 (Mở và phân công phiếu bảo trì):} Là quản lý đội xe, tôi muốn mở phiếu bảo trì và giao kỹ thuật viên phụ trách để tổ chức kiểm tra xe và theo dõi xử lý.
+    \textit{Tiêu chí chấp nhận:} Lưu nguồn sự cố hoặc lý do chủ động, chuyển xe sang \textit{chờ bảo trì}, chặn phân công chuyến mới và hiển thị phiếu cho kỹ thuật viên được giao (BR-02, BR-07); nếu nguồn sự cố đã có phiếu đang mở thì hiển thị mã phiếu hiện có (BR-07).
+    \item \textbf{US-06 (Duyệt đóng phiếu và xem xét đưa xe trở lại khai thác):} Là quản lý đội xe, tôi muốn kiểm tra kết quả bảo trì và đề nghị trả xe của kỹ thuật viên để quyết định đóng phiếu và đưa xe trở lại khai thác khi đủ điều kiện.
+    \textit{Tiêu chí chấp nhận:} Chỉ đóng phiếu và lưu căn cứ xử lý, người duyệt, thời điểm khi đủ kết quả kiểm tra, bộ pin hợp lệ và đề nghị trả xe; nếu thiếu thì chỉ rõ phần thiếu và giữ phiếu mở (BR-09, BR-10). Sau đóng phiếu, nếu không còn hạn chế khai thác thì chuyển xe về \textit{sẵn sàng} và thông báo tài xế nhận lại xe; nếu còn hạn chế khai thác thì giữ cảnh báo hạn chế; giữ toàn bộ lịch sử tra cứu (BR-10).
+    \item \textbf{US-07 (Xem báo cáo vận hành và bảo trì):} Là quản lý đội xe, tôi muốn xem thống kê vận hành và bảo trì theo khoảng thời gian để theo dõi đội xe và đối chiếu dữ liệu nguồn.
+    \textit{Tiêu chí chấp nhận:} Hiển thị thống kê số chuyến, cảnh báo, phiếu bảo trì theo khoảng thời gian chọn, đối chiếu được với bản ghi nguồn theo phạm vi quyền và phân biệt rõ số liệu năng lượng đo được với giá trị ước lượng.
+\end{itemize}
+
+\vspace{4pt}
+\Needspace{6\baselineskip}
+\noindent\textbf{Nhóm 2 -- Tài xế}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{US-08 (Xem ca và chuyến được giao):} Là tài xế, tôi muốn xem ca, chuyến đi, lộ trình và thông tin xe được phân công để chuẩn bị thực hiện nhiệm vụ.
+    \textit{Tiêu chí chấp nhận:} Xem đúng thông tin xe, lịch chuyến, điểm dừng sạc dự kiến (nếu có) và thông tin pin kèm thời điểm cập nhật, trạng thái dữ liệu; từ chối truy cập ngoài phạm vi phân công (BR-08).
+    \item \textbf{US-09 (Xác nhận nhận xe và cập nhật tiến độ):} Là tài xế, tôi muốn xác nhận đã nhận xe và cập nhật tiến độ chuyến đi để quản lý theo dõi tình trạng nhiệm vụ.
+    \textit{Tiêu chí chấp nhận:} Ghi nhận trạng thái, người thực hiện, thời điểm và cập nhật lên màn hình quản lý; từ chối thao tác sai phạm vi hoặc sai trình tự chuyến, giữ nguyên trạng thái hiện có (BR-08).
+    \item \textbf{US-10 (Gửi phản ánh sự cố và nhận thông báo hướng xử lý):} Là tài xế, tôi muốn gửi phản ánh về hiện tượng bất thường quan sát được trên xe phụ trách và nhận thông báo hướng xử lý từ quản lý để kịp thời phối hợp vận hành.
+    \textit{Tiêu chí chấp nhận:} Khi gửi phản ánh, hệ thống lưu người gửi, xe, nội dung, thời điểm, ca/chuyến liên quan và đưa vào danh sách quản lý xem xét, từ chối xe ngoài phạm vi phân công (BR-08); khi quản lý chọn và lưu hướng xử lý đối với cảnh báo pin hoặc phản ánh của xe phụ trách, hệ thống hiển thị thông tin xác nhận hướng xử lý cho tài xế theo đúng phạm vi phân công (BR-06).
+    \item \textbf{US-11 (Xác nhận bàn giao và nhận lại xe):} Là tài xế, tôi muốn xác nhận bàn giao và nhận lại xe theo phiếu bảo trì để ghi rõ thời điểm chuyển giao trách nhiệm.
+    \textit{Tiêu chí chấp nhận:} Tài xế thuộc phiếu xác nhận bàn giao khi xe chờ bảo trì và chỉ xác nhận nhận lại sau khi quản lý đã duyệt đóng phiếu, xe hết hạn chế khai thác và có thông báo nhận lại xe; hệ thống lưu người thực hiện, thời điểm và cập nhật trạng thái xe, từ chối thao tác sai phạm vi hoặc sai trình tự (BR-08, BR-10).
+\end{itemize}
+
+\vspace{4pt}
+\Needspace{6\baselineskip}
+\noindent\textbf{Nhóm 3 -- Kỹ thuật viên}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{US-12 (Xem phiếu được giao và thông tin liên quan):} Là kỹ thuật viên, tôi muốn xem phiếu bảo trì được giao cùng thông tin xe, pin, cảnh báo hoặc phản ánh liên quan để chuẩn bị kiểm tra.
+    \textit{Tiêu chí chấp nhận:} Hiển thị nguồn phát sinh và bản ghi liên quan trong phạm vi công việc được giao; từ chối truy cập hoặc sửa phiếu ngoài phạm vi (BR-08, BR-11).
+    \item \textbf{US-13 (Tiếp nhận xe và ghi kết quả kiểm tra):} Là kỹ thuật viên, tôi muốn xác nhận tiếp nhận xe tại xưởng và ghi kết quả kỹ thuật để lưu căn cứ bảo trì.
+    \textit{Tiêu chí chấp nhận:} Chỉ tiếp nhận sau khi tài xế xác nhận bàn giao (ghi người thực hiện, thời điểm và chuyển xe sang \textit{đang bảo trì}; từ chối nếu chưa bàn giao -- BR-08); lưu kết quả kiểm tra, biện pháp xử lý, số đo xác minh cùng phiếu và giữ bản ghi sự cố gốc (BR-07, BR-10, BR-11).
+    \item \textbf{US-14 (Ghi nhận tháo, lắp pin và đề nghị trả xe):} Là kỹ thuật viên, tôi muốn ghi nhận thao tác đối với bộ pin và đề nghị trả xe khi đủ điều kiện kỹ thuật để cập nhật đúng lịch sử tài sản.
+    \textit{Tiêu chí chấp nhận:} Tháo pin kết thúc liên kết hiệu lực và giữ lịch sử; lắp pin kiểm tra cả xe và pin đều trống liên kết hiệu lực, ghi kèm mã phiếu, xe, pin, người thực hiện, thời điểm và từ chối pin không tương thích, chưa đạt kỹ thuật hoặc đang gắn xe khác (BR-09); chỉ đề nghị trả xe khi đã ghi kết quả kiểm tra và xe gắn bộ pin hợp lệ (BR-10).
+\end{itemize}
+
+\vspace{4pt}
+\Needspace{6\baselineskip}
+\noindent\textbf{Nhóm 4 -- Quản trị viên}\par\nobreak
+\begin{itemize}[leftmargin=*]
+    \item \textbf{US-15 (Quản lý hồ sơ tài khoản):} Là quản trị viên, tôi muốn xem, tạo và cập nhật hồ sơ tài khoản để duy trì danh sách người dùng hệ thống.
+    \textit{Tiêu chí chấp nhận:} Lưu hồ sơ hợp lệ có tên đăng nhập duy nhất kèm người thực hiện và thời điểm; từ chối tên đăng nhập trùng và chặn truy cập ngoài vai trò quản trị.
+    \item \textbf{US-16 (Quản lý vai trò và quyền truy cập):} Là quản trị viên, tôi muốn gán, thay đổi vai trò và thu hồi quyền để người dùng chỉ thao tác đúng trách nhiệm.
+    \textit{Tiêu chí chấp nhận:} Lưu thay đổi hợp lệ kèm người thực hiện, thời điểm; từ chối ngay các yêu cầu truy cập hoặc thao tác ngoài phạm vi quyền mới.
+    \item \textbf{US-17 (Quản trị nguồn và bộ dữ liệu pin):} Là quản trị viên, tôi muốn cấu hình nguồn đo và kiểm tra bộ dữ liệu trước khi công bố để chuẩn bị dữ liệu cho phiên phát lại.
+    \textit{Tiêu chí chấp nhận:} Lưu ánh xạ trường, cấp đo, đơn vị và hồ sơ đo liên quan; công bố phiên bản đạt kiểm tra và tra cứu báo cáo kiểm định kèm lý do bản ghi lỗi.
+    \item \textbf{US-18 (Vận hành và theo dõi phiên phát lại):} Là quản trị viên, tôi muốn tạo, theo dõi và dừng bộ phát của phiên để kiểm tra luồng xử lý dữ liệu pin.
+    \textit{Tiêu chí chấp nhận:} Lưu phiên bản dữ liệu, ánh xạ xe -- pin, tốc độ phát và cấu hình; hiển thị số bản tin đã phát, đã xử lý, bị cách ly và tồn đọng; khi dừng bộ phát vẫn xử lý hết bản tin đã tiếp nhận; bản ghi cách ly có mã và lý do tra cứu.
+    \item \textbf{US-19 (Chọn cấu hình suy luận và truy vết kết quả):} Là quản trị viên, tôi muốn chọn phiên bản mô hình và chính sách tương thích với hồ sơ đo để vận hành và kiểm tra các phiên phát lại.
+    \textit{Tiêu chí chấp nhận:} Kiểm tra tính tương thích trước khi chạy và khóa cấu hình lúc bắt đầu phiên; truy ngược kết quả về nguồn, mẫu đo, phiên, phiên bản mô hình, đồng thời tra cứu chính sách và lịch sử chuyển giao khi có cảnh báo.
+\end{itemize}
+
+\Needspace{9\baselineskip}
+\subsubsection{Danh sách yêu cầu chức năng}
+\label{subsubsec:danh-sach-fr}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Yêu cầu chức năng nhóm quản lý hồ sơ, nhiệm vụ và ca làm việc}
+    \label{tab:fr-ho-so} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu chức năng nhóm quản lý hồ sơ, nhiệm vụ và ca làm việc (tiếp theo)} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    FR-01 & Quản lý hồ sơ xe, bộ pin và tra cứu lịch sử liên kết xe -- pin. & US-01, BR-09, Mục~\ref{sec:ngu-canh-nghiep-vu} & Bắt buộc & Tạo, cập nhật hồ sơ đủ trường bắt buộc; tra được pin đang gắn và lịch sử liên kết; từ chối mã trùng; cập nhật giữ nguyên lịch sử. \\
+    \addlinespace[6pt]
+    FR-02 & Quản lý nhiệm vụ vận tải và thông tin tuyến đường đầu vào. & US-02, Mục~\ref{subsec:du-bao-nang-luong}, \ref{sec:ngu-canh-nghiep-vu} & Bắt buộc & Lưu điểm nhận, điểm giao, khung giờ và đặc trưng tuyến biết trước chuyến; từ chối khi thiếu trường bắt buộc hoặc khung giờ sai. \\
+    \addlinespace[6pt]
+    FR-03 & Lập và cập nhật ca làm việc cho xe và tài xế. & US-02, BR-01 & Bắt buộc & Lưu ca hợp lệ; từ chối và chỉ rõ xung đột nếu chồng lấn ca cùng xe/tài xế; cho phép nhiều chuyến nối tiếp nếu đủ thời gian chuyển tiếp. \\
+    \addlinespace[6pt]
+    FR-04 & Cung cấp thông tin ca, chuyến cho tài xế; ghi nhận nhận xe và tiến độ. & US-08, US-09, BR-08 & Bắt buộc & Xem đúng ca, chuyến, lộ trình (gồm điểm sạc), thông tin pin kèm mốc đo/trạng thái; lưu người, thời điểm và cập nhật lên màn hình quản lý; từ chối ngoài phạm vi/sai trình tự. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Yêu cầu chức năng nhóm dự báo năng lượng, gợi ý điều phối và xác nhận phân công}
+    \label{tab:fr-dieu-phoi} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu chức năng nhóm dự báo năng lượng, gợi ý điều phối và xác nhận phân công (tiếp theo)} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    FR-05 & Ước lượng nhu cầu năng lượng chuyến đi và năng lượng khả dụng (kWh phía bộ pin). & US-03, BR-04, 2.3.1--2.3.2, 4.2.2 & Bắt buộc & Dự báo từ thông tin trước chuyến; tính năng lượng khả dụng từ SoC hợp lệ và năng lượng toàn dải hiện tại (hiệu chỉnh 1 lần theo SoH nếu bắt đầu từ danh định); ghi rõ thiếu dữ liệu nếu thiếu đầu vào. \\
+    \addlinespace[6pt]
+    FR-06 & Kiểm tra khả thi năng lượng và thời gian theo chặng, tính dừng sạc giả lập cố định. & US-03, BR-04, Mục~\ref{subsec:kiem-tra-theo-chang} & Bắt buộc & Cập nhật tuần tự năng lượng và mốc giờ qua từng điểm mốc; kiểm tra đủ dự trữ lúc đến điểm sạc trước khi cộng lượng nạp (không vượt tối đa); cộng đủ di chuyển, phục vụ, sạc; loại nếu vi phạm. \\
+    \addlinespace[6pt]
+    FR-07 & Sàng lọc và gợi ý phương án phân công chuyến mới. & US-03, BR-01--BR-05, 2.5, 4.2.1 & Bắt buộc & Gợi ý xe, tài xế, lịch trình đạt đủ điều kiện lịch, xe, pin, dữ liệu, năng lượng, thời gian; nêu rõ điều kiện chưa đạt hoặc thiếu dữ liệu khi không có phương án khả thi. \\
+    \addlinespace[6pt]
+    FR-08 & Xác nhận phân công và kiểm tra lại điều kiện bắt buộc. & US-03, BR-01--BR-05 & Bắt buộc & Kiểm tra lại toàn bộ điều kiện lúc xác nhận; đạt thì lưu phân công, người duyệt, thời điểm và gửi tài xế; không đạt thì từ chối, nêu lý do và giữ nguyên lịch. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Yêu cầu chức năng nhóm tiếp nhận viễn trắc, giám sát pin và cảnh báo}
+    \label{tab:fr-giam-sat} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu chức năng nhóm tiếp nhận viễn trắc, giám sát pin và cảnh báo (tiếp theo)} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    FR-09 & Tiếp nhận, kiểm định và lưu bản tin vị trí, viễn trắc pin theo nguồn và phiên. & US-18, BR-11, 2.6, 4.2.1 & Bắt buộc & Kiểm tra mã xe, mốc đo, tọa độ (vị trí) và định danh, mốc đo, cấp đo, đơn vị, cặp điện áp -- nhiệt độ (pin); cách ly bản tin lỗi kèm lý do; đưa mẫu hợp lệ (kể cả bất thường) vào suy luận; khử trùng theo (mã phiên, mã sự kiện), ghi xung đột nếu khác nội dung; xử lý bản tin đến muộn theo BR-11. \\
+    \addlinespace[6pt]
+    FR-10 & Đánh giá ngắn hạn bằng IFD trên từng mẫu điện áp -- nhiệt độ hợp lệ, lưu lịch sử. & US-04, US-19, BR-03, BR-11, 4.2.2 & Bắt buộc & Lưu nhãn ngắn hạn riêng với chất lượng dữ liệu; truy về mẫu đo, xe, pin, nguồn, phiên, phiên bản mô hình; chưa suy luận được ghi \textit{chưa xác định} kèm lý do. \\
+    \addlinespace[6pt]
+    FR-11 & Cung cấp kết quả giám sát, bảng điều khiển và tra cứu lịch sử theo quyền. & US-04, US-08, US-12, BR-03, BR-08, BR-11 & Bắt buộc & Tra cứu pin qua API đọc nội bộ có xác thực; hiển thị vị trí, tiến độ, nhãn ngắn hạn, mốc đo, chất lượng/độ mới, SoC và thông tin dài hạn khi có căn cứ; từ chối ngoài quyền. \\
+    \addlinespace[6pt]
+    FR-12 & Phát, chuyển giao và theo dõi xử lý cảnh báo pin theo chính sách. & US-04, US-10, BR-06, BR-11, 4.1 & Bắt buộc & Lưu cảnh báo, căn cứ và yêu cầu chuyển giao trước khi gửi; đội xe xác nhận sau khi lưu; gửi lại giữ nguyên mã chuyển giao (chống trùng, ghi xung đột nếu khác nội dung); lưu mã/trạng thái chuyến; thông báo quản lý; lưu tách biệt tiếp nhận, xác nhận đã đọc và hướng xử lý kèm người, thời điểm; hiển thị thông tin xác nhận hướng xử lý cho quản lý và tài xế phụ trách. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Yêu cầu chức năng nhóm phản ánh sự cố, bảo trì và bàn giao xe}
+    \label{tab:fr-bao-tri} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu chức năng nhóm phản ánh sự cố, bảo trì và bàn giao xe (tiếp theo)} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    FR-13 & Tiếp nhận phản ánh của tài xế và ghi nhận hướng xử lý. & US-04, US-10, BR-06, BR-08 & Bắt buộc & Lưu người gửi, xe, thời điểm, mô tả, ca/chuyến liên quan; Quản lý xem và ghi hướng xử lý kèm người, thời điểm; từ chối xe ngoài phạm vi phân công. \\
+    \addlinespace[6pt]
+    FR-14 & Mở và phân công phiếu bảo trì nội bộ, chặn phân công và chống mở trùng phiếu. & US-05, BR-02, BR-07 & Bắt buộc & Lưu liên kết nguồn sự cố/lý do chủ động, chuyển xe \textit{chờ bảo trì}, chặn chuyến mới và giao kỹ thuật viên; nguồn đã có phiếu mở thì trả về mã phiếu hiện có. \\
+    \addlinespace[6pt]
+    FR-15 & Ghi nhận xác nhận bàn giao xe hai chiều. & US-11, US-13, US-14, BR-08, BR-10 & Bắt buộc & Ghi người, thời điểm cho 3 mốc theo đúng trình tự (tài xế giao xe; kỹ thuật viên tiếp nhận $\rightarrow$ \textit{đang bảo trì}; tài xế nhận lại xe sau khi phiếu được duyệt đóng và xe hết hạn chế khai thác $\rightarrow$ cập nhật trạng thái xe); từ chối sai quyền/phiếu/trình tự. \\
+    \addlinespace[6pt]
+    FR-16 & Xử lý phiếu kỹ thuật, ghi nhận tháo/lắp/thay pin và đề nghị trả xe. & US-12--US-14, BR-07--BR-11 & Bắt buộc & Lưu kết quả, biện pháp xử lý, số đo xác minh, giữ sự cố gốc; tháo pin đóng liên kết; lắp pin kiểm tra xe/pin trống liên kết, pin tương thích và đạt kỹ thuật; chỉ đề nghị trả xe khi đủ kết quả và pin hợp lệ. \\
+    \addlinespace[6pt]
+    FR-17 & Duyệt đóng phiếu bảo trì và xét điều kiện đưa xe về trạng thái sẵn sàng. & US-06, BR-09, BR-10 & Bắt buộc & Chỉ đóng khi đủ kết quả kiểm tra, pin hợp lệ và đề nghị trả xe; lưu căn cứ xử lý, người duyệt, thời điểm, giữ toàn bộ lịch sử; tách biệt đóng phiếu với kiểm tra hạn chế khai thác để chuyển xe về \textit{sẵn sàng} và thông báo tài xế nhận lại xe; từ chối và chỉ rõ phần thiếu nếu chưa đủ điều kiện. \\
+\end{longtable}
+}
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Yêu cầu chức năng nhóm tài khoản, phân quyền, báo cáo và quản trị dữ liệu pin}
+    \label{tab:fr-quan-tri} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu chức năng nhóm tài khoản, phân quyền, báo cáo và quản trị dữ liệu pin (tiếp theo)} \\
+    \toprule
+    \textbf{Mã FR} & \textbf{Yêu cầu chức năng} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Tiêu chí chấp nhận} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    FR-18 & Xem, tạo và cập nhật hồ sơ tài khoản. & US-15, 4.1 & Bắt buộc & Kiểm tra tên đăng nhập duy nhất, ghi người thực hiện và thời điểm; từ chối tên trùng và yêu cầu ngoài vai trò quản trị. \\
+    \addlinespace[6pt]
+    FR-19 & Gán, thay đổi vai trò và thu hồi quyền truy cập. & US-16, BR-08, 4.1 & Bắt buộc & Lưu thay đổi kèm người thực hiện, thời điểm; từ chối ngay yêu cầu phát sinh ngoài phạm vi quyền mới. \\
+    \addlinespace[6pt]
+    FR-20 & Tổng hợp báo cáo thống kê vận hành và bảo trì, đối chiếu dữ liệu nguồn. & US-07, BR-10, BR-11 & Nên có & Khớp số chuyến, cảnh báo, phiếu bảo trì theo khoảng thời gian; đối chiếu bản ghi nguồn trong phạm vi quyền; tách bạch năng lượng đo thực tế và ước lượng. \\
+    \addlinespace[6pt]
+    FR-21 & Cấu hình nguồn đo, nhập, kiểm tra và công bố phiên bản bộ dữ liệu pin. & US-17, BR-11 & Bắt buộc & Lưu ánh xạ trường, cấp đo, đơn vị, hồ sơ đo, phiên bản dữ liệu, báo cáo kiểm định và lý do bản ghi lỗi; chỉ công bố bản đạt kiểm tra. \\
+    \addlinespace[6pt]
+    FR-22 & Tạo, theo dõi và dừng bộ phát của phiên phát lại. & US-18, BR-11 & Bắt buộc & Lưu phiên bản dữ liệu, ánh xạ xe -- pin, tốc độ phát, cấu hình; hiện số bản tin đã phát/xử lý/cách ly/tồn đọng; dừng bộ phát vẫn xử lý hết tồn đọng. \\
+    \addlinespace[6pt]
+    FR-23 & Chọn cấu hình suy luận tương thích và tra cứu lịch sử xử lý. & US-19, BR-11 & Bắt buộc & Kiểm tra tương thích hồ sơ đo -- mô hình -- chính sách; khóa cấu hình khi chạy phiên; truy ngược về nguồn, mẫu, phiên, mô hình, chính sách và lịch sử chuyển giao cảnh báo. \\
+\end{longtable}
+}
+
+\subsection{Yêu cầu phi chức năng}
+\label{subsec:yeu-cau-phi-chuc-nang}
+
+Phần này đặc tả tám yêu cầu phi chức năng cốt lõi của hệ thống về độ trễ xử lý, độ mới dữ liệu, tính toàn vẹn sự kiện, kiểm soát truy cập, truy vết, nhất quán đồng thời, thời gian phản hồi điều phối và khả năng tái lập thực nghiệm. Chi tiết từng yêu cầu cùng phương pháp và tiêu chí kiểm tra được tổng hợp tại Bảng~\ref{tab:nfr}.
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Danh sách yêu cầu phi chức năng của hệ thống}
+    \label{tab:nfr} \\
+    \toprule
+    \textbf{Mã NFR} & \textbf{Thuộc tính và yêu cầu} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Cách kiểm tra và tiêu chí đạt} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Danh sách yêu cầu phi chức năng của hệ thống (tiếp theo)} \\
+    \toprule
+    \textbf{Mã NFR} & \textbf{Thuộc tính và yêu cầu} & \textbf{Căn cứ} & \textbf{Ưu tiên} & \textbf{Cách kiểm tra và tiêu chí đạt} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    NFR-01 & Độ trễ xử lý viễn trắc, suy luận và chuyển giao cảnh báo. & 1.2.2 (c), 2.6, FR-09--FR-12 & Bắt buộc & Mục tiêu $p_{95} \leq 2$ giây từ lúc bộ phát nhận bản ghi đến khi lưu xong; suy luận $p_{95} \leq 500$ ms. Tải tham chiếu: 100 xe giả lập, 1 sự kiện/giây/xe trong 15 phút. Đo riêng độ trễ chuyển cảnh báo và sẵn sàng bảng điều khiển; báo cấu hình, số mẫu và $p_{50}, p_{95}, p_{99}$. \\
+    \addlinespace[6pt]
+    NFR-02 & Độ mới dữ liệu (tính tuổi theo trục thời gian kịch bản). & 1.2.2 (c), 2.2.2, 2.6, BR-03, BR-11, FR-09--FR-11 & Bắt buộc & Quá ngưỡng tuổi cấu hình phải hiển thị cờ \textit{dữ liệu cũ} kèm mốc mẫu hợp lệ gần nhất; bản tin cũ đến sau mẫu mới không ghi đè trạng thái hiện tại; đo thời gian từ lúc vượt ngưỡng đến khi cờ hiện. \\
+    \addlinespace[6pt]
+    NFR-03 & Tính toàn vẹn sự kiện khi phục hồi và chống ghi trùng cảnh báo. & 1.2.2 (c), 2.6, BR-06, BR-11, FR-09, FR-12 & Bắt buộc & Phát bản tin trùng, lỗi, đến muộn + mô phỏng gián đoạn/khôi phục: đạt 0 mã hợp lệ thiếu và 0 bản ghi logic trùng; thử mất phản hồi sau khi đội xe lưu cảnh báo: gửi lại cùng mã chuyển giao chỉ tạo 1 bản ghi logic. \\
+    \addlinespace[6pt]
+    NFR-04 & Kiểm soát truy cập theo vai trò, danh tính dịch vụ và phạm vi tài nguyên. & 1.2.2 (e), BR-08, FR-04, FR-11, FR-13, FR-16, FR-18--FR-19, FR-21--FR-23 & Bắt buộc & Mọi yêu cầu trái vai trò, ngoài phân công, dùng quyền đã thu hồi hoặc gọi API đọc pin thiếu xác thực đều bị từ chối, giữ nguyên trạng thái và không lộ dữ liệu. \\
+    \addlinespace[6pt]
+    NFR-05 & Truy vết kết quả đánh giá, cảnh báo, báo cáo và thao tác trạng thái. & 1.2.2 (a, d, e), BR-08--BR-11, FR-08, FR-10, FR-12, FR-15--FR-17, FR-20, FR-23 & Bắt buộc & Truy ngược đầy đủ kết quả pin, cảnh báo, lịch sử phân công, bàn giao, tháo/lắp pin, đóng phiếu và số liệu báo cáo về bản ghi nguồn kể cả sau khi cập nhật hay đóng phiếu. \\
+    \addlinespace[6pt]
+    NFR-06 & Tính nhất quán nghiệp vụ khi thao tác đồng thời. & 1.2.2 (a, b), BR-01, BR-05, BR-07, BR-09, FR-03, FR-08, FR-14, FR-16 & Bắt buộc & Hai yêu cầu đồng thời tranh cùng lịch, nguồn sự cố hoặc bộ pin chỉ tạo đúng 1 phân công, 1 phiếu mở (trả mã hiện có theo FR-14) hoặc 1 liên kết hiệu lực. \\
+    \addlinespace[6pt]
+    NFR-07 & Thời gian phản hồi gợi ý điều phối. & 1.2.2 (b), 4.2.2 (RQ3), FR-07 & Bắt buộc & Đo trên cùng kịch bản; báo riêng thời gian phản hồi toàn trình và thời gian tính toán khi đối sánh hai phương pháp điều phối. \\
+    \addlinespace[6pt]
+    NFR-08 & Khả năng tái lập phép đối sánh mô hình pin. & 2.4.3, 4.2.2 (RQ1), US-19 & Bắt buộc & Lưu phiên bản dữ liệu, căn cứ nhãn, cách chia tập, tiền xử lý, seed ngẫu nhiên, phiên bản mô hình và thư viện; chạy lại khớp chỉ số báo cáo. \\
+\end{longtable}
+}
+
+\subsection{Yêu cầu dữ liệu}
+\label{subsec:yeu-cau-du-lieu}
+
+Phần này xác định nguồn, thông tin tối thiểu và các quy tắc dữ liệu cần thiết để hiện thực các chức năng ở Mục~\ref{subsec:yeu-cau-chuc-nang} và kiểm chứng các thuộc tính chất lượng ở Mục~\ref{subsec:yeu-cau-phi-chuc-nang}. Bảng~\ref{tab:yeu-cau-du-lieu} tổng hợp bảy nhóm dữ liệu nghiệp vụ, dữ liệu giám sát và thông tin truy vết.
+
+{\setlength{\tabcolsep}{5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+    \caption{Yêu cầu dữ liệu của hệ thống}
+    \label{tab:yeu-cau-du-lieu} \\
+    \toprule
+    \textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Thông tin tối thiểu và quy tắc} & \textbf{Căn cứ} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Yêu cầu dữ liệu của hệ thống (tiếp theo)} \\
+    \toprule
+    \textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Thông tin tối thiểu và quy tắc} & \textbf{Căn cứ} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Hồ sơ xe, bộ pin và lịch sử liên kết} & Quản lý đội xe, Kỹ thuật viên & Lưu mã xe, mã pin duy nhất, trạng thái khai thác, thông tin tương thích và năng lượng danh định hoặc toàn dải hiện tại (kWh). SoH theo dung lượng dùng dung lượng hiện tại và tham chiếu (Ah) ở cùng cấp độ và điều kiện tương thích. Lưu lịch sử và thời gian hiệu lực để xác định pin gắn trên xe tại thời điểm đo; mỗi xe và mỗi pin có tối đa một liên kết đang hiệu lực. Khi tháo, lắp hoặc thay pin, ghi kèm mã phiếu, xe, pin, người thực hiện và thời điểm. & BR-09, FR-01, FR-16, NFR-05, NFR-06 \\
+    \addlinespace[7pt]
+    \textbf{Nhiệm vụ, ca, chuyến đi và điều phối} & Quản lý đội xe, Tài xế, Kịch bản, Phân hệ AI & Lưu điểm nhận, điểm giao, khung giờ và đặc trưng tuyến biết trước chuyến; lưu xe, tài xế, mốc thời gian ca và chuyến để kiểm tra xung đột, thời gian chuyển tiếp và ca phù hợp; ghi người, thời điểm nhận xe và cập nhật tiến độ. Điểm sạc giả lập có vị trí và công suất hiệu dụng cố định (kW) phù hợp với xe, giả định luôn sẵn chỗ. Lưu nhu cầu, năng lượng khả dụng, dự trữ và lượng nạp (kWh phía bộ pin), mốc thời gian theo chặng, lý do loại phương án, phiên bản mô hình (nếu có), người và thời điểm xác nhận phân công; khi đo kiểm, ghi mốc gửi yêu cầu, nhận kết quả và thời gian tính toán để đối sánh phương pháp. & BR-01, BR-04, BR-05, FR-02--FR-08, NFR-06, NFR-07 \\
+    \addlinespace[7pt]
+    \textbf{Vị trí và viễn trắc từ luồng phát lại} & \textit{Fleet \& Route Replay} & Bản tin vị trí lưu mã sự kiện, mã xe, tọa độ GPS và thời điểm. Bản tin pin lưu mã phiên, mã sự kiện, nguồn, hồ sơ đo, xe, pin và thời điểm đo; IFD dùng điện áp (V) và nhiệt độ ($^\circ\text{C}$) theo cấp đo tương thích; lưu dòng điện (A, quy ước xả dương và nạp âm khi tính năng lượng) và SoC (\%) khi nguồn cung cấp. Ghi riêng thời điểm đo gốc, thời điểm sự kiện theo kịch bản và các mốc tiếp nhận, suy luận, lưu kết quả, sẵn sàng bảng điều khiển; lưu lý do cách ly và xung đột định danh. Mẫu hợp lệ đến muộn được bổ sung lịch sử, còn trạng thái hiện tại dùng mẫu hợp lệ mới nhất theo thời điểm sự kiện của đúng xe, pin và phiên; tính tuổi dữ liệu trên trục thời gian kịch bản và ghi mốc vượt ngưỡng cùng mốc hiển thị cờ dữ liệu cũ khi kiểm thử. & BR-11, FR-09, FR-11, NFR-01--NFR-03 \\
+    \addlinespace[7pt]
+    \textbf{Kết quả đánh giá pin và cảnh báo} & Phân hệ pin, Phân hệ đội xe & Lưu mã kết quả, trạng thái xử lý, nhãn ngắn hạn (khi có), chất lượng dữ liệu và tham chiếu tới mẫu đo, xe, pin, phiên, nguồn, thời điểm và phiên bản mô hình; lưu riêng SoH hoặc xu hướng dài hạn kèm căn cứ khi có nguồn phù hợp. Cảnh báo lưu mã cảnh báo, mã chuyển giao, chính sách, lịch sử gửi và xác nhận tiếp nhận; đội xe lưu chuyến và trạng thái chuyến lúc phát sinh (nếu có). Thông báo chất lượng dữ liệu ghi riêng với cảnh báo pin; xác nhận đã đọc lưu riêng với trạng thái xử lý; ghi người thực hiện và thời điểm cho từng xác nhận và quyết định xử lý. & BR-03, BR-06, BR-11, FR-10--FR-12, NFR-05 \\
+    \addlinespace[7pt]
+    \textbf{Phản ánh, bảo trì và bàn giao xe} & Tài xế, Kỹ thuật viên, Quản lý đội xe & Phản ánh lưu người gửi, xe, thời điểm, mô tả, ca hoặc chuyến (nếu có) và hướng xử lý. Phiếu bảo trì lưu xe, kỹ thuật viên phụ trách và nguồn sự cố hoặc lý do mở chủ động (mỗi nguồn tối đa một phiếu đang mở). Lưu các mốc bàn giao hai chiều, kết quả kiểm tra, biện pháp xử lý, số đo xác minh (nếu có), thao tác pin, quyết định đóng phiếu, trạng thái hạn chế khai thác và xác nhận nhận lại xe kèm người thực hiện, thời điểm; giữ bản ghi sự cố gốc để kiểm tra điều kiện đưa xe về trạng thái sẵn sàng và đối chiếu lịch sử. & BR-06--BR-10, FR-13--FR-17, NFR-05, NFR-06 \\
+    \addlinespace[7pt]
+    \textbf{Tài khoản, quyền truy cập và báo cáo} & Quản trị viên, Bản ghi nghiệp vụ/giám sát & Lưu tên đăng nhập duy nhất, vai trò, trạng thái tài khoản và thông tin phân công để xác định phạm vi truy cập; ghi người thực hiện và thời điểm khi tạo, cập nhật hồ sơ hoặc thay đổi quyền. Số liệu báo cáo theo khoảng thời gian phải đối chiếu ngược được về các bản ghi chuyến, cảnh báo và phiếu bảo trì trong phạm vi quyền; ghi nguồn số liệu năng lượng (kWh) để phân biệt giá trị đo được/tính từ phép đo với giá trị dự báo hay mô phỏng. & BR-08, BR-11, FR-18--FR-20, NFR-04, NFR-05 \\
+    \addlinespace[7pt]
+    \textbf{Cấu hình nguồn, bộ dữ liệu và phiên phát lại} & Quản trị viên, Cấu hình kịch bản & Lưu ánh xạ trường, cấp đo, đơn vị, hồ sơ đo, phiên bản bộ dữ liệu và báo cáo kiểm định; mỗi phiên ghi ánh xạ xe -- pin, tốc độ phát, phiên bản mô hình và chính sách đã chọn. & FR-21--FR-23, NFR-08 \\
+\end{longtable}
+}
+
+\noindent\textbf{Dữ liệu phục vụ thực nghiệm}\par\nobreak
+Các nguồn dữ liệu thực nghiệm đều nêu rõ xuất xứ, cấp đo và cách xác lập nhãn (nếu có) theo phạm vi tại Mục~\ref{sec:pham-vi} và giao thức chống rò rỉ tại Mục~\ref{subsec:chia-du-lieu}:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Mendeley Data~\cite{ref5}:} Dữ liệu thực nghiệm cấp cell phục vụ kiểm tra quy trình nhập, kiểm định và phát lại. Khi dùng huấn luyện hoặc kiểm thử IFD, dữ liệu phải tương thích hồ sơ đo và có căn cứ gán nhãn ở cấp mẫu; báo cáo nêu rõ quy tắc gán nhãn nếu áp dụng.
+    \item \textbf{Zhang và cộng sự~\cite{ref3}:} Dữ liệu sạc từ xe điện thực tế minh họa trường hợp nhãn xác lập ở cấp phương tiện, được tham khảo để phân định rõ cấp nhãn và đơn vị đánh giá phù hợp.
+    \item \textbf{PyBaMM~\cite{ref25}:} Dữ liệu mô phỏng dùng để minh họa suy giảm dung lượng, diễn biến SoH dài hạn và mở rộng kịch bản phát lại khi cần; nếu kịch bản tạo nhãn bất thường, nhóm ghi rõ cách tạo nhãn, cấp nhãn và phạm vi diễn giải.
+    \item \textbf{Dữ liệu hành trình xe điện công khai:} Nguồn phục vụ đối sánh dự báo năng lượng toàn chuyến phải cung cấp đặc trưng biết hoặc ước lượng trước chuyến cùng số liệu năng lượng đo được (hoặc đủ số đo để tính nhãn). Nhãn là năng lượng tiêu thụ ròng (kWh) phía bộ pin, tính cả thu hồi qua phanh tái sinh và tách bỏ các khoảng sạc ngoài theo Mục~\ref{subsec:du-bao-nang-luong}. Kiểm tra khả thi theo chặng dùng suất tiêu thụ tham chiếu có hiệu chỉnh (Mục~\ref{subsec:kiem-tra-theo-chang} và~\ref{subsec:cac-van-de-nghien-cuu}); áp dụng hồi quy cấp chặng cần dữ liệu và nhãn tương ứng.
+\end{itemize}
+
+Các yêu cầu dữ liệu trên là căn cứ trực tiếp để thiết kế cơ chế tiếp nhận, lưu trữ và truy xuất dữ liệu phục vụ nghiệp vụ và kiểm thử ở Chương~\ref{chap:phan-tich-thiet-ke}.
+
+\section{Kết chương}
+\label{sec:ket-chuong-4}
+
+Chương 4 đã xác lập ngữ cảnh vận hành, trách nhiệm bốn vai trò, ba quy trình nghiệp vụ, 11 quy tắc nghiệp vụ (BR-01 đến BR-11), 3 vấn đề nghiên cứu (RQ1--RQ3) cùng bộ đặc tả gồm 19 User Stories, 23 yêu cầu chức năng (FR-01 đến FR-23), 8 yêu cầu phi chức năng (NFR-01 đến NFR-08) và 7 nhóm yêu cầu dữ liệu cho hệ thống EV-BFM. Toàn bộ đặc tả này là căn cứ trực tiếp cho Chương~\ref{chap:phan-tich-thiet-ke} -- Phân tích và Thiết kế.

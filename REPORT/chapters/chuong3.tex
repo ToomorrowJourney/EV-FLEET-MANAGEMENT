@@ -1,0 +1,140 @@
+\chapter{Công trình liên quan}
+\label{chap:cong-trinh-lien-quan}
+
+Chương này khảo sát các nghiên cứu khoa học về đánh giá tình trạng pin, dự báo năng lượng chuyến đi và điều phối xe điện, đồng thời xem xét các hệ thống phần mềm có chức năng gần với quản lý vận tải và giám sát pin. Kết quả đối sánh giúp xác định những phần có thể kế thừa, làm rõ khoảng trống trong phạm vi khảo sát và định vị hệ thống EV-BFM.
+
+\section{Các công trình nghiên cứu liên quan}
+\label{sec:cong-trinh-nghien-cuu}
+
+\subsection{Giám sát và đánh giá tình trạng pin}
+\label{subsec:giam-sat-pin-lien-quan}
+
+\textbf{Zhao và cộng sự (2024)}~\cite{ref1} tổng quan các phương pháp học máy phát hiện và dự báo sự cố trên pin lithium-ion, bao quát cả quá trình lão hóa tích lũy theo thời gian sử dụng lẫn các sự cố bất ngờ. Từ nền tảng này, đề tài tách việc biểu diễn tình trạng pin thành hai trục bổ sung (Mục~\ref{subsec:hai-truc-pin}): bối cảnh sức khỏe dài hạn và đánh giá bất thường ngắn hạn.
+
+\textbf{Kamboj và cộng sự (2025)}~\cite{ref2} đề xuất quy trình phát hiện lỗi thông minh (\textit{Intelligent Fault Detection} -- IFD), dùng K-means khảo sát các vùng vận hành theo điện áp và nhiệt độ rồi kết hợp SVM, cây quyết định và rừng ngẫu nhiên theo cơ chế biểu quyết đa số. Đề tài tham khảo mô hình tổ hợp này để đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ. Bộ dữ liệu cấp cell từ Mendeley Data~\cite{ref5} được dùng kiểm tra luồng nhập, kiểm định và phát lại; việc dùng bộ này cho huấn luyện hoặc kiểm thử phụ thuộc vào khả năng gán nhãn tương ứng ở cấp mẫu.
+
+\textbf{Zhang và cộng sự (2023)}~\cite{ref3} giới thiệu mô hình tự mã hóa động DyAD nhằm phát hiện dấu hiệu lỗi pin từ chuỗi tín hiệu sạc trên hơn 690.000 đoạn sạc của 347 xe điện thực tế (55 xe có lỗi pin và 292 xe không ghi nhận lỗi), với nhãn gán ở cấp phương tiện. Đề tài tham khảo nghiên cứu này để phân định rõ cấp độ nhãn và đơn vị đánh giá khi xử lý dữ liệu sạc từ xe thực tế.
+
+\textbf{Jia và cộng sự (2025)}~\cite{ref4} nghiên cứu cách nhận diện suy giảm dung lượng bất thường có tính đến điều kiện vận hành (nhiệt độ, dòng sạc, độ sâu xả) theo thời gian và quãng đường. Đề tài tham khảo cách diễn giải diễn biến dung lượng và SoH dài hạn theo bối cảnh khai thác, đồng thời dự kiến dùng PyBaMM~\cite{ref25} xây dựng kịch bản mô phỏng minh họa sức khỏe dài hạn của pin.
+
+\subsection{Dự báo nhu cầu năng lượng và điều phối xe điện}
+\label{subsec:du-bao-dieu-phoi-lien-quan}
+
+\textbf{Wang, Besselink và Nijmeijer (2018)}~\cite{ref21} xây dựng phương pháp dự báo năng lượng tiêu thụ của ô tô thuần điện dựa trên thông tin tuyến đường và kiểm chứng qua 30 lượt chạy thử thực tế. Trước khi khởi hành, mô hình ước lượng nhu cầu năng lượng từ loại đường, giới hạn tốc độ, độ dốc và điều kiện môi trường dự kiến; trong chuyến đi, dự báo được cập nhật thêm theo dữ liệu thực đo và hành vi lái. Đề tài tham khảo giai đoạn dự báo trước chuyến để chọn bộ đặc trưng đầu vào hợp lệ tại thời điểm lập phương án điều phối (Mục~\ref{subsec:du-bao-nang-luong} và~\ref{subsec:chia-du-lieu}).
+
+\textbf{Cataldo-Díaz, Linfati và Escobar (2024)}~\cite{ref22} xây dựng các mô hình toán học cho bài toán định tuyến xe điện có khung thời gian phục vụ (E-VRPTW) có xét đồng thời trạng thái điện tích (SoC), giới hạn xả sâu pin và quá trình nạp điện tại trạm sạc (tuyến tính và phi tuyến), phân tích tác động trực tiếp của quyết định dừng sạc đến tổng thời gian hành trình và số lượng phương tiện cần huy động. Đề tài vận dụng nguyên tắc kiểm tra đồng thời năng lượng, ngưỡng dự trữ và thời gian theo từng chặng khi gợi ý phân công xe, tài xế và điểm dừng sạc (Mục~\ref{subsec:kiem-tra-theo-chang}), dùng suất tiêu thụ tham chiếu có hiệu chỉnh và giả định điểm sạc cố định luôn sẵn chỗ.
+
+{\setlength{\tabcolsep}{6pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+    \caption{Tổng hợp các công trình nghiên cứu liên quan}
+    \label{tab:cong-trinh-lien-quan} \\
+    \toprule
+    \textbf{Công trình} & \textbf{Bài toán} & \textbf{Dữ liệu / Phạm vi đánh giá} & \textbf{Giá trị tham khảo cho đề tài} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Tổng hợp các công trình nghiên cứu liên quan (tiếp theo)} \\
+    \toprule
+    \textbf{Công trình} & \textbf{Bài toán} & \textbf{Dữ liệu / Phạm vi đánh giá} & \textbf{Giá trị tham khảo cho đề tài} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    Zhao và cộng sự (2024)~\cite{ref1} & Tổng quan ứng dụng học máy phát hiện và dự báo sự cố pin lithium-ion. & Các nghiên cứu an toàn pin gồm lão hóa và sự cố phát sinh khi khai thác. & Cơ sở biểu diễn tình trạng pin theo hai trục sức khỏe dài hạn và bất thường ngắn hạn. \\
+    \addlinespace[6pt]
+    Kamboj và cộng sự (2025)~\cite{ref2} & Phân loại trạng thái pin theo vùng vận hành bằng quy trình IFD. & Dữ liệu điện áp và nhiệt độ từ thử nghiệm sạc -- xả. & Tham khảo cách khảo sát vùng phân bố điện áp -- nhiệt độ, tổ hợp 3 bộ phân loại và đánh giá cấp mẫu. \\
+    \addlinespace[6pt]
+    Zhang và cộng sự (2023)~\cite{ref3} & Phát hiện dấu hiệu lỗi pin từ chuỗi tín hiệu sạc bằng mô hình DyAD. & Hơn 690.000 đoạn sạc từ 347 xe điện thực tế, nhãn lỗi cấp phương tiện. & Tham khảo cách xác định đơn vị đánh giá khi nhãn công bố ở cấp phương tiện. \\
+    \addlinespace[6pt]
+    Jia và cộng sự (2025)~\cite{ref4} & Nhận diện suy giảm dung lượng bất thường theo điều kiện vận hành. & Dữ liệu vận hành xe điện thực tế, đo tốc độ suy giảm theo thời gian và quãng đường. & Tham khảo cách diễn giải suy giảm dung lượng và SoH dài hạn theo điều kiện khai thác. \\
+    \addlinespace[6pt]
+    Wang và cộng sự (2018)~\cite{ref21} & Dự báo năng lượng chuyến đi dựa trên thông tin tuyến đường. & 30 lượt chạy thử thực tế, đánh giá dự báo trước chuyến và cập nhật trong chuyến. & Tham khảo cách chọn đặc trưng có sẵn trước lúc khởi hành để ước lượng năng lượng chuyến đi. \\
+    \addlinespace[6pt]
+    Cataldo-Díaz và cộng sự (2024)~\cite{ref22} & Mô hình toán học E-VRPTW xét trạng thái pin (SoC), giới hạn xả sâu và quá trình sạc. & Các bộ bài toán kiểm thử chuẩn E-VRPTW đánh giá tác động của dừng sạc tuyến tính và phi tuyến. & Tham khảo nguyên tắc xét đồng thời năng lượng, ngưỡng dự trữ pin và thời gian dừng sạc khi kiểm tra phương án điều phối. \\
+\end{longtable}
+}
+
+Nhìn chung, các công trình trong Bảng~\ref{tab:cong-trinh-lien-quan} cung cấp nền tảng vững chắc cho từng bài toán thành phần. Khi tích hợp vào lịch trình vận hành, hệ thống dùng thông tin giám sát pin để sàng lọc xe trước, sau đó kiểm tra năng lượng và thời gian theo từng chặng rồi mới trình gợi ý cho người quản lý.
+
+\section{Các hệ thống phần mềm tham khảo}
+\label{sec:he-thong-tham-khao}
+
+Bên cạnh các bài báo khoa học, đề tài khảo sát hai phần mềm thương mại đại diện cho hai mảng nghiệp vụ cốt lõi: \textbf{Apollogix TMS--Container} (quản lý lệnh vận tải, lập lịch và phân công xe -- tài xế) và giải pháp giám sát pin của \textbf{PsiBorg} (theo dõi chỉ số pin và phát cảnh báo).
+
+\subsection{Hệ thống quản lý vận tải Apollogix TMS}
+\label{subsec:apollogix-tms}
+
+Apollogix TMS là hệ thống quản lý vận tải (\textit{Transportation Management System}) phục vụ doanh nghiệp vận chuyển container~\cite{ref23}. Hệ thống liên kết chặt chẽ giữa yêu cầu vận chuyển, chuyến xe, phương tiện và tài xế để lập kế hoạch và giám sát thực thi.
+
+Yêu cầu của khách hàng được ghi nhận thành lệnh vận tải (\textit{Transport Job}) gồm thông tin hàng hóa, điểm nhận, điểm giao và khung thời gian. Bộ phận điều hành dùng phân hệ \textit{Operation} để lập lịch chuyến và phân công xe -- tài xế, còn cập nhật trạng thái từ tài xế được gắn trực tiếp vào từng chuyến để theo dõi tiến độ~\cite{ref23}. Phân hệ quản lý đội xe của đề tài tham khảo mô hình liên kết này cho cấu trúc nhiệm vụ, chuyến đi, lịch trình và ca làm việc (Mục~\ref{sec:co-so-nghiep-vu}), đồng thời bổ sung bước kiểm tra tình trạng pin, năng lượng theo chặng và thời gian dừng sạc tại điểm sạc giả lập.
+
+\subsection{Giải pháp giám sát pin của PsiBorg}
+\label{subsec:psiborg}
+
+Giải pháp giám sát pin xe điện của PsiBorg kết hợp thiết bị ghi dữ liệu phần cứng (\textit{EV Battery Data Logger}) với bảng điều khiển đám mây~\cite{ref24}. Thiết bị đọc tín hiệu từ BMS qua giao tiếp CAN (điện áp cell, dòng điện, nhiệt độ) rồi truyền lên đám mây để theo dõi tập trung nhiều xe với các chỉ số SoC, SoH, nhiệt độ và trạng thái sạc. Hệ thống phát cảnh báo khi SoC thấp, quá nhiệt hoặc điện áp bất thường, đồng thời lưu lịch sử để theo dõi xu hướng suy giảm và hỗ trợ bảo trì~\cite{ref24}.
+
+Phân hệ giám sát pin của đề tài tham khảo cách trình bày tập trung các chỉ số và cảnh báo này, nhưng thay phần cứng đọc CAN bằng bộ phát lại kịch bản đội xe (\textit{Fleet \& Route Replay}) ở đầu vào. Phân hệ dùng mô hình theo hướng IFD đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ, hiển thị kèm mốc đo, chất lượng dữ liệu và bối cảnh sức khỏe dài hạn khi có căn cứ, rồi chuyển cảnh báo kỹ thuật trực tiếp sang phân hệ quản lý đội xe để xử lý điều phối hoặc mở phiếu bảo trì.
+
+\subsection{Đối sánh các hệ thống phần mềm tham khảo}
+\label{subsec:doi-sanh-phan-mem}
+
+Bảng~\ref{tab:doi-sanh-phan-mem} đối sánh hai phần mềm tham khảo với hệ thống EV-BFM theo sáu tiêu chí. Dữ liệu hai cột sản phẩm trích từ tài liệu công bố của Apollogix~\cite{ref23} và PsiBorg~\cite{ref24}; cụm \textit{``Chưa xác minh''} chỉ các chức năng chưa được nêu rõ trong nguồn tài liệu đã khảo sát.
+
+{\setlength{\tabcolsep}{6pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+    \caption{Đối sánh các hệ thống phần mềm tham khảo với hệ thống EV-BFM}
+    \label{tab:doi-sanh-phan-mem} \\
+    \toprule
+    \textbf{Tiêu chí} & \textbf{Apollogix TMS~\cite{ref23}} & \textbf{PsiBorg~\cite{ref24}} & \textbf{EV-BFM (Hệ thống đề xuất)} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh các hệ thống phần mềm tham khảo với hệ thống EV-BFM (tiếp theo)} \\
+    \toprule
+    \textbf{Tiêu chí} & \textbf{Apollogix TMS~\cite{ref23}} & \textbf{PsiBorg~\cite{ref24}} & \textbf{EV-BFM (Hệ thống đề xuất)} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{1. Nhiệm vụ vận tải và lập lịch} & Ghi nhận lệnh vận tải (\textit{Transport Job}) và lập lịch chuyến qua chức năng \textit{Operation}. & Chưa xác minh. & Quản lý nhiệm vụ vận tải và lập lịch chuyến theo ca làm việc. \\
+    \addlinespace[6pt]
+    \textbf{2. Phân công và theo dõi chuyến} & Phân công xe, tài xế và theo dõi tiến độ qua cập nhật từ tài xế. & Theo dõi vị trí qua GPS; chưa xác minh chức năng phân công nhiệm vụ. & Phân công xe và tài xế theo ca, theo dõi vị trí GPS và tiến độ chuyến. \\
+    \addlinespace[6pt]
+    \textbf{3. Dữ liệu giám sát pin} & Chưa xác minh. & Đọc dữ liệu BMS qua CAN; hiển thị điện áp cell, nhiệt độ, SoC và SoH. & \textit{Fleet \& Route Replay} cấp dữ liệu đầu vào; phân hệ pin đánh giá từng mẫu điện áp -- nhiệt độ hợp lệ, hiển thị kèm chất lượng dữ liệu và bối cảnh sức khỏe dài hạn khi có nguồn phù hợp. \\
+    \addlinespace[6pt]
+    \textbf{4. Cảnh báo pin và hỗ trợ bảo trì} & Ghi nhận hư hỏng và hỗ trợ bảo trì thiết bị; chưa xác minh cảnh báo pin. & Cảnh báo tình trạng pin và theo dõi xu hướng suy giảm; chưa xác minh quản lý phiếu bảo trì. & Đưa cảnh báo vào xét duyệt phân công hoặc yêu cầu kiểm tra bảo trì; quản lý phiếu bảo trì và bàn giao xe hai chiều. \\
+    \addlinespace[6pt]
+    \textbf{5. Kiểm tra năng lượng theo chặng} & Chưa xác minh. & Hiển thị SoC; chưa xác minh kiểm tra năng lượng theo chặng. & Đối chiếu nhu cầu dự báo với năng lượng khả dụng và kiểm tra ngưỡng dự trữ tại từng điểm mốc. \\
+    \addlinespace[6pt]
+    \textbf{6. Xem xét dừng sạc khi điều phối} & Chưa xác minh. & Theo dõi trạng thái sạc; chưa xác minh xác định điểm dừng và thời gian sạc theo chuyến. & Kiểm tra khả năng đến điểm sạc giả lập cố định, tính lượng điện cần nạp và thời gian dừng sạc trong lịch trình. \\
+\end{longtable}
+}
+
+Qua Bảng~\ref{tab:doi-sanh-phan-mem}, hệ thống EV-BFM kết hợp điểm mạnh tổ chức lệnh vận tải -- lịch chuyến của Apollogix với khả năng hiển thị chỉ số -- cảnh báo pin của PsiBorg, đồng thời bổ sung phép kiểm tra năng lượng và thời gian theo từng chặng ngay trước khi Quản lý ra quyết định phân công.
+
+\section{Kết chương}
+\label{sec:ket-chuong-3}
+
+\subsection{Khoảng trống trong phạm vi khảo sát}
+\label{subsec:khoang-trong}
+
+Các nghiên cứu trong Bảng~\ref{tab:cong-trinh-lien-quan} giải quyết sâu từng mảng riêng lẻ: theo dõi suy giảm dài hạn và phát hiện bất thường ngắn hạn của pin~\cite{ref1, ref2, ref3, ref4}, dự báo năng lượng trước chuyến đi~\cite{ref21} và định tuyến xe điện có ràng buộc năng lượng -- trạm sạc~\cite{ref22}. Ở góc độ phần mềm (Bảng~\ref{tab:doi-sanh-phan-mem}), Apollogix TMS mạnh về tổ chức lệnh vận tải và phân công xe -- tài xế~\cite{ref23}, còn PsiBorg tập trung thu thập tín hiệu BMS và cảnh báo pin~\cite{ref24}.
+
+Trong phạm vi các tài liệu đã khảo sát, chưa có công trình hay sản phẩm nào trình bày trọn vẹn cách tích hợp đồng thời kết quả đánh giá tình trạng pin, chất lượng dữ liệu giám sát và phép kiểm tra năng lượng -- thời gian theo từng chặng vào chung một quy trình phân công và bảo trì đội ô tô điện. Đây chính là khoảng trống mà đề tài tập trung giải quyết.
+
+\subsection{Định vị hệ thống EV-BFM}
+\label{subsec:dinh-vi-he-thong}
+
+Hệ thống EV-BFM kết nối hai phân hệ nghiệp vụ (\textbf{Quản lý đội xe} và \textbf{Quản lý và giám sát pin thời gian thực}) với \textbf{Phân hệ AI hỗ trợ ra quyết định}:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Liên kết giám sát pin và bảo trì:} Phân hệ pin chuyển kết quả đánh giá ngắn hạn, cảnh báo kỹ thuật có bằng chứng và trạng thái chất lượng dữ liệu (kèm bối cảnh sức khỏe dài hạn khi có căn cứ) sang phân hệ đội xe để Quản lý xem xét giao chuyến hoặc mở phiếu bảo trì.
+    \item \textbf{Điều phối có kiểm tra năng lượng và dừng sạc:} Khi lập phương án, EV-BFM đối chiếu nhu cầu năng lượng từng chặng với năng lượng khả dụng của xe, kiểm tra dự trữ và khung thời gian nhiệm vụ. Nếu cần dừng sạc tại điểm sạc giả lập cố định (giả định luôn sẵn chỗ), EV-BFM xác nhận xe đủ pin tới điểm sạc rồi tính năng lượng nạp và thời lượng dừng, sau đó trình Quản lý quyết định cuối cùng.
+    \item \textbf{Thực nghiệm và đối sánh:} Bộ phát lại kịch bản (\textit{Fleet \& Route Replay}) cấp luồng dữ liệu đầu vào. Đề tài đối sánh tổ hợp IFD với từng bộ phân loại thành phần trên cùng tập kiểm thử có nhãn cấp mẫu, dùng kịch bản mô phỏng minh họa sức khỏe dài hạn, đồng thời đánh giá các phương án dự báo năng lượng, hỗ trợ điều phối, độ trễ và tính toàn vẹn của luồng dữ liệu.
+\end{itemize}
+
+Trên cơ sở định vị này, Chương~\ref{chap:he-thong-de-xuat} đặc tả chi tiết ngữ cảnh nghiệp vụ, vai trò người dùng cùng các yêu cầu chức năng, phi chức năng và yêu cầu dữ liệu của hệ thống.

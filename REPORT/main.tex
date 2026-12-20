@@ -1,25 +1,80 @@
-% Build with the configured latexmk / XeLaTeX recipe.
-\documentclass[12pt,a4paper,oneside]{report}
-\input{config/preamble}
+\documentclass[a4paper, 12pt]{report}
 
+%% -------------------------------------------- %%
+%% -------- Khai báo gói lệnh & Định dạng ----- %%
+%% -------------------------------------------- %%
+\input{Package}
+
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{8pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
-    \pagenumbering{roman}
-    \InputIfFileExists{frontmatter/thong-tin.local.tex}{}{\input{frontmatter/thong-tin}}
-    \input{frontmatter/tom-tat}
-    \clearpage
-    \tableofcontents
-    \clearpage
-    \input{frontmatter/tu-viet-tat}
-    \listoffigures
-    \addcontentsline{toc}{chapter}{Danh mục hình}
-    \listoftables
-    \addcontentsline{toc}{chapter}{Danh mục bảng}
-    \clearpage
-    \pagenumbering{arabic}
-    \include{chapters/chuong-01-gioi-thieu}
-    \include{chapters/chuong-02-kien-thuc-nen-tang}
-    \clearpage
-    \phantomsection
-    \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
-    \input{references/tai-lieu-tham-khao}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% -------------------------------------------- %%
+%% -------- Trang bìa ------------------------- %%
+%% -------------------------------------------- %%
+\input{Cover}
+
+%% -------------------------------------------- %%
+%% -------- Phần đầu (Đánh số trang La Mã) ---- %%
+%% -------------------------------------------- %%
+\pagenumbering{roman}
+\setcounter{page}{1}
+\pagestyle{plain}
+
+\input{frontmatter/loi_cam_doan}
+\input{frontmatter/loi_cam_on}
+\input{frontmatter/tom_tat}
+
+%% -------- Mục lục & Các danh mục ------------ %%
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents
+
+\input{frontmatter/tu_viet_tat}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục hình}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục bảng}
+\listoftables
+
+%% -------------------------------------------- %%
+%% -------- Nội dung chính (Đánh số Ả Rập) ---- %%
+%% -------------------------------------------- %%
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\enablemainheader
+
+\input{chapters/chuong1}
+\input{chapters/chuong2}
+\input{chapters/chuong3}
+\input{chapters/chuong4}
+\input{chapters/chuong5}
+\input{chapters/chuong6}
+\input{chapters/chuong7}
+\input{chapters/chuong8}
+
+%% -------------------------------------------- %%
+%% -------- Kế hoạch ĐATN & Tài liệu tham khảo  %%
+%% -------------------------------------------- %%
+\input{chapters/ke_hoach_datn}
+\input{chapters/tai_lieu_tham_khao}
+
+%% -------------------------------------------- %%
+%% -------- Phụ lục --------------------------- %%
+%% -------------------------------------------- %%
+\appendix
+\input{chapters/phu_luc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \end{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

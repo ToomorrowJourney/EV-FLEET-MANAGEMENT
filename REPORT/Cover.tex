@@ -1,0 +1,78 @@
+\begin{titlepage}
+    \singlespacing
+    % Khung bìa đôi chuẩn mẫu Khoa KH&KTMT (cân đối theo lề trái 3cm, phải/trên/dưới 2cm)
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=1.6pt, color=black]
+            ($(current page.north west) + (2.2cm, -1.4cm)$)
+            rectangle
+            ($(current page.south east) + (-1.2cm, 1.4cm)$);
+        \draw[line width=0.5pt, color=black]
+            ($(current page.north west) + (2.32cm, -1.52cm)$)
+            rectangle
+            ($(current page.south east) + (-1.32cm, 1.52cm)$);
+    \end{tikzpicture}
+
+    % Bù phần không gian headheight do includehead để bố cục bìa cân đối trong khung
+    \vspace*{-1.4cm}
+
+    % Phần tiêu đề cơ quan chủ quản, trường & khoa (cỡ chữ ~14-15pt)
+    \begin{center}
+        {\fontsize{14}{19}\selectfont\bfseries
+        ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \\
+        TRƯỜNG ĐẠI HỌC BÁCH KHOA \\
+        KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
+
+        \vspace{0.9cm}
+        \includegraphics[width=3.2cm]{Images/hcmut.png}
+
+        \vspace{0.9cm}
+        {\fontsize{15}{21}\selectfont\bfseries
+        BÁO CÁO \\
+        ĐỒ ÁN CHUYÊN NGÀNH\par}
+        \vspace{0.2cm}
+        {\normalsize Mã đề tài: HK261-DAGD1-254\par}
+
+        \vspace{0.6cm}
+        \rule{0.92\textwidth}{0.6pt}
+        \vspace{0.45cm}
+
+        \begin{minipage}{0.92\textwidth}
+            \centering
+            {\fontsize{19}{27}\selectfont\bfseries
+            XÂY DỰNG HỆ THỐNG QUẢN LÝ ĐỘI XE ĐIỆN THỜI GIAN THỰC HỖ TRỢ BỞI AI\par}
+        \end{minipage}
+
+        \vspace{0.45cm}
+        \rule{0.92\textwidth}{0.6pt}
+
+        \vspace{0.75cm}
+        {\fontsize{14}{18}\selectfont
+        \textbf{Ngành:} Khoa học Máy tính\par}
+    \end{center}
+
+    \vspace{0.9cm}
+
+    % Khối thông tin Hội đồng, GVHD và Sinh viên thực hiện theo cấu trúc mẫu Khoa
+    \begin{center}
+        \begin{minipage}{0.92\textwidth}
+            \raggedleft
+            \renewcommand{\arraystretch}{1.4}
+            {\fontsize{13.5}{17}\selectfont
+            \begin{tabular}{@{}l@{\hspace{0.35cm}}l@{}}
+                \textbf{HỘI ĐỒNG:} & Hội đồng 14L Đồ án chuyên ngành \\
+                \textbf{GVHD:}     & PGS. TS. Võ Thị Ngọc Châu \\
+                \multicolumn{2}{c}{\rule{0pt}{16pt}\textbf{-{}-{}-o0o-{}-{}-}} \\[3pt]
+                \textbf{SV 1:}     & Bùi Quế Lâm (2311813) \\
+                \textbf{SV 2:}     & Lê Vũ Minh Hiếu (2310953) \\
+            \end{tabular}}
+        \end{minipage}
+    \end{center}
+
+    \vfill
+
+    % Thời gian & Địa điểm
+    \begin{center}
+        {\fontsize{13}{16}\selectfont\bfseries
+        TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026\par}
+    \end{center}
+\end{titlepage}

@@ -1,0 +1,183 @@
+\chapter{Đánh giá hệ thống}
+\label{chap:danh-gia-he-thong}
+
+Chương này đánh giá hệ thống trên ba khía cạnh: \textbf{Front-end}, \textbf{Back-end} (độ trễ, độ mới dữ liệu và tính toàn vẹn sự kiện) và \textbf{Mô hình AI} (đối sánh ba bài toán nghiên cứu RQ1--RQ3), đồng thời đối chiếu với các công trình liên quan đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan}.
+
+\section{Đánh giá Front-end}
+\label{sec:danh-gia-fe}
+
+Giao diện người dùng được đánh giá theo bốn tiêu chí phù hợp với hệ thống điều hành đội xe thời gian thực: (1) mức độ phân tách trực quan giữa cảnh báo an toàn pin và trạng thái chất lượng/độ mới dữ liệu (BR-03, BR-06); (2) thời gian phản hồi tải màn hình và cập nhật điểm đánh dấu bản đồ Leaflet; (3) tính đầy đủ của thông tin giải trình điều phối (lý do loại phương án, năng lượng từng chặng); và (4) tính nhất quán phân quyền hiển thị theo bốn vai trò (NFR-04).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \caption{Tổng hợp tiêu chí và kết quả đánh giá phân hệ Front-end}
+    \label{tab:danh-gia-fe} \\
+    \toprule
+    \textbf{Tiêu chí đánh giá} & \textbf{Cách đo / Kiểm chứng} & \textbf{Kết quả đánh giá trên EV-BFM} & \textbf{Nhận xét \& Hạn chế} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Tổng hợp tiêu chí và kết quả đánh giá Front-end (tiếp theo)} \\
+    \toprule
+    \textbf{Tiêu chí đánh giá} & \textbf{Cách đo / Kiểm chứng} & \textbf{Kết quả đánh giá trên EV-BFM} & \textbf{Nhận xét \& Hạn chế} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Phân tách cảnh báo pin \& dữ liệu cũ} & Kiểm tra thẻ xe trên bản đồ và danh sách khi kích hoạt \texttt{TC-P08}. & Hiển thị tách biệt hai nhãn kèm mốc đo hợp lệ gần nhất. & Tránh nhầm lẫn mất tín hiệu thành trạng thái an toàn. \\
+    \addlinespace[5pt]
+    \textbf{Thời gian hiển thị bản đồ \& danh sách} & Đo bằng Chrome DevTools trên kịch bản 100 xe giả lập. & \texttt{[Điền kết quả đo thực tế, đơn vị ms]} & Cần tối ưu \textit{marker clustering} khi mở rộng vượt 500 xe ở GĐ2. \\
+    \addlinespace[5pt]
+    \textbf{Tính giải trình tại màn hình điều phối} & Kiểm tra hiển thị phương án khả thi, điểm sạc và lý do loại xe. & Hiển thị đủ năng lượng chặng và danh sách ràng buộc vi phạm. & Hỗ trợ Quản lý ra quyết định nhanh thay vì hộp đen. \\
+    \addlinespace[5pt]
+    \textbf{Kiểm soát điều hướng theo RBAC} & Thử truy cập chéo URL giữa 4 vai trò. & Chặn đầy đủ ở cả giao diện lẫn phản hồi \texttt{403} từ API. & Đảm bảo nhất quán NFR-04. \\
+\end{longtable}
+}
+
+\section{Đánh giá Back-end}
+\label{sec:danh-gia-be}
+
+Phân hệ Back-end được đánh giá xoay quanh các yêu cầu phi chức năng \textbf{NFR-01, NFR-02, NFR-03 và NFR-06}, tập trung vào độ trễ xử lý luồng theo năm mốc \texttt{t0}--\texttt{t4} và khả năng bảo toàn sự kiện khi bản tin trùng, lỗi, đến muộn hoặc mất kết nối tạm thời giữa hai phân hệ.
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \caption{Kết quả đo độ trễ và tính toàn vẹn luồng dữ liệu giám sát (NFR-01 đến NFR-03)}
+    \label{tab:danh-gia-be} \\
+    \toprule
+    \textbf{Chỉ tiêu đo kiểm} & \textbf{Ngưỡng mục tiêu} & \textbf{Giá trị đo thực tế ($p_{50}$ / $p_{95}$ / $p_{99}$)} & \textbf{Ghi chú kiểm chứng} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Kết quả đo độ trễ và tính toàn vẹn luồng dữ liệu giám sát (tiếp theo)} \\
+    \toprule
+    \textbf{Chỉ tiêu đo kiểm} & \textbf{Ngưỡng mục tiêu} & \textbf{Giá trị đo thực tế ($p_{50}$ / $p_{95}$ / $p_{99}$)} & \textbf{Ghi chú kiểm chứng} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Độ trễ suy luận IFD ($t_2 - t_1$)} & $p_{95} \leq 500\text{ ms}$ & \texttt{[Điền số liệu thực đo (ms)]} & Đo trên mẫu hợp lệ, tải 100 xe $\times$ 1 sự kiện/s. \\
+    \addlinespace[5pt]
+    \textbf{Độ trễ xử lý \& lưu CSDL ($t_3 - t_0$)} & $p_{95} \leq 2\text{ giây}$ & \texttt{[Điền số liệu thực đo (ms)]} & Tính từ mốc phát lại tới commit PostgreSQL/TimescaleDB. \\
+    \addlinespace[5pt]
+    \textbf{Độ trễ chuyển cảnh báo \& hiển thị ($t_4 - t_0$)} & Báo cáo phân vị & \texttt{[Điền số liệu thực đo (ms)]} & Gồm thời gian Outbox đẩy sang Đội xe và nhận ACK. \\
+    \addlinespace[5pt]
+    \textbf{Bảo toàn sự kiện \& chống trùng (\texttt{TC-P06}, \texttt{TC-P11})} & 0 bản ghi thiếu; 0 bản ghi logic trùng & \texttt{[Điền kết quả đối chiếu sau xử lý hết tồn đọng]} & Kiểm tra khi tiêm bản tin trùng, lỗi, đến muộn và ngắt kết nối tạm. \\
+    \addlinespace[5pt]
+    \textbf{Thời gian hiện cờ dữ liệu cũ (\texttt{TC-P08})} & Hiển thị đúng ngưỡng tuổi kịch bản & \texttt{[Điền kết quả đo (ms/s)]} & Không ghi đè trạng thái mới hơn khi bản tin cũ đến muộn. \\
+\end{longtable}
+}
+
+\noindent\textit{Lưu ý diễn giải:} Mọi kết quả đo tải được thực hiện trên môi trường Docker Compose một máy chủ (1 broker Kafka, 1 node TimescaleDB), do đó phản ánh hiệu năng của hệ thống EV-BFM trong môi trường kiểm chứng thiết kế chứ không diễn giải thành năng lực chịu tải mức cụm sản xuất (\textit{high availability}).
+
+\section{Đánh giá mô hình AI}
+\label{sec:danh-gia-ai}
+
+Phần đánh giá AI thực hiện đối sánh công bằng theo đúng giao thức chống rò rỉ dữ liệu (Mục~\ref{subsec:chia-du-lieu}) cho ba bài toán nghiên cứu \textbf{RQ1, RQ2 và RQ3}.
+
+\Needspace{10\baselineskip}
+\subsection{Nhánh 1 -- Đối sánh mô hình phát hiện bất thường pin ngắn hạn (RQ1)}
+\label{subsec:danh-gia-rq1}
+
+Các mô hình được đánh giá trên cùng tập kiểm thử cấp mẫu điện áp -- nhiệt độ, cùng định nghĩa nhãn và cùng \texttt{random\_seed} cố định (NFR-08).
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+    \caption{Đối sánh hiệu năng tổ hợp IFD với từng bộ phân loại thành phần (RQ1)}
+    \label{tab:danh-gia-rq1} \\
+    \toprule
+    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ghi chú phạm vi dữ liệu \& diễn giải} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh hiệu năng tổ hợp IFD (tiếp theo)} \\
+    \toprule
+    \textbf{Mô hình phân loại} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Ghi chú phạm vi dữ liệu \& diễn giải} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{SVM (nhân RBF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần cơ sở trên cùng tập kiểm thử. \\
+    \addlinespace[5pt]
+    \textbf{Decision Tree (DT)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần, dễ diễn giải quy tắc rẽ nhánh. \\
+    \addlinespace[5pt]
+    \textbf{Random Forest (RF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Bộ phân loại thành phần dạng tập hợp cây. \\
+    \addlinespace[5pt]
+    \textbf{Tổ hợp IFD (Biểu quyết đa số SVM + DT + RF)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & Giảm phương sai sai lệch cục bộ so với từng mô hình đơn lẻ. \\
+\end{longtable}
+}
+
+\Needspace{10\baselineskip}
+\subsection{Nhánh 2 -- Đối sánh dự báo nhu cầu năng lượng trước chuyến đi (RQ2)}
+\label{subsec:danh-gia-rq2}
+
+Hai phương án được đối sánh ở cấp toàn chuyến theo nhãn năng lượng tiêu thụ ròng phía bộ pin (kWh, gồm phanh tái sinh và tách bỏ khoảng sạc ngoài).
+
+{\setlength{\tabcolsep}{4.5pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+    \caption{Đối sánh sai số dự báo nhu cầu năng lượng toàn chuyến (RQ2)}
+    \label{tab:danh-gia-rq2} \\
+    \toprule
+    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Vai trò sử dụng trong EV-BFM} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh sai số dự báo nhu cầu năng lượng toàn chuyến (tiếp theo)} \\
+    \toprule
+    \textbf{Phương án dự báo năng lượng} & \textbf{MAE (kWh)} & \textbf{RMSE (kWh)} & \textbf{Vai trò sử dụng trong EV-BFM} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Suất tiêu thụ tham chiếu có hiệu chỉnh (kWh/km)} & \texttt{[Điền]} & \texttt{[Điền]} & Mốc cơ sở toàn chuyến và hàm tính kiểm tra khả thi cấp chặng. \\
+    \addlinespace[5pt]
+    \textbf{Hồi quy tuyến tính đa biến / Ridge} & \texttt{[Điền]} & \texttt{[Điền]} & Học trực tiếp đặc trưng tuyến biết trước chuyến để đối sánh toàn chuyến. \\
+\end{longtable}
+}
+
+\Needspace{10\baselineskip}
+\subsection{Nhánh 3 -- Đối sánh phương pháp hỗ trợ điều phối và dừng sạc (RQ3)}
+\label{subsec:danh-gia-rq3}
+
+Hai phương pháp được chạy trên cùng tập kịch bản nhiệm vụ, xe, tài xế, tình trạng pin và điểm sạc giả lập cố định, sử dụng chung bộ ràng buộc BR-01 đến BR-04 và hàm kiểm tra năng lượng theo chặng.
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.7cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.8cm}@{}}
+    \caption{Đối sánh phương pháp hỗ trợ điều phối và bố trí dừng sạc giả lập (RQ3, NFR-07)}
+    \label{tab:danh-gia-rq3} \\
+    \toprule
+    \textbf{Phương pháp điều phối} & \textbf{Số nhiệm vụ hợp lệ} & \textbf{Tổng thời gian thực hiện} & \textbf{Thời gian tính toán (ms)} & \textbf{Thời gian phản hồi (ms)} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Đối sánh phương pháp hỗ trợ điều phối và dừng sạc (tiếp theo)} \\
+    \toprule
+    \textbf{Phương pháp điều phối} & \textbf{Số nhiệm vụ hợp lệ} & \textbf{Tổng thời gian thực hiện} & \textbf{Thời gian tính toán (ms)} & \textbf{Thời gian phản hồi (ms)} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{Rule-based + Greedy (Cơ sở)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} \\
+    \addlinespace[5pt]
+    \textbf{Google OR-Tools (Tối ưu hóa tổ hợp)} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} & \texttt{[Điền]} \\
+\end{longtable}
+}
+
+\subsection{Đối chiếu với các công trình liên quan}
+\label{subsec:doi-chieu-cong-trinh}
+
+So với các công trình riêng lẻ đã khảo sát ở Chương~\ref{chap:cong-trinh-lien-quan} --- như hướng IFD thuần túy trên dữ liệu pin của Kamboj và cộng sự~\cite{ref2}, hướng phát hiện lỗi sạc cấp xe của Zhang và cộng sự~\cite{ref3}, hay các phần mềm thương mại tách rời giữa quản lý vận tải (Apollogix TMS~\cite{ref23}) và ghi nhận dữ liệu BMS (PsiBorg~\cite{ref24}) --- giải pháp đề xuất giải quyết trực tiếp khoảng trống tích hợp ở ba điểm: (1) gắn kết quả suy luận pin kèm trạng thái độ mới dữ liệu trực tiếp vào ràng buộc điều phối chuyến đi; (2) khép kín vòng đời từ cảnh báo có bằng chứng qua Outbox chống trùng đến phiếu bảo trì và bàn giao xe hai chiều; và (3) kết hợp dự báo năng lượng trước chuyến với tối ưu hóa dừng sạc giả lập trên cùng một nền tảng truy vết thống nhất.
+
+\section{Kết chương}
+\label{sec:ket-chuong-7}
+
+Chương~\ref{chap:danh-gia-he-thong} đã hệ thống hóa phương pháp và các bảng đánh giá trên cả ba trục Front-end, Back-end và ba nhánh AI, làm rõ tiêu chí định lượng, phạm vi diễn giải thực nghiệm và lợi thế tích hợp của hệ thống so với các công trình liên quan. Những kết quả đạt được và các giới hạn cần khắc phục tiếp sẽ được tổng kết tại Chương~\ref{chap:tong-ket}.

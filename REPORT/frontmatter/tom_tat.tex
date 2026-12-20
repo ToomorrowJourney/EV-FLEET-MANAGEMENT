@@ -1,0 +1,44 @@
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tóm tắt báo cáo}
+\chapter*{TÓM TẮT BÁO CÁO}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}l@{\hspace{0.35cm}}X@{}}
+    \textbf{Tên đề tài:} & Xây dựng Hệ thống Quản lý Đội xe Điện Thời gian thực Hỗ trợ~bởi~AI \\
+    \textbf{Sinh viên thực hiện:} & Bùi Quế Lâm (2311813), Lê Vũ Minh Hiếu (2310953) \\
+    \textbf{Chương trình đào tạo:} & Chương trình Đại học Chính quy -- Khoa học Máy tính \\
+    \textbf{Cán bộ hướng dẫn:} & PGS. TS. Võ Thị Ngọc Châu (CSE -- HCMUT) \\
+    \textbf{Email CBHD:} & \href{mailto:chauvtn2024@gmail.com}{chauvtn2024@gmail.com} \\
+\end{tabularx}
+
+\vspace{0.8cm}
+
+Báo cáo trình bày quá trình phân tích, thiết kế và xây dựng hệ thống \textbf{EV-Battery Fleet Manager (EV-BFM)} -- Hệ thống Quản lý Đội xe Điện Thời gian thực Hỗ trợ bởi AI. Đề tài giải quyết đồng thời bài toán điều hành đội xe thương mại và giám sát an toàn pin thông qua ba phân hệ chính:
+
+\begin{enumerate}[leftmargin=*, label=(\arabic*)]
+    \item \textbf{Phân hệ Quản lý đội xe:} Quản lý hồ sơ, vòng đời phương tiện và bộ pin; theo dõi liên kết xe -- pin theo thời gian; sử dụng dữ liệu các điểm sạc giả lập có vị trí cố định; quản lý ca làm việc, lịch trình, tuyến đường và giám sát vị trí GPS; điều phối phiếu bảo trì và bàn giao xưởng; cung cấp bảng điều khiển, báo cáo vận hành và kiểm soát phân quyền.
+    \item \textbf{Phân hệ Quản lý và giám sát pin thời gian thực:} Tiếp nhận, kiểm định và lưu trữ dữ liệu viễn trắc từ luồng phát lại. Phân hệ theo dõi chất lượng và độ mới của dữ liệu, lưu kết quả đánh giá ngắn hạn, phát cảnh báo có thể truy vết và cung cấp bối cảnh sức khỏe dài hạn khi có nguồn dữ liệu phù hợp.
+    \item \textbf{Phân hệ AI hỗ trợ ra quyết định:} Tập trung vào hai bài toán gồm phát hiện bất thường ngắn hạn trên từng mẫu điện áp và nhiệt độ theo hướng tham chiếu IFD, và dự báo nhu cầu năng lượng trước chuyến đi. Kết quả phân tích pin, nhu cầu năng lượng dự báo và năng lượng khả dụng của xe được kết hợp để gợi ý phương án phân công và dừng sạc tại các điểm sạc giả lập; người quản lý xem xét và xác nhận quyết định cuối cùng.
+\end{enumerate}
+
+\vspace{0.4cm}
+\noindent\textbf{Từ khóa:} Quản lý đội xe điện; Giám sát pin lithium-ion; Phát hiện bất thường ngắn hạn; Dự báo nhu cầu năng lượng; Điều phối xe điện (E-VRPTW); Xử lý luồng thời gian thực.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
+\chapter*{ABSTRACT}
+
+{\emergencystretch=2.5em
+This report presents the analysis, design, and development of \textbf{EV-Battery Fleet Manager (EV-BFM)}, an AI-Assisted Real-Time Electric Vehicle Fleet Management System. The project combines commercial fleet operations with real-time battery safety and health monitoring through three subsystems:
+
+\begin{enumerate}[leftmargin=*, label=(\arabic*)]
+    \item \textbf{Fleet Management Subsystem:} Manages vehicle and battery pack profiles, tracks time-varying vehicle--battery associations, and uses predefined simulated charging locations. It handles shift scheduling, routing, GPS tracking, maintenance tickets, and workshop handovers, alongside operational dashboards, reporting, and role-based access control.
+    \item \textbf{Real-Time Battery Management and Monitoring Subsystem:} Ingests, validates, and stores replayed battery telemetry. It monitors data quality and freshness, records short-term assessment results, issues traceable alerts, and provides long-term health context when suitable data are available.
+    \item \textbf{AI Decision Support Subsystem:} Covers two tasks: short-term anomaly detection on individual voltage and temperature samples using an adapted IFD approach, and pre-trip energy demand prediction. These outputs, together with each vehicle's available energy, support vehicle assignment and charging-stop recommendations at predefined simulated charging locations, with the fleet manager reviewing and confirming the final plan.
+\end{enumerate}
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} Electric vehicle fleet management; Lithium-ion battery monitoring; Short-term anomaly detection; Energy demand prediction; Electric vehicle routing (E-VRPTW); Real-time stream processing.\par
+}

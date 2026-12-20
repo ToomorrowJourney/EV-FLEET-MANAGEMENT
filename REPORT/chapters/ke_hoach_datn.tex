@@ -1,0 +1,58 @@
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Kế hoạch thực hiện Đồ án Tốt nghiệp}
+\chapter*{KẾ HOẠCH THỰC HIỆN ĐỒ~ÁN~TỐT~NGHIỆP}
+\label{chap:ke-hoach-datn}
+
+\begingroup
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{K.\arabic{figure}}
+\renewcommand{\thetable}{K.\arabic{table}}
+
+Kế hoạch thực hiện Giai đoạn 2 (Đồ án Tốt nghiệp cho hệ thống EV-BFM, học kỳ 262 --- 15 tuần làm việc chính thức, đã tính khoảng đệm nghỉ Tết Nguyên Đán tháng 02/2027) được xây dựng theo tiêu chí rõ đầu việc, mốc thời gian, phân công nhân sự cụ thể giữa hai thành viên (\textbf{Bùi Quế Lâm} và \textbf{Lê Vũ Minh Hiếu}) và sản phẩm đầu ra kiểm chứng được. Tuần 8 là \textbf{cột mốc Go/No-Go} để nghiệm thu tích hợp lõi giữa hai phân hệ trước khi bước vào tối ưu AI và kiểm thử tải toàn diện.
+
+\begin{sidewaysfigure}
+    \centering
+    \captionsetup{aboveskip=6pt, belowskip=0pt}
+    \includegraphics[width=0.98\textwidth, height=0.88\textheight, keepaspectratio]{Images/gantt_datn.jpg}
+    \caption{Biểu đồ Gantt kế hoạch thực hiện Đồ án Tốt nghiệp 15 tuần (đã tính khoảng đệm nghỉ Tết 02/2027 và cột mốc Go/No-Go)}
+    \label{fig:gantt-datn}
+\end{sidewaysfigure}
+
+{\setlength{\tabcolsep}{4pt}\small
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+    \caption{Kế hoạch chi tiết thực hiện Đồ án Tốt nghiệp (15 tuần -- Giai đoạn 2)}
+    \label{tab:ke-hoach-datn} \\
+    \toprule
+    \textbf{Tuần} & \textbf{Giai đoạn / Hạng mục} & \textbf{Nội dung công việc chi tiết} & \textbf{Nhân sự phụ trách} & \textbf{Sản phẩm đầu ra \& Tiêu chí đạt} \\
+    \midrule
+    \endfirsthead
+    \caption[]{Kế hoạch chi tiết thực hiện Đồ án Tốt nghiệp (tiếp theo)} \\
+    \toprule
+    \textbf{Tuần} & \textbf{Giai đoạn / Hạng mục} & \textbf{Nội dung công việc chi tiết} & \textbf{Nhân sự phụ trách} & \textbf{Sản phẩm đầu ra \& Tiêu chí đạt} \\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{5}{r@{}}{\scriptsize\itshape(Xem tiếp trang sau)} \\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    \textbf{1--2} & Tiếp thu góp ý ĐACN \& Chốt thiết kế GĐ2 & Chỉnh sửa thiết kế theo góp ý Hội đồng 14L; chốt đặc tả mở rộng trạm sạc có giới hạn trụ, mô hình SoH dài hạn và nâng cấp lược đồ CSDL/API. & \textbf{Chung} (Lâm: Pin/SoH; Hiếu: Đội xe/Sạc) & Tài liệu thiết kế v2.0 và schema migration đã duyệt bởi GVHD. \\
+    \addlinespace[5pt]
+    \textbf{3--4} & Hoàn thiện lõi dịch vụ \& Luồng dữ liệu thực tế & Hoàn tất 100\% API \texttt{Fleet Service} (điều phối, bảo trì, bàn giao, báo cáo) và \texttt{Battery Service} (kiểm định, phát lại, Outbox retry, kiểm toán). & \textbf{Lâm} (Battery \& Kafka); \textbf{Hiếu} (Fleet \& Auth) & Bộ API đạt 100\% pass unit test (\texttt{pytest}) cho 25 ca kiểm thử chức năng. \\
+    \addlinespace[5pt]
+    \textbf{Đệm Tết} (\textit{02/2027}) & Khoảng đệm nghỉ Tết Nguyên Đán & Đóng băng mã nguồn phiên bản trung gian, sao lưu dữ liệu thí nghiệm và giữ vùng đệm xử lý rủi ro tiến độ (không bố trí hạng mục đường găng). & \textbf{Chung} & Bản sao lưu repo và dữ liệu kiểm thử an toàn trước kỳ nghỉ. \\
+    \addlinespace[5pt]
+    \textbf{5--7} & Hoàn thiện Front-end vận hành \& Nâng cấp AI & Tối ưu bản đồ Leaflet (\textit{clustering}, cập nhật trực tiếp WebSocket/SSE); huấn luyện và đối sánh sâu 3 nhánh AI (IFD + chuỗi thời gian SoH/RUL; Hồi quy năng lượng cấp chặng; OR-Tools xét giới hạn trụ sạc). & \textbf{Lâm} (AI Pin \& SoH); \textbf{Hiếu} (FE \& AI Năng lượng/OR-Tools) & Giao diện 4 vai trò hoàn chỉnh; bảng kết quả thực nghiệm đối sánh RQ1--RQ3 tái lập được (NFR-08). \\
+    \addlinespace[5pt]
+    \textbf{8} & \textbf{Cột mốc Go/No-Go} -- Tích hợp liên phân hệ & Chạy nghiệm thu khép kín toàn trình từ \textit{Fleet \& Route Replay} $\rightarrow$ IFD $\rightarrow$ Outbox $\rightarrow$ Cảnh báo $\rightarrow$ Bảo trì $\rightarrow$ Điều phối lại. Đánh giá tiêu chí qua cổng với GVHD. & \textbf{Chung} & Biên bản nghiệm thu tích hợp lõi: 0 lỗi chặn luồng, 0 bản ghi thiếu/trùng. \\
+    \addlinespace[5pt]
+    \textbf{9--11} & Kiểm thử tải, chịu lỗi \& Giám sát (\textit{Observability}) & Thiết lập Prometheus/Grafana đo tự động 5 mốc \texttt{t0}--\texttt{t4} trên kịch bản 100--300 xe giả lập; kiểm thử ngắt/khôi phục Kafka và mạng Outbox; tinh chỉnh chỉ mục TimescaleDB và thời gian giải OR-Tools. & \textbf{Lâm} (Đo tải luồng pin \& Outbox); \textbf{Hiếu} (Đo tải Fleet \& UI) & Báo cáo hiệu năng đạt NFR-01 ($p_{95} \leq 2\text{ s}$, suy luận $\leq 500\text{ ms}$), NFR-02, NFR-03, NFR-07. \\
+    \addlinespace[5pt]
+    \textbf{12--13} & Đánh giá tổng thể \& Hoàn thiện báo cáo ĐATN & Tổng hợp số liệu đánh giá FE/BE/AI, đối chiếu toàn bộ FR-01 đến FR-23, NFR-01 đến NFR-08, hoàn thiện bản thảo báo cáo ĐATN, tài liệu tham khảo và phụ lục tái lập. & \textbf{Chung} (mỗi SV viết chi tiết phần phụ trách \& rà chéo) & Bản thảo báo cáo ĐATN hoàn chỉnh gửi GVHD duyệt trước 2 tuần. \\
+    \addlinespace[5pt]
+    \textbf{14--15} & Sửa góp ý, đóng gói sản phẩm \& Bảo vệ ĐATN & Chỉnh sửa báo cáo theo góp ý cuối của PGS. TS. Võ Thị Ngọc Châu; quay video demo dự phòng, hoàn thiện slide bảo vệ và diễn tập đúng thời lượng 20 phút. & \textbf{Chung} & Báo cáo ĐATN chính thức, mã nguồn đóng gói Docker, slide và kịch bản demo. \\
+\end{longtable}
+}
+\endgroup
