@@ -1,0 +1,78 @@
+% ============================================================
+% PHẦN 5: KẾT LUẬN & KẾ HOẠCH ĐỒ ÁN TỐT NGHIỆP (Mục 14 -> Mục 15)
+% ============================================================
+\section{Kết luận \& Kế hoạch Đồ án Tốt nghiệp}
+\sectionSlide{5}{Kết luận \& Kế hoạch Đồ án Tốt nghiệp}{Mục 14--15 (Chương 8): Tổng kết đóng góp Giai đoạn 1 và Lộ trình 15 tuần Đồ án Tốt nghiệp (HK262)}
+
+% --- 5.1 Kết luận (Mục 14) ---
+\begin{frame}{\secnum{5.1}Kết luận \& Đóng góp chính của Giai đoạn 1}
+  \lead{Giai đoạn 1 đã thiết kế hoàn chỉnh kiến trúc hợp nhất EV-BFM và kiểm chứng thực nghiệm thành công lát cắt tích hợp liên thông giữa hai phân hệ.}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      {\footnotesize\textbf{\ok{Thành quả đã đạt (ĐACN -- GĐ1)}}}
+      \begin{itemize}\footnotesize
+        \item \textbf{Thiết kế chuẩn mực \& nhất quán:} 11 BR, 19 US, 23 FR, 8 NFR, 17 UC, 37 thực thể EER/ERD và 2 hợp đồng REST liên phân hệ.
+        \item \textbf{Đường ống Pin \& AI vượt chỉ tiêu:} Bảo toàn \ok{90.000/90.000} sự kiện ($p_{95}=1.437{,}07\text{ ms}$, IFD $124{,}57\text{ ms}$), Outbox $623{,}09\text{ ms}$, đối soát DuckDB 100\%.
+        \item \textbf{Thực nghiệm AI tái lập \texttt{SHA-256}:} Chứng minh ưu thế tổ hợp IFD v1 trên thành phần đơn lẻ và LSTM về độ trễ đợt lỗi.
+        \item \textbf{Tích hợp \& Kiểm thử 0 lỗi:} 41/41 SQL, 27 pytest/32 JUnit, 10/10 FE, Playwright E2E và biểu đồ nâng cấp sẵn sàng demo.
+      \end{itemize}
+    \column{0.48\textwidth}
+      {\footnotesize\textbf{\key{Định hướng phát triển (ĐATN -- GĐ2)}}}
+      \begin{itemize}\footnotesize
+        \item \textbf{Pin dài hạn:} Xây dựng mô hình chuỗi thời gian SoH/RUL trên dữ liệu sạc thực tế cấp \texttt{PACK}; tối ưu suy luận trực tuyến (XGBoost).
+        \item \textbf{Điều phối đa xe:} Mô hình hóa giới hạn trụ sạc/hàng đợi; đối sánh định lượng Ridge (\texttt{RQ2}) và Google OR-Tools (\texttt{RQ3}).
+        \item \textbf{Quan sát \& Chịu lỗi:} Tích hợp Prometheus/Grafana đo tự động $t_0$--$t_4$ trên 100--300 xe, kiểm thử lỗi mạng sâu.
+        \item \textbf{Hoàn thiện vận hành:} Nối CSDL toàn bộ phiếu bảo trì/bàn giao 3 mốc, WebSocket/SSE và marker clustering bản đồ.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- 5.2 Kế hoạch Đồ án Tốt nghiệp 15 tuần (Mục 15 -- TikZ Vector Gantt) ---
+\begin{frame}{\secnum{5.2}Kế hoạch Đồ án Tốt nghiệp (15 tuần -- HK262)}
+  \lead{Lộ trình 15 tuần chính thức (có vùng đệm nghỉ Tết 02/2027), chốt cột mốc \ok{Go/No-Go Tuần 8} để nghiệm thu tích hợp lõi trước khi đo tải toàn diện.}
+  % Native TikZ Vector Gantt Chart (clean, razor-sharp, readable from back of defense room!)
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\scriptsize]
+    \path[use as bounding box] (0,0) rectangle (132,44);
+    \def\xzero{54}
+    \def\unitw{4.85}
+    \foreach \i/\lbl in {0/T1,2/T3,4/Tết,5/T5,8/T8,9/T9,12/T12,14/T14}{
+      \pgfmathsetmacro{\xx}{\xzero + \i*\unitw}
+      \draw[sky,line width=0.45pt] (\xx,2) -- (\xx,39);
+      \node[font=\scriptsize\bfseries,muted] at (\xx + 4.2,41.6) {\lbl};
+    }
+    \draw[sky,line width=0.45pt] (\xzero + 16*\unitw,2) -- (\xzero + 16*\unitw,39);
+    \draw[sky,line width=0.6pt] (0,39) -- (\xzero + 16*\unitw,39);
+    \fill[tintamber] (\xzero + 4*\unitw,2) rectangle (\xzero + 5*\unitw,39);
+
+    % 7 crisp Gantt rows (spacing 5.2mm)
+    \node[anchor=west,ink] at (0,35.5) {\textbf{T1--2:} Sửa góp ý HĐ \& Chốt thiết kế v2};
+    \fill[BKTemplate!85,rounded corners=0.7mm] (\xzero+0*\unitw,33.7) rectangle (\xzero+2*\unitw,37.3);
+    \node[anchor=west,muted] at (\xzero+2.2*\unitw,35.5) {Chung};
+
+    \node[anchor=west,ink] at (0,30.2) {\textbf{T3--4:} Hoàn thiện 100\% API Fleet/Battery};
+    \fill[BKTemplate!85,rounded corners=0.7mm] (\xzero+2*\unitw,28.4) rectangle (\xzero+4*\unitw,32.0);
+    \node[anchor=west,muted] at (\xzero+4.2*\unitw,30.2) {Lâm · Hiếu};
+
+    \node[anchor=west,warnamber] at (0,24.9) {\textbf{Đệm Tết:} Đóng băng \& sao lưu (02/2027)};
+    \fill[warnamber!60,rounded corners=0.7mm] (\xzero+4*\unitw,23.1) rectangle (\xzero+5*\unitw,26.7);
+
+    \node[anchor=west,ink] at (0,19.6) {\textbf{T5--7:} FE vận hành \& 3 nhánh AI (SoH/OR-Tools)};
+    \fill[BKTemplate,rounded corners=0.7mm] (\xzero+5*\unitw,17.8) rectangle (\xzero+8*\unitw,21.4);
+    \node[anchor=west,muted] at (\xzero+8.2*\unitw,19.6) {Lâm · Hiếu};
+
+    \node[anchor=west,font=\scriptsize\bfseries,okgreen] at (0,14.3) {\textbf{T8:} Cột mốc Go/No-Go tích hợp khép kín};
+    \fill[okgreen,rounded corners=0.7mm] (\xzero+8*\unitw,12.5) rectangle (\xzero+9*\unitw,16.1);
+    \node[anchor=west,font=\scriptsize\bfseries,okgreen] at (\xzero+9.2*\unitw,14.3) {Nghiệm thu GVHD};
+
+    \node[anchor=west,ink] at (0,9.0) {\textbf{T9--11:} Đo tải 100--300 xe \& Grafana};
+    \fill[BKTemplate!85,rounded corners=0.7mm] (\xzero+9*\unitw,7.2) rectangle (\xzero+12*\unitw,10.8);
+    \node[anchor=west,muted] at (\xzero+12.2*\unitw,9.0) {Lâm · Hiếu};
+
+    \node[anchor=west,ink] at (0,3.7) {\textbf{T12--15:} Báo cáo ĐATN, Đóng gói \& Bảo vệ};
+    \fill[ink!80,rounded corners=0.7mm] (\xzero+12*\unitw,1.9) rectangle (\xzero+16*\unitw,5.5);
+  \end{tikzpicture}
+  \end{center}
+  \noteLine{Phân công: \textbf{Lâm} (pin, SoH/RUL, tối ưu suy luận \& đo tải Kafka/Outbox); \textbf{Hiếu} (API bảo trì/bàn giao, năng lượng Ridge \& OR-Tools đa xe).}
+\end{frame}

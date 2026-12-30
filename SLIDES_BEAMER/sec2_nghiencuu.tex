@@ -1,0 +1,113 @@
+% ============================================================
+% PHẦN 2: BÀI TOÁN NGHIÊN CỨU, PHẠM VI & LIÊN QUAN (Mục 7 -> Mục 11)
+% ============================================================
+\section{Bài toán nghiên cứu \& Công trình liên quan}
+\sectionSlide{2}{Bài toán nghiên cứu \& Công trình liên quan}{Mục 7--11: Vấn đề nghiên cứu, Câu hỏi nghiên cứu (RQ1--RQ3), Phạm vi, Công trình liên quan, Khoảng trống \& Định vị}
+
+% --- 2.1 Vấn đề nghiên cứu & Câu hỏi nghiên cứu (Mục 7 & Mục 8) ---
+\begin{frame}{\secnum{2.1}Vấn đề nghiên cứu \& Câu hỏi nghiên cứu (RQ1--RQ3)}
+  \lead{Từ 5 mục tiêu hệ thống, đề tài xác lập ba bài toán đối sánh phương pháp với tiêu chí định lượng và giao thức đánh giá công bằng.}
+  \vspace{0.5mm}
+  {\scriptsize\renewcommand{\arraystretch}{1.22}
+  \begin{tabular*}{\linewidth}{@{}l@{\hspace{2.5mm}}p{64mm}@{\hspace{2.5mm}}p{34mm}@{\hspace{2.5mm}}l@{}}
+    \toprule
+    \textbf{RQ} & \textbf{Câu hỏi nghiên cứu (Mục 1.2.3 \& 4.2.2)} & \textbf{Độ đo đối sánh} & \textbf{Trạng thái} \\
+    \midrule
+    \key{RQ1} & \textbf{Phát hiện bất thường pin ngắn hạn:} Tổ hợp theo hướng IFD (K-means + Voting SVM/DT/RF) đạt hiệu quả thế nào so với từng thành phần đơn lẻ và đối chứng LSTM trên cùng tập cấp \texttt{CELL}? & Precision, Recall, $F_1$, Confusion Matrix, trễ 24 đợt lỗi & \ok{Hoàn tất GĐ1} \\[4pt]
+    \key{RQ2} & \textbf{Dự báo năng lượng trước chuyến:} Với đặc trưng biết trước giờ xuất phát, sai số dự báo của hồi quy đa biến/Ridge khác gì so với suất tiêu thụ tham chiếu có hiệu chỉnh (kWh cấp \texttt{PACK})? & MAE, RMSE (kWh) toàn chuyến; kiểm tra chặng dùng suất cơ sở & \warn{Cơ sở GĐ1;}\newline\warn{Ridge GĐ2} \\[4pt]
+    \key{RQ3} & \textbf{Điều phối xe \& dừng sạc giả lập:} Lọc theo luật + tham lam (\textit{Rule-based + Greedy}) khác thế nào so với tối ưu hóa tổ hợp (\texttt{Google OR-Tools}) về khả năng tìm lịch khả thi và thời gian giải? & Số nhiệm vụ hợp lệ, tổng thời gian, thời gian giải (\texttt{NFR-07}) & \warn{Đơn xe GĐ1;}\newline\warn{Đa xe GĐ2} \\
+    \bottomrule
+  \end{tabular*}}
+  \noteLine{Thách thức kỹ thuật: phân biệt cấp đo \texttt{CELL}/\texttt{PACK}, cấm dùng dữ liệu sau chuyến, xử lý bản tin đến muộn/trùng và ràng buộc điều phối phụ thuộc nhau.}
+\end{frame}
+
+% --- 2.2 Phạm vi nghiên cứu (Mục 9) ---
+\begin{frame}{\secnum{2.2}Phạm vi nghiên cứu \& Giới hạn}
+  \lead{Phạm vi được phân định tường minh trên ba trục để bảo đảm tính chặt chẽ khoa học và khả thi của nguyên mẫu GĐ1.}
+  \vspace{2mm}
+  {\footnotesize
+  \begin{tabular*}{\linewidth}{@{}p{23mm}@{\hspace{3mm}}p{54mm}@{\hspace{3mm}}p{44mm}@{}}
+    \toprule
+    \textbf{Trục phạm vi} & \textbf{\ok{Trong phạm vi đề tài}} & \textbf{\bad{Ngoài phạm vi / Giới hạn}} \\
+    \midrule
+    \textbf{Nghiệp vụ \& Hệ thống} & Đội ô tô thuần điện có xưởng nội bộ; hồ sơ xe--pin, ca/chuyến, bảo trì 2 chiều, RBAC 4 vai trò; điểm sạc giả lập cố định luôn sẵn chỗ; bộ phát lại \texttt{Fleet \& Route Replay}. & Xe máy điện; lắp đặt phần cứng IoT/BMS thật; đặt chỗ, hàng đợi, chia sẻ công suất trụ sạc; kế toán/thanh toán thương mại. \\[5pt]
+    \textbf{Dữ liệu thực nghiệm} & Mô phỏng điện hóa \texttt{PyBaMM SPMe} (10 xe ảo, 24 chuỗi lỗi cấp \texttt{CELL}, \texttt{seed 24042}); \texttt{Mendeley Data [5]} kiểm tra luồng nhập; tham chiếu \texttt{Zhang [3]}; tách riêng \texttt{PACK} ($34\text{ kWh}$). & Chưa thu thập trực tiếp dữ liệu CAN bus từ đội xe thương mại thực địa trong GĐ1. \\[5pt]
+    \textbf{Cam kết mô hình AI} & IFD v1 đánh giá từng mẫu $(V, T)$ cấp \texttt{CELL} + đối chứng LSTM; tách bối cảnh SoH dài hạn; đóng vai trò \textbf{hỗ trợ ra quyết định}. & Không thay mạch bảo vệ BMS phần cứng; kết quả $F_1$ cấp \texttt{CELL} không suy rộng trực tiếp sang \texttt{PACK} thực địa. \\
+    \bottomrule
+  \end{tabular*}}
+\end{frame}
+
+% --- 2.3 Công trình khoa học liên quan (Tách riêng 1 bảng / 1 slide thoáng!) ---
+\begin{frame}{\secnum{2.3}Các công trình khoa học liên quan (Bảng 3.1)}
+  \lead{Khảo sát sáu công trình nền tảng trên ba mảng: giám sát pin, dự báo năng lượng và định tuyến xe điện E-VRPTW.}
+  \vspace{1.5mm}
+  {\footnotesize\renewcommand{\arraystretch}{1.26}
+  \begin{tabular*}{\linewidth}{@{}p{31mm}@{\hspace{2.5mm}}p{37mm}@{\hspace{2.5mm}}p{55mm}@{}}
+    \toprule
+    \textbf{Công trình} & \textbf{Bài toán \& Dữ liệu} & \textbf{Giá trị kế thừa cho EV-BFM} \\
+    \midrule
+    Zhao et al. (2024) [1] & Tổng quan ML an toàn pin Li-ion & Cơ sở tách biểu diễn pin 2 trục: sức khỏe dài hạn \& bất thường ngắn hạn. \\
+    Kamboj et al. (2025) [2] & Quy trình IFD (K-means + Voting) & Nền tảng tổ hợp 3 bộ phân loại (SVM, DT, RF) cấp mẫu $(V,T)$. \\
+    Zhang et al. (2023) [3] & DyAD ($>690\text{k}$ đoạn sạc, 347 EV) & Phân định rõ đơn vị đánh giá khi nhãn công bố ở cấp phương tiện. \\
+    Jia et al. (2025) [4] & Suy giảm dung lượng bất thường & Diễn giải tốc độ giảm SoH gắn với bối cảnh khai thác thực tế. \\
+    Wang et al. (2018) [21] & Dự báo năng lượng (30 lượt thực) & Chọn bộ đặc trưng biết trước lúc xuất phát chống rò rỉ (RQ2). \\
+    Cataldo-Díaz et al. (2024) [22] & Mô hình toán E-VRPTW + sạc & Kiểm tra đồng thời năng lượng, dự trữ và thời gian dừng sạc (RQ3). \\
+    \bottomrule
+  \end{tabular*}}
+  \noteLine{Mỗi công trình giải quyết sâu một thành phần riêng lẻ; EV-BFM kế thừa đồng thời để kết nối thành quy trình vận hành khép kín.}
+\end{frame}
+
+% --- 2.4 Phần mềm tham khảo (Bảng 3.2 - thoáng sạch 1 bảng/slide!) ---
+\begin{frame}{\secnum{2.4}Đối sánh các hệ thống phần mềm tham khảo (Bảng 3.2)}
+  \lead{Đối sánh hai phần mềm đại diện cho mảng vận tải (\textbf{Apollogix TMS}) và giám sát BMS (\textbf{PsiBorg}) trên 6 tiêu chí lõi.}
+  \vspace{0.4mm}
+  {\scriptsize\renewcommand{\arraystretch}{1.15}
+  \begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}@{\hspace{2.5mm}}>{\raggedright\arraybackslash}p{27mm}@{\hspace{2.5mm}}>{\raggedright\arraybackslash}p{27mm}@{\hspace{2.5mm}}>{\raggedright\arraybackslash}p{36mm}@{}}
+    \toprule
+    \textbf{Tiêu chí đối sánh} & \textbf{Apollogix TMS [23]} & \textbf{PsiBorg BMS [24]} & \textbf{EV-BFM (Đề xuất)} \\
+    \midrule
+    1. Lệnh vận tải \& lập lịch & \ok{Có} (Operation) & \bad{Chưa xác minh} & \ok{Nhiệm vụ, ca \& chống chồng GiST} \\
+    2. Phân công \& theo dõi GPS & \ok{Có} (tài xế cập nhật) & Chỉ theo dõi GPS & \ok{Phân công ca + GPS thời gian thực} \\
+    3. Giám sát pin \& chất lượng DL & \bad{Chưa xác minh} & \ok{Đọc CAN (V,T,SoC,SoH)} & \ok{Replay/IFD + tách FRESH/STALE} \\
+    4. Cảnh báo gắn bảo trì 2 chiều & Hư hỏng container & Cảnh báo ngưỡng web & \ok{Outbox $\to$ phiếu \& bàn giao 3 mốc} \\
+    5. Kiểm tra năng lượng chặng & \bad{Không (xe dầu)} & Chỉ hiển thị SoC & \ok{Đối chiếu dự trữ 20\% từng mốc} \\
+    6. Dừng sạc khi điều phối & \bad{Không} & Theo dõi trạng thái sạc & \ok{Tính lượng nạp \& thời lượng sạc} \\
+    \bottomrule
+  \end{tabular*}}
+\end{frame}
+
+% --- 2.5 Khoảng trống nghiên cứu & Định vị đề xuất (Mục 11) ---
+\begin{frame}{\secnum{2.5}Khoảng trống nghiên cứu \& Định vị EV-BFM}
+  \lead{Chưa có nghiên cứu hay phần mềm khảo sát nào tích hợp đồng thời \textbf{đánh giá pin}, \textbf{chất lượng dữ liệu} và \textbf{kiểm tra năng lượng chặng} vào cùng quy trình điều phối -- bảo trì.}
+  \vspace{2mm}
+  % Sơ đồ TikZ 2 khung đối xứng: Hiện trạng tách rời vs EV-BFM
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\footnotesize]
+    \path[use as bounding box] (0,0) rectangle (132,48);
+    % Left box: Current Gap
+    \draw[draw=badred!70,fill=tintred,rounded corners=2mm,line width=0.8pt] (0,2) rectangle (62,46);
+    \node[anchor=west,font=\small\bfseries,badred] at (4,41) {Hiện trạng tách rời (Khoảng trống)};
+    \node[draw=muted,fill=white,rounded corners=1mm,minimum width=24mm,minimum height=8mm,font=\scriptsize,align=center] (g1) at (17,29) {Nghiên cứu AI pin\\(Chỉ mô hình rời)};
+    \node[draw=muted,fill=white,rounded corners=1mm,minimum width=24mm,minimum height=8mm,font=\scriptsize,align=center] (g2) at (47,29) {Apollogix TMS\\(Không có dữ liệu pin)};
+    \draw[dashed,badred,line width=0.8pt] (30,29) -- (34,29);
+    \node[font=\scriptsize\bfseries,badred] at (32,29) {$\times$};
+    \node[anchor=west,text width=54mm,font=\scriptsize,ink] at (4,12) {%
+      $\bullet$ \bad{Đứt gãy tích hợp:} Cảnh báo BMS (PsiBorg) không nối vào điều phối \& bảo trì.\\[2pt]
+      $\bullet$ \bad{Thiếu kiểm chứng liên thông:} Thiếu quy trình chống trùng, truy vết và đo trễ toàn tuyến.%
+    };
+
+    % Right box: EV-BFM Positioning
+    \draw[draw=okgreen,fill=tintgreen,rounded corners=2mm,line width=0.9pt] (68,2) rectangle (132,46);
+    \node[anchor=west,font=\small\bfseries,okgreen] at (72,41) {Định vị hệ thống EV-BFM};
+    \node[draw=okgreen,fill=white,rounded corners=1mm,minimum width=17mm,minimum height=8mm,font=\scriptsize\bfseries,align=center] (p1) at (81,29) {IFD +\\FRESH};
+    \node[draw=BKTemplate,fill=white,rounded corners=1mm,minimum width=17mm,minimum height=8mm,font=\scriptsize\bfseries,align=center] (p2) at (101,29) {Dự trữ\\chặng};
+    \node[draw=okgreen,fill=white,rounded corners=1mm,minimum width=17mm,minimum height=8mm,font=\scriptsize\bfseries,align=center] (p3) at (121,29) {Outbox\\Bảo trì};
+    \draw[->,okgreen,line width=0.8pt] (p1) -- (p2);
+    \draw[->,okgreen,line width=0.8pt] (p2) -- (p3);
+    \node[anchor=west,text width=56mm,font=\scriptsize,ink] at (72,12) {%
+      $\bullet$ \ok{Liên kết trực tiếp:} Đánh giá pin + độ mới vào điều phối \& mở phiếu bảo trì.\\[2pt]
+      $\bullet$ \ok{Thực nghiệm khép kín:} Kiểm tra dự trữ 20\% trước sạc, đối sánh AI tái lập \texttt{SHA-256}.%
+    };
+  \end{tikzpicture}
+  \end{center}
+\end{frame}

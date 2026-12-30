@@ -1,0 +1,128 @@
+% ============================================================
+% PHẦN 3: ĐỀ XUẤT HỆ THỐNG, CÔNG NGHỆ & THIẾT KẾ (Mục 12 -- Ch.4 & Ch.5)
+% ============================================================
+\section{Đề xuất Hệ thống, Công nghệ \& Thiết kế}
+\sectionSlide{3}{Đề xuất Hệ thống, Công nghệ \& Thiết kế}{Mục 12 (Chương 4--5): Mô tả hệ thống, Bộ yêu cầu, Giải pháp công nghệ, Kiến trúc 5 tầng, CSDL và Phát biểu 3 bài toán AI/ML}
+
+% --- 3.1 Mô tả hệ thống, 4 vai trò & Yêu cầu (Ch.4) ---
+\begin{frame}{\secnum{3.1}Mô tả hệ thống, Quy tắc nghiệp vụ \& Bộ yêu cầu}
+  \lead{Đặc tả khép kín \key{4 vai trò RBAC}, \key{3 quy trình nghiệp vụ}, \key{11 BR}, \key{19 US}, \key{23 FR}, \key{8 NFR} và \key{7 nhóm dữ liệu}.}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\footnotesize\textbf{\key{4 Vai trò \& Thẩm quyền đặc quyền tối thiểu}}}
+      \vspace{0.8mm}
+      {\scriptsize\renewcommand{\arraystretch}{1.22}
+      \begin{tabular*}{\linewidth}{@{}p{19mm}@{\hspace{2mm}}p{40mm}@{}}
+        \toprule
+        \textbf{Vai trò} & \textbf{Phạm vi thao tác chính} \\
+        \midrule
+        \textbf{Quản trị viên} & Tài khoản/RBAC; nguồn, kiểm định/công bố dữ liệu, Replay \& cấu hình IFD. \\
+        \textbf{Quản lý đội xe} & Xe--pin, nhiệm vụ, ca; duyệt điều phối, xử lý cảnh báo \& đóng phiếu bảo trì. \\
+        \textbf{Tài xế} & Xem ca/chuyến, cập nhật tiến độ, phản ánh sự cố, bàn giao/nhận lại xe. \\
+        \textbf{Kỹ thuật viên} & Xử lý phiếu được giao, ghi kết quả, tháo/lắp pin \& đề nghị trả xe. \\
+        \bottomrule
+      \end{tabular*}}
+    \column{0.49\textwidth}
+      {\footnotesize\textbf{\key{Các quy tắc nghiệp vụ \& NFR xương sống}}}
+      \vspace{0.8mm}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2.5pt}
+        \item \textbf{BR-01, BR-09, NFR-06:} Không chồng lấn ca/phân công; tối đa 1 liên kết xe--pin hiệu lực.
+        \item \textbf{BR-03..05:} Tách nhãn pin vs độ mới; bảo đảm dự trữ 20\% trước sạc; kiểm tra lại điều kiện ngay lúc xác nhận.
+        \item \textbf{BR-06, 07, 10:} Tối đa 1 phiếu mở/nguồn sự cố; bàn giao 3 mốc đúng trình tự.
+        \item \textbf{NFR-01..03:} $p_{95}(t_3-t_0) \le 2\,\text{s}$, suy luận $\le 500\,\text{ms}$ (100 xe $\times$ 1 Hz); \ok{0 mất/0 trùng} cảnh báo.
+        \item \textbf{NFR-04, 05, 08:} Bảo mật RBAC/Bearer, truy vết nguồn gốc, tái lập \texttt{SHA-256}.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- 3.2 Giải pháp công nghệ (Technology Stack - Ch.5.2) ---
+\begin{frame}{\secnum{3.2}Giải pháp công nghệ đề xuất (Technology Stack)}
+  \lead{Lựa chọn ngăn xếp công nghệ đồng bộ quanh \textbf{Python} và \textbf{React/TypeScript} nhằm tối ưu tích hợp AI, xử lý luồng bất đồng bộ và tái lập bằng Docker Compose.}
+  \vspace{0.8mm}
+  {\scriptsize\renewcommand{\arraystretch}{1.20}
+  \begin{tabular*}{\linewidth}{@{}p{21mm}@{\hspace{2mm}}p{39mm}@{\hspace{2mm}}p{65mm}@{}}
+    \toprule
+    \textbf{Tầng} & \textbf{Công nghệ lựa chọn} & \textbf{Lý do lựa chọn \& Vai trò trong EV-BFM} \\
+    \midrule
+    \textbf{Front-end} & React 19.3, TypeScript 6, Vite 8.3.8, Leaflet/OSM & SPA cùng nguồn (same-origin) cổng \texttt{58400}; bản đồ mở OSM không phí khóa; polling 1 giây tách trạng thái pin \& độ mới. \\[2pt]
+    \textbf{Back-end \& Bảo mật} & Python 3.12, FastAPI, Pydantic, \texttt{psycopg}, Argon2id & Đồng bộ hệ sinh thái ML; tự sinh OpenAPI 3.1; 4 worker nền độc lập; phiên \texttt{HttpOnly Cookie + X-CSRF-Token + HTTP Bearer}. \\[2pt]
+    \textbf{Streaming} & Apache Kafka 3.9.1 (KRaft, 6 partition) & Tách tốc độ phát lại khỏi xử lý; giữ thứ tự theo xe/pin trong phân vùng; quản lý offset phục hồi khi consumer gián đoạn. \\[2pt]
+    \textbf{CSDL \& OLAP} & PostgreSQL 16.16, TimescaleDB 2.20.3, Parquet, DuckDB & Giao dịch ACID, \texttt{EXCLUDE USING gist} chống chồng lịch, \texttt{hypertable} chuỗi thời gian trên cùng CSDL; đối soát DuckDB. \\[2pt]
+    \textbf{AI \& Triển khai} & \texttt{scikit-learn}, PyTorch CPU, PyBaMM, OR-Tools, Docker & IFD v1 trực tuyến, đối chứng LSTM, mô phỏng điện hóa SPMe, tối ưu GĐ2; cố định phiên bản qua \texttt{pyproject.toml} \& \texttt{compose.yaml}. \\
+    \bottomrule
+  \end{tabular*}}
+\end{frame}
+
+% --- 3.3 Kiến trúc hệ thống & Hợp đồng tích hợp (Ch.5.3.1) ---
+\begin{frame}{\secnum{3.3}Kiến trúc 5 tầng \& Hợp đồng tích hợp liên phân hệ}
+  \lead{Kiến trúc hướng dịch vụ tách miền nghiệp vụ (Modular SOA), giao tiếp qua hai hợp đồng REST chuẩn hóa và đóng gói gọn trên Docker Compose ở GĐ1.}
+  \vspace{0.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.63\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{images/fig_arch.png}\\
+      {\scriptsize\color{muted}\textit{Hình 5.9: Sơ đồ thành phần (UML 2.5) và kiến trúc 5 tầng}}
+    \column{0.35\textwidth}
+      \scriptsize
+      \textbf{\key{1. Chiều đọc pin (Đồng bộ)}}\\
+      \texttt{GET /api/v1/internal/battery-assessments}\\
+      Xác thực \texttt{HTTP Bearer}; trả nhãn ngắn hạn, cờ nguồn/replay và độ mới (\texttt{FRESH/STALE}) cho điều phối.\\[4pt]
+      \textbf{\key{2. Chiều đẩy cảnh báo (Outbox)}}\\
+      \texttt{POST /api/v1/fleet/battery-events}\\
+      Giữ nguyên \texttt{delivery\_id}; retry khi lỗi mạng ($\to$\texttt{DEAD\_LETTER} sau 5 lần), dừng ở \texttt{REJECTED} nếu \texttt{409}.\\[4pt]
+      \textbf{\ok{Đóng gói GĐ1:}}\\
+      Một ứng dụng FastAPI hợp nhất + 4 worker độc lập + 3 schema (\texttt{ev\_shared}, \texttt{ev\_battery}, \texttt{ev\_fleet}).
+  \end{columns}
+\end{frame}
+
+% --- 3.4 Thiết kế CSDL & 4 cơ chế toàn vẹn (Ch.5.3.4) ---
+\begin{frame}{\secnum{3.4}Thiết kế cơ sở dữ liệu \& Cơ chế bảo toàn toàn vẹn}
+  \lead{Thiết kế đích \key{37 thực thể mức ý niệm (EER/ERD)} ánh xạ sang lõi PostgreSQL/TimescaleDB GĐ1, cưỡng chế toàn vẹn trực tiếp ở tầng CSDL.}
+  \vspace{0.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      {\footnotesize\textbf{\key{Phân tách 3 lược đồ + Kho đối soát}}}
+      \vspace{0.8mm}
+      {\scriptsize\renewcommand{\arraystretch}{1.16}
+      \begin{tabular*}{\linewidth}{@{}p{18mm}@{\hspace{2mm}}p{40mm}@{}}
+        \toprule
+        \textbf{Schema} & \textbf{Thực thể trọng tâm} \\
+        \midrule
+        \texttt{ev\_shared} & \texttt{app\_user} (4 vai trò), \texttt{vehicle}, \texttt{battery}, \texttt{app\_session}, \texttt{service\_identity}. \\[2pt]
+        \texttt{ev\_battery} (18 bảng) & \texttt{battery\_profile}, \texttt{dataset\_version}, \texttt{replay\_run}, \texttt{event\_registry}, \texttt{telemetry}, \texttt{prediction}, \texttt{alert}, \texttt{delivery\_outbox}. \\[2pt]
+        \texttt{ev\_fleet} & \texttt{020\_fleet\_shared.sql}: lắp pin, \texttt{pack\_snapshot}, ca, nhiệm vụ, tuyến, phân công; GĐ2 mở rộng bảo trì/bàn giao. \\[2pt]
+        \textbf{DuckDB} & Xuất Parquet \& đối soát 100\% bản ghi (\texttt{marts.sql}, \texttt{reconcile.sql}). \\
+        \bottomrule
+      \end{tabular*}}
+    \column{0.50\textwidth}
+      {\footnotesize\textbf{\key{4 cơ chế kỹ thuật cưỡng chế toàn vẹn}}}
+      \vspace{0.8mm}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2.5pt}
+        \item \textbf{TimescaleDB Hypertable:} Phân mảnh theo thời gian cho \texttt{telemetry}; truy vấn mẫu mới nhất theo mốc đo, không bị bản tin muộn ghi đè.
+        \item \textbf{\texttt{EXCLUDE USING gist}:} Ngăn tuyệt đối chồng lấn ca, phân công (\texttt{SCHEDULE\_CONFLICT}) và lắp trùng pin/xe khi ghi đồng thời.
+        \item \textbf{Khử trùng \texttt{(run\_id, event\_id)}:} Đối chiếu \texttt{payload\_hash} trên \texttt{event\_registry} phát hiện trùng lặp và xung đột nội dung.
+        \item \textbf{Transactional Outbox:} Ghi \texttt{alert + evidence + outbox} trong 1 giao dịch ACID; \texttt{UNIQUE(delivery\_id)} chống nhân bản cảnh báo.
+      \end{itemize}
+  \end{columns}
+  \noteLine{Chi tiết sơ đồ ORM 3 Schema và chuyển đổi từ 37 bảng thiết kế sang lõi GĐ1 xem tại \hyperlink{pl5}{\key{Phụ lục PL-5}}.}
+\end{frame}
+
+% --- 3.5 Phát biểu 3 bài toán AI/ML & Kiểm soát rò rỉ (Ch.5.3.5) ---
+\begin{frame}{\secnum{3.5}Phát biểu 3 bài toán AI/ML \& Kiểm soát rò rỉ}
+  \lead{Ba nhánh bài toán được phát biểu tường minh về đầu vào, mô hình, đầu ra và chiến lược chia tập độc lập nhằm triệt tiêu rò rỉ dữ liệu.}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth,height=0.25\textheight,keepaspectratio]{images/fig_ai_3branch.png}
+  \end{center}
+  \vspace{-1.5mm}
+  {\scriptsize\renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\linewidth}{@{}p{23mm}@{\hspace{1.8mm}}p{30mm}@{\hspace{1.8mm}}p{33mm}@{\hspace{1.8mm}}p{39mm}@{}}
+    \toprule
+    \textbf{Nhánh AI/ML} & \textbf{Đầu vào \& Cấp đo} & \textbf{Mô hình / Giải thuật} & \textbf{Đầu ra \& Chống rò rỉ} \\
+    \midrule
+    \textbf{1. Bất thường pin}\newline(\ok{GĐ1 hoàn tất}) & $(V, T)$ cấp \texttt{CELL} (\texttt{PyBaMM SPMe}, 10 xe, \texttt{seed 24042}). & \textbf{IFD v1:} K-means + Hard Voting (SVM, DT, RF); đối chứng \textbf{LSTM} ($32\times 32$). & \texttt{NORMAL/ANOMALOUS} + phiếu bầu. Chia cứng theo xe: 6 train / 2 val / 2 test (\texttt{EV-006,007}). \\[2pt]
+    \textbf{2. Năng lượng}\newline(\warn{GĐ1 cơ sở · GĐ2 Ridge}) & Đặc trưng biết trước chuyến ($D_r$, thời gian) cấp \texttt{PACK}. & GĐ1: $\hat{E}=D_r\cdot e_{\text{ref}}\cdot\gamma$ ($34\text{ kWh}$). GĐ2: Hồi quy đa biến / Ridge. & Năng lượng ròng $\hat{E}$ (kWh); loại bỏ số đo sau chuyến; đánh giá MAE, RMSE. \\[2pt]
+    \textbf{3. Điều phối \& sạc}\newline(\warn{GĐ1 đơn xe · GĐ2 OR-Tools}) & Nhiệm vụ, ca, pin \texttt{FRESH/NORMAL}, dự trữ 20\% ($6{,}8\text{ kWh}$). & GĐ1: Kiểm tra chặng + dừng sạc đơn xe. GĐ2: Greedy vs \texttt{Google OR-Tools}. & Lịch phân công, lượng nạp $E_{\text{sạc}}$, thời lượng $T_{\text{sạc}}$; kiểm tra lại \texttt{BR-01..05}. \\
+    \bottomrule
+  \end{tabular*}}
+\end{frame}

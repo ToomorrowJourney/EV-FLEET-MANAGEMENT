@@ -1,0 +1,261 @@
+% !TeX program = pdflatex
+% Biên dịch bằng TeX Live / Overleaf (pdfLaTeX): chạy 2 lần để cập nhật mục lục & số trang
+\documentclass[aspectratio=169,10pt,bookmarks=true,bookmarksopen=true,pdfborder={0 0 0},pdfhighlight={/N},unicode]{beamer}
+
+% --- Template nền HCMUT (Madrid) ---
+\usetheme{Madrid}
+\usefonttheme{structurebold}
+\usefonttheme[onlymath]{serif}
+\setbeamertemplate{navigation symbols}{}
+
+% --- Tiếng Việt & Phông chữ Sans-serif sạch (tương thích pdfLaTeX + Overleaf) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[english,vietnamese]{babel}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{booktabs,colortbl,array,multirow}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{appendixnumberbeamer}
+
+% --- Bảng màu: Màu chủ đạo HCMUT (BKTemplate) kết hợp màu ngữ nghĩa tinh giản ---
+\definecolor{BKTemplate}{rgb}{0.11765, 0.30588, 0.47451} % #1E4E79
+\definecolor{ink}{HTML}{202632}
+\definecolor{muted}{HTML}{535E6D}
+\definecolor{sky}{HTML}{CBD5E1}
+\definecolor{okgreen}{HTML}{2A7B5F}
+\definecolor{badred}{HTML}{AC3236}
+\definecolor{warnamber}{HTML}{B45309}
+\definecolor{tintblue}{HTML}{EEF5FA}
+\definecolor{tintgray}{HTML}{F6F8FA}
+\definecolor{tintgreen}{HTML}{EFF7F4}
+\definecolor{tintred}{HTML}{FAF1F1}
+\definecolor{tintamber}{HTML}{FFFBEB}
+
+\usecolortheme[named=BKTemplate]{structure}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{title}{fg=BKTemplate,bg=}
+\setbeamercolor{subtitle}{fg=muted,bg=}
+\setbeamercolor{frametitle}{fg=white,bg=BKTemplate}
+\setbeamercolor{block title}{fg=white,bg=BKTemplate}
+\setbeamercolor{block body}{fg=ink,bg=tintblue}
+\setbeamercolor{block title example}{fg=white,bg=okgreen}
+\setbeamercolor{block body example}{fg=ink,bg=tintgreen}
+\setbeamercolor{block title alerted}{fg=white,bg=badred}
+\setbeamercolor{block body alerted}{fg=ink,bg=tintred}
+
+% --- Lề an toàn tránh đụng họa tiết tam giác hai biên của Background.pdf ---
+\setbeamersize{text margin left=12mm, text margin right=12mm}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[circle]
+\setbeamerfont{itemize/enumerate body}{size=\small}
+\setbeamerfont{itemize/enumerate subbody}{size=\footnotesize}
+\setbeamerfont{block title}{size=\small\bfseries}
+\setbeamerfont{block body}{size=\footnotesize}
+\arrayrulecolor{sky}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.28}
+
+% --- Thanh tiêu đề Madrid tinh chỉnh: gắn nhẹ Logo EV-BATTERY góc phải ---
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=9.2mm,dp=2.6mm,leftskip=8mm,rightskip=5mm]{frametitle}%
+    \hbox to \dimexpr\paperwidth-13mm\relax{%
+      \parbox[c]{122mm}{\raggedright\bfseries\fontsize{11.4}{13.2}\selectfont\insertframetitle}%
+      \hfil%
+      \raisebox{-0.32\height}{%
+        \tikz\node[fill=white,rounded corners=2.0pt,inner xsep=3pt,inner ysep=1.3pt]{%
+          \includegraphics[height=4.4mm]{images/logo_ev_battery.png}%
+        };%
+      }%
+    }%
+  \end{beamercolorbox}%
+}
+
+% --- Chân trang Madrid sạch, hiển thị phần hiện tại & số trang ---
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.27\paperwidth,ht=2.4ex,dp=1.1ex,center]{author in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.47\paperwidth,ht=2.4ex,dp=1.1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}%
+      \ifnum\value{section}>6 \insertsectionhead \else\ifnum\value{section}>0 \thesection.\ \insertsectionhead \else \insertshorttitle \fi\fi
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.26\paperwidth,ht=2.4ex,dp=1.1ex,right]{date in head/foot}%
+      \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{1.8em}%
+      \insertframenumber{} / \inserttotalframenumber\hspace*{2.2ex}
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% --- Macro trình bày nội dung ---
+\newcommand{\hairline}{{\color{sky}\hrule height 0.5pt}}
+\newcommand{\secnum}[1]{{\color{white!82!cyan}#1}\enspace}
+\newcommand{\ok}[1]{\textcolor{okgreen}{\bfseries #1}}
+\newcommand{\bad}[1]{\textcolor{badred}{\bfseries #1}}
+\newcommand{\warn}[1]{\textcolor{warnamber}{\bfseries #1}}
+\newcommand{\key}[1]{\textcolor{BKTemplate}{\bfseries #1}}
+\newcommand{\lead}[1]{{\footnotesize\color{ink}#1\par}\vspace{1.6mm}}
+\newcommand{\noteLine}[1]{\vfill{\color{sky}\hrule height 0.45pt}\vspace{1.0mm}{\scriptsize\color{muted}#1\par}}
+\newcommand{\takeaway}[1]{%
+  \vfill
+  \begin{center}
+    \colorbox{tintblue}{\parbox{0.96\linewidth}{\centering\footnotesize\color{BKTemplate}\textbf{Điểm cốt lõi:} #1}}
+  \end{center}%
+}
+\newcommand{\badge}[1]{\tikz[baseline=(b.base)]\node[circle,fill=BKTemplate,text=white,inner sep=1.2pt,minimum size=1.35em,font=\scriptsize\bfseries] (b) {#1};}
+
+% Slide chuyển phần tinh gọn
+\newcommand{\sectionSlide}[3]{%
+  \begin{frame}[label=part#1]
+    \frametitle{\ }
+    \vfill
+    {\fontsize{10}{12}\selectfont\bfseries\color{BKTemplate}PHẦN #1\par}
+    \vspace{2.5mm}
+    {\fontsize{22}{26}\selectfont\bfseries\color{ink}#1.\enspace #2\par}
+    \vspace{3.5mm}
+    {\color{BKTemplate}\rule{26mm}{1.5pt}}\par
+    \vfill
+  \end{frame}%
+}
+
+% Mục lục dạng bảng sạch (không bao giờ tràn hay đè chữ)
+\newcommand{\tocrow}[4]{%
+  \hyperlink{part#1}{\textcolor{BKTemplate}{\bfseries #1.}} &
+  \hyperlink{part#1}{\textcolor{ink}{\bfseries #2}} &
+  {\scriptsize\textcolor{muted}{#3}} &
+  \hyperlink{part#1}{\scriptsize\textcolor{BKTemplate}{\textbf{Mục #4}}} \\
+  \midrule
+}
+
+% --- Thông tin đề tài ---
+\title[EV-Battery Fleet Manager (EV-BFM)]{Xây dựng Hệ thống Quản lý Đội xe Điện\\Thời gian thực Hỗ trợ bởi AI}
+\subtitle{Báo cáo Đồ án Chuyên ngành (HK261-DAGD1-254) -- Hội đồng 14L}
+\author[Bùi Quế Lâm · Lê Vũ Minh Hiếu]{Bùi Quế Lâm (2311813) \quad\textbullet\quad Lê Vũ Minh Hiếu (2310953)}
+\institute[HCMUT -- CSE]{GVHD: PGS. TS. Võ Thị Ngọc Châu\\Khoa Khoa học và Kỹ thuật Máy tính -- Trường ĐH Bách khoa, ĐHQG TP.HCM}
+\date[HK261 · 01/2027]{TP. Hồ Chí Minh, Tháng 01/2027}
+
+\begin{document}
+
+% ============================================================
+% TRANG BÌA (Dùng nền FrontBackground.pdf của mẫu HCMUT)
+% ============================================================
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{images/FrontBackground.pdf}%
+}
+\begin{frame}[plain]
+  \vspace*{10.5mm}
+  \begin{center}
+    \includegraphics[height=10.5mm]{images/logo_ev_battery.png}\\[3.2mm]
+    {\fontsize{18.5}{22.5}\selectfont\bfseries\color{BKTemplate}%
+      Xây dựng Hệ thống Quản lý Đội xe Điện\\Thời gian thực Hỗ trợ bởi AI\par}
+    \vspace{2mm}
+    {\footnotesize\bfseries\color{muted}ĐỒ ÁN CHUYÊN NGÀNH (HK261-DAGD1-254) \enspace\textbar\enspace HỘI ĐỒNG 14L\par}
+    \vspace{3.5mm}
+    \begin{minipage}{0.78\textwidth}
+      \centering\scriptsize\renewcommand{\arraystretch}{1.22}
+      \begin{tabular}{@{}r@{\quad}l@{}}
+        \color{muted}\textbf{Giảng viên hướng dẫn:} & \textbf{PGS. TS. Võ Thị Ngọc Châu} \\
+        \color{muted}\textbf{Sinh viên thực hiện 1:} & \textbf{Bùi Quế Lâm} (2311813) -- \textit{Phân hệ Pin \& AI phát hiện bất thường} \\
+        \color{muted}\textbf{Sinh viên thực hiện 2:} & \textbf{Lê Vũ Minh Hiếu} (2310953) -- \textit{Phân hệ Đội xe \& Điều phối} \\
+        \color{muted}\textbf{Thời gian:} & Học kỳ 261 -- TP. Hồ Chí Minh, Tháng 01/2027 \\
+      \end{tabular}
+    \end{minipage}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ============================================================
+% NỀN CÁC TRANG CÒN LẠI (Dùng Background.pdf của mẫu HCMUT)
+% ============================================================
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{images/Background.pdf}%
+}
+
+% --- Thành viên & Phân công rõ ràng (rút kinh nghiệm góp ý Hội đồng) ---
+\begin{frame}{Nhóm thực hiện \& Phân công trách nhiệm}
+  \lead{Hai phân hệ nghiệp vụ phát triển song song trên cùng kho mã nguồn, giao tiếp qua hợp đồng REST API nội bộ và cơ sở dữ liệu PostgreSQL phân tách lược đồ.}
+  \vspace{1.5mm}
+  \begin{center}
+  \small
+  \begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}c>{\raggedright\arraybackslash}p{82mm}@{}}
+    \toprule
+    \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phạm vi phụ trách chính trong EV-BFM} \\
+    \midrule
+    \textbf{Bùi Quế Lâm} & 2311813 & \textbf{Phân hệ Quản lý \& Giám sát pin thời gian thực:} nguồn dữ liệu, kiểm định/công bố, phát lại Kafka, suy luận IFD v1, đối chứng LSTM, Outbox, kho đối soát Parquet/DuckDB, giao diện Phân tích pin. \\[5pt]
+    \textbf{Lê Vũ Minh Hiếu} & 2310953 & \textbf{Phân hệ Quản lý \& Điều phối đội xe:} hồ sơ xe--pin, ca làm việc, nhiệm vụ, dự báo năng lượng theo chặng, điều phối dừng sạc giả lập, quy trình bảo trì/bàn giao hai chiều, giao diện điều hành. \\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \noteLine{Tích hợp chung: Xác thực phiên dùng chung (\texttt{Argon2id}, \texttt{HttpOnly Cookie}, \texttt{X-CSRF-Token}, \texttt{HTTP Bearer}), triển khai hợp nhất \texttt{Docker Compose} tại \texttt{http://localhost:58400}.}
+\end{frame}
+
+% --- Mục lục có hyperlink nhảy thẳng 6 phần (bao trọn 18 mục) ---
+\begin{frame}{Nội dung trình bày}
+  \vspace{0.5mm}
+  {\footnotesize\renewcommand{\arraystretch}{1.32}
+  \begin{tabular*}{\linewidth}{@{}p{5mm}@{\hspace{1.5mm}}>{\raggedright\arraybackslash}p{49mm}@{\hspace{2.5mm}}>{\raggedright\arraybackslash}p{61mm}@{\hspace{2mm}}r@{}}
+    \tocrow{1}{Giới thiệu \& Định hướng đề tài}{Bối cảnh, Vấn đề, Lý do, EV-BFM, Mục tiêu \& Ý nghĩa}{1--6}
+    \tocrow{2}{Bài toán NC \& Liên quan}{Vấn đề NC, RQ1--RQ3, Phạm vi, Khảo sát \& Định vị}{7--11}
+    \tocrow{3}{Đề xuất Hệ thống \& Thiết kế}{Yêu cầu, Tech Stack, Kiến trúc 5 tầng, CSDL \& 3 nhánh AI}{12}
+    \tocrow{4}{Hiện thực, Kiểm thử \& Đánh giá}{Giao diện, Kiểm thử đa tầng, Tải 90.000 sự kiện \& AI}{12--13}
+    \tocrow{5}{Kết luận \& Kế hoạch ĐATN}{Đóng góp GĐ1, Hạn chế \& Lộ trình 15 tuần (HK262)}{14--15}
+    \hyperlink{part6}{\textcolor{BKTemplate}{\bfseries 6.}} &
+    \hyperlink{part6}{\textcolor{ink}{\bfseries Tham khảo, Demo \& Cảm ơn}} &
+    {\scriptsize\textcolor{muted}{Nguồn IEEE chính, Kịch bản Demo 4 bước \& Kết thúc}} &
+    \hyperlink{part6}{\scriptsize\textcolor{BKTemplate}{\textbf{Mục 16--18}}} \\
+    \bottomrule
+  \end{tabular*}}
+  \vspace{2mm}
+  {\scriptsize\color{muted}\textbf{Phụ lục Hỏi đáp (PL-1 đến PL-7):} Lý thuyết pin/năng lượng, IFD/LSTM/XGBoost, Ridge/OR-Tools, Sequence, Sơ đồ ORM 3 Schema, Bảo mật/$t_0$--$t_4$ và Ma trận quyết định/OpenAPI.}
+\end{frame}
+
+% --- 6 PHẦN CHÍNH ---
+\input{sec1_gioithieu}
+\input{sec2_nghiencuu}
+\input{sec3_dexuat_thietke}
+\input{sec4_hienthuc_danhgia}
+\input{sec5_ketluan_kehoach}
+\input{sec6_thamkhao_demo}
+
+% ============================================================
+% TRANG LỜI CẢM ƠN (Mục 18 -- nền FrontBackground.pdf)
+% ============================================================
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{images/FrontBackground.pdf}%
+}
+\begin{frame}[plain]
+  \vspace*{11mm}
+  \begin{center}
+    \includegraphics[height=10mm]{images/logo_ev_battery.png}\\[4mm]
+    {\fontsize{21}{25}\selectfont\bfseries\color{BKTemplate}Xin trân trọng cảm ơn Quý Thầy Cô!\par}
+    \vspace{2.5mm}
+    {\small\color{muted}Kính mời Quý Thầy Cô Hội đồng 14L đặt câu hỏi và góp ý\par}
+    \vspace{4.5mm}
+    {\scriptsize\color{ink}%
+      \textbf{GVHD:} PGS. TS. Võ Thị Ngọc Châu \quad\textbullet\quad \textbf{Nhóm SV:} Bùi Quế Lâm (2311813) -- Lê Vũ Minh Hiếu (2310953)\\[3pt]
+      \textbf{Kho mã nguồn:} \texttt{https://github.com/ToomorrowJourney/EV-FLEET-MANAGEMENT}\par}
+    \vspace{4mm}
+    {\scriptsize\color{muted}Liên kết nhanh Phụ lục Q\&A: \hyperlink{pl1}{\key{[PL-1 Lý thuyết]}} \enspace \hyperlink{pl2}{\key{[PL-2 AI Pin]}} \enspace \hyperlink{pl3}{\key{[PL-3 Ridge/OR-Tools]}} \enspace \hyperlink{pl4}{\key{[PL-4 Sequence]}}\\[2pt]
+    \hyperlink{pl5}{\key{[PL-5 ORM/DB]}} \enspace \hyperlink{pl6}{\key{[PL-6 Bảo mật/$t_0$--$t_4$]}} \enspace \hyperlink{pl7}{\key{[PL-7 Ma trận/OpenAPI]}}}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ============================================================
+% PHẦN PHỤ LỤC HỎI ĐÁP HỘI ĐỒNG (không tính vào tổng trang chính)
+% ============================================================
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{images/Background.pdf}%
+}
+\appendix
+\input{appendix_qa}
+
+\end{document}

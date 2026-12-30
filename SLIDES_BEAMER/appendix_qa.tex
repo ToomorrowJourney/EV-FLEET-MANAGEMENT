@@ -1,0 +1,174 @@
+% ============================================================
+% PHỤ LỤC HỎI ĐÁP HỘI ĐỒNG (PL-1 -> PL-7)
+% Không tính vào tổng số trang chính nhờ gói appendixnumberbeamer
+% ============================================================
+\section*{Phụ lục Hỏi đáp Hội đồng}
+
+% --- PL-1: Cơ sở lý thuyết pin 2 trục & Công thức năng lượng (Ch.2.2 - 2.3) ---
+\begin{frame}[label=pl1]{\secnum{PL-1}Lý thuyết: Pin 2 trục \& Công thức năng lượng -- sạc}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      {\footnotesize\textbf{\key{1. Biểu diễn pin hai trục (Ch. 2.2)}}}
+      \vspace{1mm}
+      \begin{itemize}\scriptsize
+        \item \textbf{Trục dài hạn:} $\text{SoH} = \dfrac{Q_{\text{hiện\_tại}}}{Q_{\text{tham\_chiếu}}} \times 100\%$ (CT 2.2) -- phân biệt suy giảm kỳ vọng vs bất thường.
+        \item \textbf{Trục ngắn hạn:} Phân loại tức thời từ cặp $(V, T)$ hợp lệ.
+        \item \textbf{Ba giới hạn diễn giải học máy:}
+          \begin{enumerate}\scriptsize
+            \item Phát hiện bất thường $\neq$ chẩn đoán nguyên nhân vật lý.
+            \item Điểm bất thường $\neq$ xác suất cháy nổ.
+            \item Đánh giá tại mốc hiện tại $\neq$ dự báo sớm trước sự cố.
+          \end{enumerate}
+      \end{itemize}
+    \column{0.51\textwidth}
+      {\footnotesize\textbf{\key{2. Ước lượng năng lượng \& Dừng sạc (Ch. 2.3)}}}
+      \vspace{1mm}
+      {\scriptsize
+      \begin{align*}
+        E_{\text{ròng}} &\approx \frac{1}{3.600.000}\sum_{k=1}^{N} V_k I_k \Delta t_k \quad (\text{kWh, xả}>0)\\
+        \hat{E}_{\text{tuyến}}^{(cơ\_sở)}(r) &= D_r \times e_{\text{tham\_chiếu}} \times \gamma_{\text{điều\_kiện}}\\
+        E_{\text{toàn\_dải}} &\approx E_{\text{danh\_định}} \times \frac{\text{SoH}}{100};\quad E_{\text{khả\_dụng}} \approx E_{\text{toàn\_dải}} \times \frac{\text{SoC}}{100}\\
+        E_{\text{đến}}(k) &= E_{\text{khả\_dụng}}(k-1) - \hat{E}_{\text{chặng}}(k) \ge E_{\text{dự\_trữ}}\\
+        T_{\text{sạc}}(k) &= \frac{E_{\text{sạc}}(k)}{P_{\text{sạc}}},\quad 0 \le E_{\text{sạc}} \le E_{\text{tối\_đa}} - E_{\text{đến}}(k)
+      \end{align*}}
+      {\scriptsize\color{muted}Ví dụ (Bảng 2.2): $40\text{ kWh}$, $\text{SoH}=85\%$, $\text{SoC}=60\%$, dự trữ $20\%$ $\Rightarrow$ $E_{\text{full}}=34\text{ kWh}$, khả dụng $20{,}4\text{ kWh}$, dự trữ $6{,}8\text{ kWh}$, phân bổ $13{,}6\text{ kWh}$.}
+  \end{columns}
+\end{frame}
+
+% --- PL-2: Chi tiết kỹ thuật AI Nhánh 1 (IFD v1, LSTM & Mở rộng XGBoost) ---
+\begin{frame}[label=pl2]{\secnum{PL-2}AI Nhánh 1: IFD v1, LSTM \& Mở rộng XGBoost}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      {\scriptsize\textbf{\key{IFD v1 (Trực tuyến GĐ1)}}}
+      \begin{itemize}\scriptsize
+        \item \texttt{StandardScaler} khớp riêng trên 6 xe train; K-means khảo sát phân vùng $(V,T)$.
+        \item \textbf{Hard Voting:} SVM RBF ($C=10, \gamma=0{,}01$) + DT (\texttt{depth=10}) + RF (150 cây, \texttt{depth=12}).
+      \end{itemize}
+    \column{0.32\textwidth}
+      {\scriptsize\textbf{\key{LSTM ngoại tuyến (PyTorch)}}}
+      \begin{itemize}\scriptsize
+        \item Cửa sổ trượt 32 mẫu $\times$ 32 nút ẩn; tự reset khi đổi trace hoặc nhảy bước thời gian.
+        \item Ngưỡng 0,4943; 214 FN rơi vào khởi phát trôi điện áp $\Rightarrow$ P90 = $33{,}032\text{ s}$.
+      \end{itemize}
+    \column{0.33\textwidth}
+      {\scriptsize\textbf{\ok{Mở rộng sau nộp: XGBoost (GĐ2)}}}
+      \begin{itemize}\scriptsize
+        \item \texttt{xgboost 2.1.4} (\texttt{depth=4}, 100 cây, \texttt{lr=0,1}) trên đúng chia tập 6/2/2 xe.
+        \item \ok{$F_1=1{,}0000$}, P90 = \ok{$11{,}903\text{ s}$}, CPU \texttt{batch=1} $p_{95}=$ \ok{$0{,}829\text{ ms}$} (\textbf{nhanh hơn IFD 55$\times$}).
+      \end{itemize}
+  \end{columns}
+  \vspace{1.5mm}
+  \begin{center}
+    \includegraphics[width=0.98\linewidth,height=0.45\textheight,keepaspectratio]{images/fig_ai_6models.png}
+  \end{center}
+\end{frame}
+
+% --- PL-3: Chi tiết giải thuật Nhánh 2 (Ridge) & Nhánh 3 (E-VRPTW OR-Tools) ---
+\begin{frame}[label=pl3]{\secnum{PL-3}Giải thuật: Hồi quy Ridge (RQ2) \& E-VRPTW (RQ3)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Nhánh 2 -- Hồi quy đa biến / Ridge (RQ2)}
+        {\scriptsize
+        \[\min_{\mathbf{w}, b}\;\sum_{i=1}^{n}\big(y_i - \mathbf{w}^\top \mathbf{x}_i - b\big)^2 + \lambda \|\mathbf{w}\|_2^2\]}
+        \begin{itemize}\scriptsize
+          \item \textbf{Đặc trưng $\mathbf{x}_i$ hợp lệ trước chuyến:} Quãng đường $D_r$, thời gian dự kiến, loại đường, độ dốc ước tính, nhiệt độ môi trường (cấm dùng thông số đo sau chuyến).
+          \item \textbf{Độ đo:} $\text{MAE}$, $\text{RMSE}$ (kWh) toàn chuyến và tỷ lệ chuyến dự báo thiếu.
+          \item \textbf{GĐ1 $\to$ GĐ2:} GĐ1 chạy hàm suất tham chiếu theo chặng (\texttt{energy.py}, $E_{\text{full}}=34\text{ kWh}$); GĐ2 huấn luyện đối sánh Ridge/XGBoost trên tập hành trình thực tế.
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{exampleblock}{Nhánh 3 -- Điều phối E-VRPTW (RQ3)}
+        \begin{itemize}\scriptsize
+          \item \textbf{Bài toán (Cataldo-Díaz [22]):} Tối đa số nhiệm vụ hợp lệ, sau đó tối thiểu tổng thời gian, thỏa khung giờ $[a_i,b_i]$, trạng thái pin (\texttt{BR-02/03}) và dự trữ $E \ge E_{\text{res}}$.
+          \item \textbf{Rule-based + Greedy:} Lọc cứng \texttt{BR-01..04} $\to$ chọn cục bộ phương án sớm nhất; rất nhanh nhưng dễ bỏ lỡ tối ưu đa xe.
+          \item \textbf{Google OR-Tools (GĐ2):} Mô hình hóa \textit{Time Dimension} \& \textit{Energy/Charging Dimension} trên VRPTW/CP-SAT, giới hạn thời gian giải (\texttt{NFR-07}).
+          \item \textbf{Khóa lúc xác nhận (\texttt{BR-05}):} Kiểm tra lại toàn bộ điều kiện trong giao dịch có khóa trước khi ghi \texttt{assignment}.
+        \end{itemize}
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% --- PL-4: Lược đồ tuần tự UML 2.5 (Hình 5.11 & 5.12) ---
+\begin{frame}[label=pl4]{\secnum{PL-4}Lược đồ tuần tự: Phân công \& Outbox (H.5.11--5.12)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{images/fig_seq_dispatch.png}\\
+      {\scriptsize\color{BKTemplate}\textbf{Hình 5.11:} Gợi ý \& xác nhận phân công (\texttt{BR-05})}
+    \column{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{images/fig_seq_outbox.png}\\
+      {\scriptsize\color{BKTemplate}\textbf{Hình 5.12:} Luồng Kafka $\to$ IFD $\to$ Outbox (\texttt{409 $\to$ REJECTED})}
+  \end{columns}
+\end{frame}
+
+% --- PL-5: Sơ đồ ORM 3 Schema & Giải thích chuyển đổi 37 bảng -> GĐ1 ---
+\begin{frame}[label=pl5]{\secnum{PL-5}ORM 3 Schema \& Ánh xạ 37 bảng sang lõi GĐ1}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/fig_orm_3schema.png}
+    \column{0.34\textwidth}
+      {\footnotesize\textbf{\key{Giải thích cho Hội đồng:}}}
+      \begin{itemize}\scriptsize
+        \item \textbf{Explicit ORM:} Dùng Pydantic v2 + SQL tham số hóa (\texttt{psycopg}) để kiểm soát chặt khóa ngoại ghép, trigger \& \texttt{GiST}.
+        \item \textbf{Phân quyền RBAC:} Thiết kế đích (37 bảng) tách 4 bảng con (\textit{Class Table Inheritance}) cho GĐ2; GĐ1 tối giản thành \textit{Single-Table} trên \texttt{ev\_shared.app\_user} (\texttt{role\_code}).
+        \item \textbf{Tách biên sở hữu:} \texttt{ev\_fleet} chỉ lưu UUID tham chiếu logic qua Internal API, \textbf{không đặt FK vật lý} sang \texttt{ev\_battery}.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- PL-6: Bảo mật thực thi & 5 mốc đo hiệu năng t0 - t4 ---
+\begin{frame}[label=pl6]{\secnum{PL-6}Bảo mật thực thi \& 5 mốc đo hiệu năng ($t_0$--$t_4$)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      {\footnotesize\textbf{\key{1. Bảo mật đa lớp (\texttt{NFR-04})}}}
+      \vspace{1mm}
+      \begin{itemize}\scriptsize
+        \item \textbf{Mật khẩu:} Băm \texttt{Argon2id}; chống vét cạn bằng \texttt{login\_throttle} (HTTP \texttt{429}).
+        \item \textbf{Phiên Web:} \texttt{HttpOnly Cookie} lưu mã băm \texttt{SHA-256} trong \texttt{app\_session}; thu hồi tức thời khi đăng xuất/khóa.
+        \item \textbf{CSRF \& Origin:} Mọi thao tác ghi bắt buộc kiểm tra \texttt{Origin} + đối sánh hằng thời gian \texttt{X-CSRF-Token}.
+        \item \textbf{Liên dịch vụ:} \texttt{HTTP Bearer} đối chiếu \texttt{service\_identity}, cưỡng chế phạm vi xe/pin và cờ \texttt{allow\_replay}.
+      \end{itemize}
+    \column{0.52\textwidth}
+      {\footnotesize\textbf{\key{2. Định nghĩa 5 mốc đo $t_0$--$t_4$ (Bảng 5.36)}}}
+      \vspace{1mm}
+      {\scriptsize
+      \begin{tabular*}{\linewidth}{@{}cp{29mm}p{27mm}@{}}
+        \toprule
+        \textbf{Mốc} & \textbf{Thời điểm} & \textbf{Kết quả thực đo} \\
+        \midrule
+        $t_0$ & Replay phát lên Kafka & Mốc gốc \texttt{NFR-01} \\
+        $t_1$ & Xong kiểm định/khử trùng & Đo riêng bước kiểm định \\
+        $t_2$ & Xong suy luận IFD & \ok{$p_{95}=124{,}57\text{ ms}$} \\
+        $t_3$ & Commit xong vào PG & \ok{$p_{95}=1.437{,}07\text{ ms}$} \\
+        $t_4$ & Fleet trả \texttt{200/201 ACK} & \key{$623{,}09\text{ ms}$} (1 lần) \\
+        \bottomrule
+      \end{tabular*}}
+      \vspace{2mm}
+      {\scriptsize\color{muted}Hiển thị UI phụ thuộc thêm chu kỳ polling 1 s của SPA nên được báo cáo tách biệt khỏi $t_3-t_0$ và $t_4-t_3$.}
+  \end{columns}
+\end{frame}
+
+% --- PL-7: Ma trận quyết định 2 trục pin (Bảng 5.30) & OpenAPI thực tế ---
+\begin{frame}[label=pl7]{\secnum{PL-7}Ma trận quyết định 2 trục (B.5.30) \& OpenAPI}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\scriptsize\renewcommand{\arraystretch}{1.15}
+      \begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{38mm}@{}}
+        \toprule
+        \textbf{Tình trạng dữ liệu / Pin} & \textbf{Hành động nghiệp vụ} \\
+        \midrule
+        \texttt{FRESH} + \texttt{NORMAL} + dài hạn bình thường & \ok{Cho phép gợi ý \& phân công} nếu thỏa lịch \& dự trữ chặng. \\[2pt]
+        \texttt{FRESH} + \texttt{NORMAL} + suy giảm bất thường & Cảnh báo bối cảnh dài hạn; ưu tiên tuyến ngắn / hẹn kiểm tra. \\[2pt]
+        \texttt{FRESH} + \texttt{ANOMALOUS} (thỏa chính sách) & \bad{Phát cảnh báo Outbox} $\to$ loại khỏi gợi ý, xem xét mở phiếu bảo trì. \\[2pt]
+        \texttt{STALE} / \texttt{MISSING} & \warn{Tách nhãn dữ liệu cũ/thiếu} kèm mốc đo; không mặc định an toàn. \\[2pt]
+        \texttt{INVALID} (lỗi cấu trúc / lệch cấp đo) & Cách ly \texttt{quarantine\_record} kèm mã lỗi \& offset Kafka. \\
+        \bottomrule
+      \end{tabular*}}
+    \column{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{images/fig_ui_swagger.png}\\
+      {\scriptsize\color{muted}\textit{Hình D.4: Swagger UI (\texttt{/docs}) hợp nhất nhóm Pin \& 10 endpoint \texttt{/api/v1/fleet/*}}}
+  \end{columns}
+\end{frame}

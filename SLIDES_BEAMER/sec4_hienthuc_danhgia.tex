@@ -1,0 +1,185 @@
+% ============================================================
+% PHẦN 4: HIỆN THỰC, KIỂM THỬ & ĐÁNH GIÁ ĐỀ XUẤT (Ch.6 & Ch.7)
+% ============================================================
+\section{Hiện thực, Kiểm thử \& Đánh giá đề xuất}
+\sectionSlide{4}{Hiện thực, Kiểm thử \& Đánh giá đề xuất}{Mục 12--13 (Chương 6--7): Sản phẩm hiện thực, Nâng cấp biểu đồ, Kiểm thử đa tầng, Hiệu năng 90.000 sự kiện và Đối sánh AI (RQ1--RQ3)}
+
+% --- 4.1 Hiện thực & Giao diện vận hành thực tế (Ch.6.1) ---
+\begin{frame}{\secnum{4.1}Hiện thực hệ thống \& Nâng cấp biểu đồ theo GVHD}
+  \lead{Triển khai hợp nhất trên một cổng \texttt{http://localhost:58400} (\texttt{Docker Compose}: \texttt{api}, \texttt{db}, \texttt{kafka}, 4 worker) và đã nâng cấp trực quan biểu đồ điện áp -- nhiệt độ.}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.39\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{images/fig_ui_dispatch.png}\\
+      {\scriptsize\color{BKTemplate}\textbf{Điều phối chuyến (110 km, sạc 8,4 kWh/16,8p)}}\\
+      {\scriptsize\color{muted}Hiển thị song song nhãn pin \texttt{FRESH / NORMAL}}
+    \column{0.59\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{images/fig_ui_outbox.png}\\
+      {\scriptsize\color{muted}\textit{Chi tiết cảnh báo IFD \& Outbox nhận \texttt{201 ACK} (\texttt{mock-fleet})}}\\[1.5mm]
+      {\scriptsize\ok{$\checkmark$ Cập nhật Demo theo góp ý GVHD:} trục X/Y, đường \textbf{TB}, ngưỡng \& chấm đỏ \texttt{ANOMALOUS}}\\[1mm]
+      \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{images/fig_telemetry_upgraded.png}
+  \end{columns}
+\end{frame}
+
+% --- 4.2 Kiểm thử tự động đa tầng (Ch.6.2) ---
+\begin{frame}{\secnum{4.2}Môi trường \& Kết quả kiểm thử tự động đa tầng}
+  \lead{Toàn bộ bộ kiểm thử tự động trong kho mã nguồn (CSDL, Back-end, AI, Front-end E2E và kho đối soát DuckDB) vượt qua với \ok{0 lỗi}.}
+  \vspace{1.5mm}
+  {\scriptsize
+  \begin{tabular*}{\linewidth}{@{}p{28mm}@{\hspace{2mm}}p{20mm}@{\hspace{2mm}}p{54mm}@{\hspace{2mm}}p{20mm}@{}}
+    \toprule
+    \textbf{Lớp kiểm thử} & \textbf{Kết quả} & \textbf{Phạm vi kiểm chứng thực tế} & \textbf{Trạng thái} \\
+    \midrule
+    CSDL \& Migration SQL & \ok{41/41 PASS} & Ràng buộc \texttt{ev\_shared}/\texttt{ev\_battery}; 3 kịch bản \texttt{020\_fleet\_shared.sql} (mới, nâng cấp bảo toàn, TimescaleDB). & \ok{Đạt GĐ1} \\[2pt]
+    Back-end \& Tích hợp & \ok{27 pytest}\newline(32 JUnit) & 14 tích hợp Pin/Auth/Outbox, 6 đơn vị Pin, 7 định tuyến Đội xe (\texttt{ROUTING\_MOCK}, \texttt{SCHEDULE\_CONFLICT}). & \ok{Đạt lõi GĐ1} \\[2pt]
+    AI \& Kho đối soát & \ok{11/11 LSTM}\newline\ok{DuckDB 100\%} & Đường ống đối chứng LSTM tái lập \texttt{SHA-256}; khớp tuyệt đối PostgreSQL $\to$ Parquet $\to$ DuckDB; 82.821 dòng CSV hợp lệ. & \ok{Đạt GĐ1} \\[2pt]
+    Front-end \& E2E & \ok{10/10 FE}\newline\ok{Edge E2E} & \texttt{npm run build} PASS; kiểm thử Playwright toàn chuỗi không vỡ khung (\texttt{mobile\_overflow: false}); chặn chéo vai trò. & \warn{UI mở rộng nối DB GĐ2} \\
+    \bottomrule
+  \end{tabular*}}
+  \noteLine{Môi trường thực đo: Docker/WSL2 (\texttt{Linux 6.6.87.2}, 8 CPU logic, 7,62 GiB RAM), Python 3.12.10, PostgreSQL 16.16 + TimescaleDB 2.20.3, Kafka 3.9.1 (6 partition, 6 consumer).}
+\end{frame}
+
+% --- 4.3 Đánh giá Back-end & Đường ống 90.000 sự kiện (Ch.7.2) ---
+\begin{frame}{\secnum{4.3}Đánh giá đường ống 90.000 sự kiện (NFR-01..03)}
+  \lead{Trên tải mục tiêu \textbf{100 xe $\times$ 1,0 Hz $\times$ 15 phút (90.000 bản tin)}, hệ thống bảo toàn \ok{100\% sự kiện} và đạt chuẩn độ trễ \ok{\texttt{NFR-01}}.}
+  % Thanh đo định lượng vector TikZ (căn tỉ lệ tránh đè nhãn tuyệt đối!)
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\scriptsize]
+    \path[use as bounding box] (0,0) rectangle (132,39);
+    % Left panel: t3-t0 (scale: 0..3600ms -> 0..38mm => 1mm = 94.7ms)
+    \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (0,36.5) {Xử lý \& lưu CSDL ($t_3-t_0$) + Outbox};
+    \draw[dashed,badred,line width=0.8pt] (36.1,3) -- (36.1,29.0); % 2000ms = 15 + 21.1mm
+    \node[above,font=\scriptsize\bfseries,badred] at (36.1,29.0) {SLA 2.000 ms};
+    \foreach \y/\lbl/\w/\val/\col in {
+      25/$p_{50}$/2.5/{235,33 ms}/sky,
+      18/$p_{95}$/15.2/{1.437,07 ms}/okgreen,
+      11/$p_{99}$/35.6/{3.370,41 ms}/BKTemplate!55,
+      4/Outbox/6.6/{623,09 ms}/BKTemplate}{
+      \node[anchor=east,font=\scriptsize\bfseries,ink] at (14,\y) {\lbl};
+      \fill[\col,rounded corners=0.6mm] (15,\y-2.0) rectangle (15+\w,\y+2.0);
+      \node[anchor=west,font=\scriptsize\bfseries,ink,fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt] at (16+\w,\y) {\val};
+    }
+
+    % Right panel: t2-t1 IFD (starts x=78; scale: 0..550ms -> 0..36mm => 1mm = 15.3ms)
+    \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (78,36.5) {Suy luận IFD v1 ($t_2-t_1$)};
+    \draw[dashed,badred,line width=0.8pt] (119.7,9) -- (119.7,29.0); % 500ms = 87 + 32.7mm
+    \node[above,font=\scriptsize\bfseries,badred] at (119.7,29.0) {SLA 500 ms};
+    \foreach \y/\lbl/\w/\val/\col in {
+      25/$p_{50}$/2.8/{42,85 ms}/sky,
+      18/$p_{95}$/8.1/{124,57 ms}/okgreen,
+      11/$p_{99}$/12.2/{186,68 ms}/BKTemplate!55}{
+      \node[anchor=east,font=\scriptsize\bfseries,ink] at (86,\y) {\lbl};
+      \fill[\col,rounded corners=0.6mm] (87,\y-2.0) rectangle (87+\w,\y+2.0);
+      \node[anchor=west,font=\scriptsize\bfseries,ink] at (88+\w,\y) {\val};
+    }
+    % Summary box under right panel
+    \draw[draw=okgreen,fill=tintgreen,rounded corners=1.2mm,line width=0.6pt] (78,1.5) rectangle (132,8.0);
+    \node[anchor=west,font=\scriptsize,ink] at (79.5,4.8) {\ok{90.000/90.000} · \textbf{100,02 ev/s} · \ok{0 lỗi/trùng/tồn}};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+    \item \ok{NFR-01 đạt:} $p_{95}(t_2-t_1) =$ \ok{$124{,}57\,\text{ms}$} (nhanh gấp 4$\times$ ngưỡng $500\,\text{ms}$); $p_{95}(t_3-t_0) =$ \ok{$1.437{,}07\,\text{ms}$} $\le 2.000\,\text{ms}$.
+    \item \ok{NFR-02 \& NFR-03 đạt:} Bản tin đến muộn không ghi đè mẫu mới; ngắt dịch vụ nhận Outbox thử lại 5 lần giữ nguyên \texttt{delivery\_id} $\to$ \texttt{DEAD\_LETTER}, \ok{0 xác nhận giả}.
+  \end{itemize}
+\end{frame}
+
+% --- 4.4 Đánh giá AI Nhánh 1 (RQ1): IFD v1 vs Thành phần đơn lẻ ---
+\begin{frame}{\secnum{4.4}Đánh giá AI (RQ1): IFD v1 vs Thành phần đơn lẻ}
+  \lead{Trên tập kiểm thử độc lập \textbf{87.328 mẫu} (2 xe \texttt{EV-006, EV-007}), biểu quyết đa số \textbf{IFD v1} triệt tiêu hoàn toàn báo giả của SVM và lỗi bỏ sót cục bộ của Decision Tree.}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.63\textheight,keepaspectratio]{images/fig_cm_ifd.png}\\
+      {\scriptsize\color{muted}\textit{Hình 7.1: Ma trận nhầm lẫn trên 87.328 mẫu độc lập}}
+    \column{0.48\textwidth}
+      {\scriptsize
+      \begin{tabular*}{\linewidth}{@{}p{21mm}rrr@{}}
+        \toprule
+        \textbf{Mô hình} & \textbf{Prec.} & \textbf{Rec.} & \textbf{$F_1$} \\
+        \midrule
+        SVM (RBF) & 95,96\% & 100\% & \bad{97,94\%} \\
+        Decision Tree* & 100\% & 100\% & 100\% \\
+        Random Forest & 100\% & 100\% & 100\% \\
+        \textbf{IFD v1 (Voting)} & \ok{100\%} & \ok{100\%} & \ok{100\%} \\
+        \bottomrule
+      \end{tabular*}}
+      \vspace{2.5mm}
+      \begin{itemize}\footnotesize
+        \item \textbf{Chia tập chống rò rỉ:} 6 xe train (19.800 mẫu khớp), 2 xe val (\texttt{EV-001, 008}: 87.205), 2 xe test (\texttt{EV-006, 007}: 87.328).
+        \item \bad{Lỗi bộ đơn lẻ:} SVM mắc \textbf{1.350 FP} trên test; *DT mắc \textbf{264 FN} ($F_1=99{,}59\%$) trên tập val \texttt{EV-001}.
+        \item \ok{Tổ hợp IFD v1:} Triệt tiêu cả FP lẫn FN trên cả validation và test.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- 4.5 Đánh giá AI Nhánh 1 (RQ1): Đối chứng ngoại tuyến IFD v1 vs LSTM ---
+\begin{frame}{\secnum{4.5}Đối chứng IFD v1 vs LSTM \& Giới hạn diễn giải}
+  \lead{Trên \textbf{87.142 điểm căn chỉnh} và \textbf{24 đợt lỗi mô phỏng} (275.250 điểm, 0 cảnh báo giả), \textbf{IFD v1} phát hiện đợt lỗi nhanh hơn rõ rệt so với \textbf{LSTM} ($32\times 32$, PyTorch CPU).}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      % Biểu đồ cột ngang vector TikZ cho độ trễ 24 đợt lỗi (rất rõ!)
+      \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\scriptsize]
+        \path[use as bounding box] (0,0) rectangle (68,42);
+        \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (0,39) {Độ trễ mở cảnh báo trên 24 đợt lỗi (giây)};
+        % Legend
+        \fill[okgreen] (2,33) rectangle (5,35.5); \node[anchor=west] at (6,34.2) {\textbf{IFD v1}};
+        \fill[badred!75] (24,33) rectangle (27,35.5); \node[anchor=west] at (28,34.2) {LSTM ($32\times 32$)};
+        % Bars: scale 0..35s -> 0..42mm (1mm = 0.833s)
+        \foreach \y/\lbl/\vA/\vB/\tA/\tB in {
+          25/Trung vị/0.6/3.7/{0,219 s}/{3,080 s},
+          15/Phân vị P90/22.8/39.6/{18,987 s}/{33,032 s},
+          5/Lớn nhất/31.4/40.7/{26,166 s}/{33,875 s}}{
+          \node[anchor=east,font=\scriptsize\bfseries,ink] at (16,\y) {\lbl};
+          \fill[okgreen,rounded corners=0.4mm] (17,\y+0.4) rectangle (17+\vA,\y+3.2);
+          \node[anchor=west,font=\scriptsize\bfseries,okgreen] at (18+\vA,\y+1.8) {\tA};
+          \fill[badred!70,rounded corners=0.4mm] (17,\y-3.2) rectangle (17+\vB,\y-0.4);
+          \node[anchor=west,font=\scriptsize,badred] at (18+\vB,\y-1.8) {\tB};
+        }
+      \end{tikzpicture}
+    \column{0.46\textwidth}
+      {\scriptsize
+      \begin{tabular*}{\linewidth}{@{}p{18mm}ccc@{}}
+        \toprule
+        \textbf{Mô hình} & \textbf{$F_1$} & \textbf{FN} & \textbf{Đợt / Giả} \\
+        \midrule
+        \textbf{IFD v1} & \ok{1,0000} & \ok{0} & \ok{24/24 (0)} \\
+        LSTM ($32\times 32$) & 0,9967 & \bad{214} & 24/24 (0) \\
+        \bottomrule
+      \end{tabular*}}
+      \vspace{2mm}
+      \begin{itemize}\scriptsize
+        \item Toàn bộ \bad{214 FN} của LSTM rơi vào giai đoạn khởi phát \textit{trôi cảm biến điện áp} do quán tính cửa sổ 32 mẫu.
+        \item Kết quả tái lập tuyệt đối qua mã băm \texttt{SHA-256}.
+        \item \key{Mở rộng sau nộp:} Thử nghiệm thêm \textbf{XGBoost} đạt $F_1=1{,}0$, nhanh hơn IFD 55$\times$ (\hyperlink{pl2}{\key{PL-2}}).
+      \end{itemize}
+  \end{columns}
+  \noteLine{\warn{Biện luận khoa học:} $F_1=100\%$ phản ánh độ tách biệt cao của dữ liệu mô phỏng \texttt{PyBaMM SPMe} cấp \texttt{CELL}; \textbf{không suy rộng} trực tiếp sang dữ liệu thực địa cấp \texttt{PACK} có nhiễu cảm biến đa nguồn.}
+\end{frame}
+
+% --- 4.6 Đánh giá tổng hợp Tiêu chí GĐ1 (RQ2, RQ3, FE) & Hạn chế ---
+\begin{frame}{\secnum{4.6}Đánh giá tổng hợp Tiêu chí GĐ1 \& Hạn chế}
+  \lead{Tổng hợp mức độ hoàn thành theo từng tiêu chí Giai đoạn 1 (\textbf{Mục tiêu -- Kết quả}) và các giới hạn chuyển sang ĐATN.}
+  {\scriptsize\renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\linewidth}{@{}>{\raggedright\arraybackslash}p{29mm}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{29mm}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{65mm}@{}}
+    \toprule
+    \textbf{Tiêu chí GĐ1} & \textbf{Mục tiêu / Ngưỡng} & \textbf{Kết quả thực chứng} \\
+    \midrule
+    Luồng (\texttt{NFR-01..03}) & $p_{95}\le 2\text{ s}$; IFD $\le 500\text{ ms}$; 0 mất & \ok{$p_{95}=1.437{,}07\text{ ms}$}; IFD \ok{$124{,}57\text{ ms}$}; \ok{90.000/90.000} bản tin \\
+    Lỗi pin (\texttt{RQ1}) & Đối sánh IFD vs thành phần & \ok{IFD $F_1=1{,}0000$} (0 FP/FN); vượt LSTM ($0{,}219\text{ s}$ vs $3{,}080\text{ s}$) \\
+    Điều phối (\texttt{RQ3}) & 4 kịch bản đơn xe \texttt{mock} & \ok{7/7 pytest}: 45 km \& 110 km sạc 8,4 kWh khả thi; 70 km xa loại; chặn trùng lịch \\
+    FE \& Bảo mật & E2E, RBAC, tách độ mới & \ok{Playwright E2E PASS}, \texttt{mobile\_overflow=false}; chặn 401/403 \\
+    Ridge \& OR-Tools & Đối sánh đa xe \& thực địa & \warn{Lộ trình GĐ2 (ĐATN)}: GĐ1 hoàn tất hàm cơ sở theo chặng \\
+    \bottomrule
+  \end{tabular*}}
+  \vspace{1.2mm}
+  {\scriptsize\textbf{\bad{Giới hạn hiện tại:}}
+  \begin{itemize}\scriptsize\setlength{\itemsep}{0.5pt}
+    \item Dữ liệu AI Nhánh 1 mới ở cấp \texttt{CELL} mô phỏng; chưa mở rộng SoH/RUL dài hạn trên \texttt{PACK} thực tế.
+    \item Điểm sạc giả lập luôn sẵn chỗ; chưa có tập hành trình thực địa cho Ridge/XGBoost và chưa chạy OR-Tools đa xe.
+    \item Triển khai 1 máy Docker; màn hình bảo trì/bàn giao cần nối CSDL đầy đủ và bổ sung Prometheus/Grafana.
+  \end{itemize}}
+\end{frame}

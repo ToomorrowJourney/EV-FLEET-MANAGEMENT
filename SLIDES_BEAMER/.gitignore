@@ -1,0 +1,13 @@
+build/
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.zip
+images/BK.png
+images/chart_*_canva.png

@@ -1,0 +1,130 @@
+% ============================================================
+% PHẦN 1: GIỚI THIỆU & ĐỊNH HƯỚNG ĐỀ TÀI (Mục 1 -> Mục 6)
+% ============================================================
+\section{Giới thiệu \& Định hướng đề tài}
+\sectionSlide{1}{Giới thiệu \& Định hướng đề tài}{Mục 1--6: Bối cảnh thực tiễn, Vấn đề đang tồn tại, Lý do hình thành, Giới thiệu EV-BFM, Mục tiêu và Ý nghĩa}
+
+% --- 1.1 Bối cảnh thực tiễn & Vấn đề đang tồn tại (Mục 1 & Mục 2) ---
+\begin{frame}{\secnum{1.1}Bối cảnh thực tiễn \& Vấn đề đang tồn tại}
+  \lead{Vận hành đội ô tô thuần điện thương mại đòi hỏi gắn kết đồng thời \textbf{lịch khai thác}, \textbf{năng lượng thực tế (kWh)} và \textbf{an toàn pin lithium-ion} thay vì chỉ nhìn phần trăm SoC.}
+  % Sơ đồ TikZ tối giản chỉ rõ các điểm đứt gãy thực tiễn
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\scriptsize]
+    \path[use as bounding box] (0,0) rectangle (130,27);
+    \draw[->,line width=0.9pt,BKTemplate] (6,18) -- (124,18);
+    \foreach \x/\lbl/\sub in {
+      12/Nhận nhiệm vụ/Lịch ca \& tuyến,
+      48/Kiểm tra xe/Chỉ nhìn SoC?,
+      86/Điều phối chuyến/Không tính chặng?,
+      118/Bảo trì xưởng/Tách rời cảnh báo}{
+      \fill[BKTemplate] (\x,18) circle (1.2mm);
+      \node[above=1.6mm,font=\scriptsize\bfseries,ink] at (\x,18) {\lbl};
+      \node[below=1.4mm,font=\scriptsize,muted] at (\x,18) {\sub};
+    }
+    \draw[->,line width=0.8pt,badred] (31,18) -- (31,6) -- (36,6);
+    \fill[badred] (31,18) circle (0.9mm);
+    \node[right,font=\scriptsize,badred,text width=36mm] at (36,6) {\textbf{Lỗi ngắn hạn / Dữ liệu cũ:} SoC cao vẫn mất an toàn};
+
+    \draw[->,line width=0.8pt,badred] (71,18) -- (71,6) -- (76,6);
+    \fill[badred] (71,18) circle (0.9mm);
+    \node[right,font=\scriptsize,badred,text width=50mm] at (76,6) {\textbf{Thiếu dự trữ / Trùng lịch:} Không kiểm tra chặng \& dừng sạc};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\scriptsize\textbf{\key{Bốn vấn đề tồn tại trọng tâm:}}}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+        \item \bad{Đánh đồng SoC với an toàn:} Tách rời lão hóa dài hạn (SoH) và bất thường điện áp--nhiệt độ ngắn hạn.
+        \item \bad{Thiếu minh bạch dữ liệu:} Bản tin trễ/mất tín hiệu dễ bị hiểu nhầm là bình thường; dễ trộn \texttt{CELL} và \texttt{PACK}.
+      \end{itemize}
+    \column{0.48\textwidth}
+      {\scriptsize\phantom{\textbf{x}}}
+      \begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+        \item \bad{Điều phối thiếu kiểm tra chặng:} Không bảo đảm ngưỡng dự trữ lúc tới điểm sạc và dễ xung đột lịch xe--tài xế.
+        \item \bad{Đứt gãy cảnh báo -- bảo trì:} Cảnh báo không nối trực tiếp tới chặn phân công, phiếu bảo trì và bàn giao 2 chiều.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% --- 1.2 Lý do hình thành & Giới thiệu đề tài EV-BFM (Mục 3 & Mục 4) ---
+\begin{frame}{\secnum{1.2}Lý do hình thành \& Giới thiệu hệ thống EV-BFM}
+  \lead{\textbf{Lý do hình thành:} Cần kết nối khép kín giữa \key{giám sát pin thời gian thực có bằng chứng}, \key{dự báo năng lượng -- điều phối có dừng sạc} và \key{bảo trì nội bộ} trên một nền tảng duy nhất.}
+  \vspace{1.5mm}
+  % Sơ đồ TikZ 3 khối tích hợp quanh lõi EV-BFM
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\footnotesize]
+    \path[use as bounding box] (0,0) rectangle (132,46);
+    % Left box 1: Fleet
+    \draw[draw=BKTemplate,fill=tintblue,rounded corners=2mm,line width=0.8pt] (0,25) rectangle (44,44);
+    \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (3,40) {1. Phân hệ Quản lý đội xe};
+    \node[anchor=west,text width=38mm,font=\scriptsize,ink] at (3,31.5) {Hồ sơ xe--pin, liên kết thời gian, ca làm việc, chuyến đi, bảo trì \& bàn giao 2 chiều.};
+
+    % Left box 2: Battery
+    \draw[draw=okgreen,fill=tintgreen,rounded corners=2mm,line width=0.8pt] (0,2) rectangle (44,21);
+    \node[anchor=west,font=\footnotesize\bfseries,okgreen] at (3,17) {2. Phân hệ Giám sát pin};
+    \node[anchor=west,text width=38mm,font=\scriptsize,ink] at (3,8.5) {Tiếp nhận, kiểm định, khử trùng luồng viễn trắc; cách ly lỗi; chuyển cảnh báo Outbox.};
+
+    % Center hub: EV-BFM
+    \draw[draw=BKTemplate,fill=white,rounded corners=3mm,line width=1.1pt] (50,12) rectangle (84,34);
+    \node at (67,26.5) {\includegraphics[width=28mm]{images/logo_ev_battery.png}};
+    \node[font=\scriptsize\bfseries,BKTemplate,align=center] at (67,17) {EV-BFM Hợp nhất\\4 vai trò RBAC};
+
+    % Right box: AI
+    \draw[draw=BKTemplate,fill=tintgray,rounded corners=2mm,line width=0.8pt] (90,6) rectangle (132,40);
+    \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (93,35.5) {3. Phân hệ AI (3 nhánh)};
+    \node[anchor=west,text width=37mm,font=\scriptsize,ink] at (93,27.5) {\textbf{Nhánh 1:} Phát hiện bất thường pin ngắn hạn (IFD v1).};
+    \node[anchor=west,text width=37mm,font=\scriptsize,ink] at (93,19.0) {\textbf{Nhánh 2:} Dự báo nhu cầu năng lượng trước chuyến (kWh).};
+    \node[anchor=west,text width=37mm,font=\scriptsize,ink] at (93,10.5) {\textbf{Nhánh 3:} Gợi ý điều phối \& dừng sạc giả lập theo chặng.};
+
+    % Arrows
+    \draw[<->,line width=0.85pt,BKTemplate] (44,34) -- (50,28);
+    \draw[<->,line width=0.85pt,okgreen] (44,12) -- (50,18);
+    \draw[<->,line width=0.85pt,BKTemplate] (84,23) -- (90,23);
+  \end{tikzpicture}
+  \end{center}
+  \noteLine{Mô hình doanh nghiệp mục tiêu: đội ô tô thuần điện thương mại có xưởng bảo trì nội bộ; 4 vai trò: \textbf{Quản trị viên}, \textbf{Quản lý đội xe}, \textbf{Tài xế}, \textbf{Kỹ thuật viên}.}
+\end{frame}
+
+% --- 1.3 Mục tiêu của đề tài (Mục 5) ---
+\begin{frame}{\secnum{1.3}Mục tiêu của đề tài}
+  \lead{\textbf{Mục tiêu tổng quát:} Kết nối điều hành đội xe, pin, ca, chuyến và bảo trì với giám sát pin hai trục và kiểm tra khả thi năng lượng theo từng chặng để gợi ý phân công an toàn cho Quản lý duyệt.}
+  \vspace{1.5mm}
+  {\footnotesize
+  \begin{tabular*}{\linewidth}{@{}c@{\hspace{3mm}}p{36mm}@{\hspace{3mm}}p{79mm}@{}}
+    \toprule
+    \textbf{\#} & \textbf{Mục tiêu hệ thống} & \textbf{Tiêu chí thực thi cốt lõi} \\
+    \midrule
+    \badge{a} & \textbf{Nhất quán vòng đời tài sản} & Định danh duy nhất xe--pin, theo dõi lịch sử lắp đặt theo thời gian (1 xe tối đa 1 pin hiệu lực). \\[3pt]
+    \badge{b} & \textbf{Điều phối khả thi \& an toàn} & Gắn phân công với trạng thái sẵn sàng và năng lượng khả dụng (kWh); chặn xe có cảnh báo/thiếu dự trữ. \\[3pt]
+    \badge{c} & \textbf{Giám sát kịp thời \& minh bạch} & Xử lý viễn trắc độ trễ thấp (\ok{$p_{95} \le 2\,\text{s}$}), bảo toàn sự kiện khi phục hồi, tách rõ dữ liệu cũ/thiếu/lỗi. \\[3pt]
+    \badge{d} & \textbf{Cảnh báo truy vết \& bảo trì kín} & Truy ngược nguồn đo, phiên, mô hình; khép kín phát hiện sự cố $\to$ phiếu bảo trì $\to$ bàn giao 2 chiều. \\[3pt]
+    \badge{e} & \textbf{Báo cáo đối chiếu \& RBAC} & Thống kê đối chiếu về bản ghi nguồn; cưỡng chế phân quyền 4 vai trò ở cả giao diện và API. \\
+    \bottomrule
+  \end{tabular*}}
+\end{frame}
+
+% --- 1.4 Ý nghĩa thực tiễn & Ý nghĩa khoa học (Mục 6) ---
+\begin{frame}{\secnum{1.4}Ý nghĩa thực tiễn \& Ý nghĩa khoa học}
+  \lead{Đề tài đồng thời giải quyết bài toán vận hành an toàn cho doanh nghiệp xe điện và thiết lập quy trình thực nghiệm dữ liệu -- học máy tái lập được.}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Ý nghĩa thực tiễn}
+        \begin{itemize}\footnotesize
+          \item \textbf{Hội tụ quyết định tại điểm điều phối:} Hiển thị song song nhu cầu năng lượng tuyến, năng lượng khả dụng và rủi ro pin ngay lúc duyệt chuyến.
+          \item \textbf{Phòng ngừa rủi ro vận hành:} Giảm giao chuyến thiếu pin, chặn xuất bến xe có dấu hiệu lỗi cấp tính, tránh chồng lấn lịch.
+          \item \textbf{Bảo trì truy vết 2 chiều:} Khép kín trách nhiệm giữa Quản lý -- Tài xế -- Kỹ thuật viên đến khi xe sẵn sàng khai thác lại.
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{exampleblock}{Ý nghĩa khoa học}
+        \begin{itemize}\footnotesize
+          \item \textbf{Đường ống viễn trắc khép kín:} Chuẩn hóa kiểm định $\to$ khử trùng $\to$ suy luận $\to$ Transactional Outbox $\to$ đối soát DuckDB.
+          \item \textbf{Giao thức chống rò rỉ dữ liệu:} Phân tách rõ cấp đo \texttt{CELL}/\texttt{PACK}, chia tập độc lập theo nhóm xe, khóa mã băm \texttt{SHA-256}.
+          \item \textbf{Đối sánh đa mô hình công bằng:} So sánh IFD v1 với từng thành phần (SVM, DT, RF) và LSTM; khung đo độ trễ 5 mốc $t_0$--$t_4$.
+        \end{itemize}
+      \end{exampleblock}
+  \end{columns}
+  \takeaway{Mọi cảnh báo AI và chỉ số vận hành đều truy vết ngược được về nguồn dữ liệu và tái lập độc lập (\texttt{NFR-05}, \texttt{NFR-08}).}
+\end{frame}

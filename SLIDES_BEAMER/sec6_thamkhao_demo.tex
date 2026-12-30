@@ -1,0 +1,54 @@
+% ============================================================
+% PHẦN 6: TÀI LIỆU THAM KHẢO & KỊCH BẢN DEMO (Mục 16 -> Mục 17)
+% ============================================================
+\section{Tài liệu tham khảo \& Demo hệ thống}
+\sectionSlide{6}{Tài liệu tham khảo \& Demo hệ thống}{Mục 16--18: Danh mục tài liệu tham khảo chính, Kịch bản Demo trực tiếp trên Docker Compose và Lời cảm ơn}
+
+% --- 6.1 Tài liệu tham khảo tiêu biểu (Mục 16 -- bố cục 2 cột thoáng!) ---
+\begin{frame}{\secnum{6.1}Tài liệu tham khảo tiêu biểu (trích 25 nguồn)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      {\scriptsize\textbf{\key{Giám sát pin \& Học máy}}
+      \begin{enumerate}\scriptsize\setlength{\itemsep}{3pt}
+        \item[\key{[1]}] J. Zhao et al., ``Battery safety: ML-based prognostics,'' \textit{Prog. Energy Combust. Sci.}, vol. 102, 2024.
+        \item[\key{[2]}] R. K. Kamboj et al., ``An intelligent fault detection (IFD) system for Li-ion battery,'' \textit{Scientific Reports}, vol. 15, 2025.
+        \item[\key{[3]}] J. Zhang et al., ``Realistic fault detection via dynamical deep learning,'' \textit{Nature Comm.}, vol. 14, 2023.
+        \item[\key{[4]}] Z. Jia et al., ``Multidimensional anomaly detection for battery capacity degradation,'' \textit{Energy}, vol. 335, 2025.
+        \item[\key{[5]}] V. Veeramsetty et al., ``EV Li-ion Battery SoC Dataset,'' \textit{Mendeley Data V2}, 2026.
+        \item[\key{[11]}] S. Hochreiter \& J. Schmidhuber, ``Long Short-Term Memory,'' \textit{Neural Comp.}, 1997.
+      \end{enumerate}}
+    \column{0.49\textwidth}
+      {\scriptsize\textbf{\key{Điều phối EV, Hạ tầng \& Phần mềm}}
+      \begin{enumerate}\scriptsize\setlength{\itemsep}{3pt}
+        \item[\key{[18]}] L. Perron \& V. Furnon, ``OR-Tools,'' Google Optimization Tools.
+        \item[\key{[19--20]}] Apache Kafka 3.9 Docs; TimescaleDB Hypertables Docs (Tiger Data).
+        \item[\key{[21]}] J. Wang et al., ``BEV energy consumption prediction from route info,'' \textit{Proc. IMechE Part D}, 2018.
+        \item[\key{[22]}] C. Cataldo-Díaz et al., ``Mathematical models for E-VRPTW considering charging,'' \textit{Operational Research}, 2024.
+        \item[\key{[23--24]}] Apollogix TMS (2026); PsiBorg EV BMS Data Logger (2025).
+        \item[\key{[25]}] V. Sulzer et al., ``Python Battery Mathematical Modelling (PyBaMM),'' \textit{JORS}, vol. 9, 2021.
+      \end{enumerate}}
+  \end{columns}
+\end{frame}
+
+% --- 6.2 Kịch bản Demo trực tiếp (Mục 17 -- TikZ Checkpoints) ---
+\begin{frame}{\secnum{6.2}Kịch bản Demo trực tiếp hệ thống EV-BFM}
+  \lead{Trình diễn khép kín 4 bước trên hệ thống chạy thực tế qua Docker Compose tại \key{\texttt{http://localhost:58400}} (kèm bộ nhận \texttt{mock-fleet} và bản nâng cấp biểu đồ).}
+  \vspace{2mm}
+  % Vertical Milestone Diagram
+  \begin{center}
+  \begin{tikzpicture}[x=1mm,y=1mm,>=Stealth,font=\footnotesize]
+    \path[use as bounding box] (0,0) rectangle (132,46);
+    \draw[BKTemplate!40,line width=1.2pt] (5,41) -- (5,6);
+    \foreach \y/\stage/\desc in {
+      41/1. Quản trị dữ liệu pin/{Đăng nhập RBAC (\texttt{fleet-admin}) $\to$ kiểm định tệp \texttt{demo\_cell.csv} $\to$ công bố \texttt{PUBLISHED} \& xem báo cáo chất lượng.},
+      29/2. Phát lại \& Biểu đồ mới/{Khởi chạy phiên phát lại Kafka $\to$ quan sát kết quả suy luận IFD \& biểu đồ Điện áp/Nhiệt độ có trục X/Y, TB, ngưỡng, chấm đỏ.},
+      17/3. Cảnh báo \& Outbox/{Mở chi tiết đợt cảnh báo $\to$ truy vết về dòng gốc + xác nhận biên nhận \ok{\texttt{201 ACK}} từ phân hệ Đội xe.},
+      5/4. Điều phối \& Dừng sạc/{Xem tuyến 110 km qua trạm sạc 30 kW (nhãn pin \ok{\texttt{FRESH/NORMAL}}, sạc 8,4 kWh) $\to$ xác nhận phân công \& thử chặn trùng lịch.}}{
+      \fill[BKTemplate] (5,\y) circle (1.6mm);
+      \node[anchor=west,font=\footnotesize\bfseries,BKTemplate] at (10,\y) {\stage};
+      \node[anchor=west,text width=84mm,font=\footnotesize,ink] at (46,\y) {\desc};
+    }
+  \end{tikzpicture}
+  \end{center}
+  \noteLine{Tài liệu Swagger OpenAPI hợp nhất có thể kiểm tra trực tiếp tại \texttt{http://localhost:58400/docs} và tình trạng sẵn sàng tại \texttt{/health/ready}.}
+\end{frame}
